@@ -5,10 +5,11 @@ import Image from "next/image";
 import { AddAccountDialog } from "./add-account-dialog";
 import { WithdrawalDialog } from "./withdrawal-dialog";
 import { CommissionDialog } from "./commission-dialog";
+import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, QrCode, Wallet, Download, Upload, Percent, ChevronDown, PlusCircle } from "lucide-react";
+import { Landmark, User, Hash, Code, QrCode, Wallet, Download, Upload, Percent, ChevronDown, PlusCircle, Activity } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Button } from "./ui/button";
 import {
@@ -35,6 +36,7 @@ export function Dashboard() {
   const [isAddAccountOpen, setAddAccountOpen] = useState(false);
   const [isWithdrawalDialogOpen, setWithdrawalDialogOpen] = useState(false);
   const [isCommissionDialogOpen, setCommissionDialogOpen] = useState(false);
+  const [isLiveTransactionOpen, setLiveTransactionOpen] = useState(false);
   const [selectedAccountType, setSelectedAccountType] = useState<"Savings" | "Current" | "Corporate" | "">("");
 
   const handleAccountAdd = (details: AccountDetails, url: string | null) => {
@@ -162,6 +164,7 @@ export function Dashboard() {
         <div className="flex justify-center gap-4">
             <Button variant="outline" onClick={() => setCommissionDialogOpen(true)}><Percent className="mr-2 h-4 w-4" /> Commission</Button>
             <Button variant="outline" onClick={() => setWithdrawalDialogOpen(true)}><Download className="mr-2 h-4 w-4" /> Withdrawal</Button>
+            <Button variant="outline" onClick={() => setLiveTransactionOpen(true)}><Activity className="mr-2 h-4 w-4" /> Live Transactions</Button>
         </div>
       </main>
       <WithdrawalDialog 
@@ -174,6 +177,10 @@ export function Dashboard() {
         onOpenChange={setCommissionDialogOpen}
         onWithdrawCommission={handleWithdrawCommission}
         accountType={account?.accountType || null}
+      />
+       <LiveTransactionDialog
+        open={isLiveTransactionOpen}
+        onOpenChange={setLiveTransactionOpen}
       />
     </div>
   );
