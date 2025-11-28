@@ -6,10 +6,12 @@ import { AddAccountDialog } from "./add-account-dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, QrCode, Wallet } from "lucide-react";
+import { Landmark, User, Hash, Code, QrCode, Wallet, Download, Upload, Percent } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Button } from "./ui/button";
 
 export type AccountDetails = {
+  accountType: string;
   bankName: string;
   accountHolderName: string;
   accountNumber: string;
@@ -44,7 +46,7 @@ export function Dashboard() {
           <Card className="shadow-md hover:shadow-lg transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Savings Account Details
+                {account ? `${account.accountType} Account Details` : 'Account Details'}
               </CardTitle>
               <Landmark className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -71,7 +73,7 @@ export function Dashboard() {
               ) : (
                 <div className="text-center py-8">
                     <p className="text-muted-foreground">No account added yet.</p>
-                    <p className="text-sm text-muted-foreground/80">Click 'Add Savings Account' to get started.</p>
+                    <p className="text-sm text-muted-foreground/80">Click 'Add Account' to get started.</p>
                 </div>
               )}
             </CardContent>
@@ -101,6 +103,10 @@ export function Dashboard() {
                 )}
             </CardContent>
           </Card>
+        </div>
+        <div className="flex justify-center gap-4">
+            <Button variant="outline"><Percent className="mr-2 h-4 w-4" /> Commission</Button>
+            <Button variant="outline"><Download className="mr-2 h-4 w-4" /> Withdrawal</Button>
         </div>
       </main>
     </div>
