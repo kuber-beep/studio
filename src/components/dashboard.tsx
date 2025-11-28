@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { AddAccountDialog } from "./add-account-dialog";
+import { WithdrawalDialog } from "./withdrawal-dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -31,6 +32,7 @@ export function Dashboard() {
   const qrPlaceholder = PlaceHolderImages.find(p => p.id === 'qr-code-placeholder');
 
   const [isAddAccountOpen, setAddAccountOpen] = useState(false);
+  const [isWithdrawalDialogOpen, setWithdrawalDialogOpen] = useState(false);
   const [selectedAccountType, setSelectedAccountType] = useState<"Savings" | "Current" | "Corporate" | "">("");
 
   const handleAccountAdd = (details: AccountDetails, url: string | null) => {
@@ -41,6 +43,11 @@ export function Dashboard() {
   const openAddAccountDialog = (type: "Savings" | "Current" | "Corporate") => {
     setSelectedAccountType(type);
     setAddAccountOpen(true);
+  };
+
+  const handleWithdrawal = (details: { accountNumber: string, ifscCode: string }) => {
+    console.log("Withdrawal Details:", details);
+    // Here you would typically handle the withdrawal logic
   };
 
   return (
@@ -146,9 +153,14 @@ export function Dashboard() {
         </div>
         <div className="flex justify-center gap-4">
             <Button variant="outline"><Percent className="mr-2 h-4 w-4" /> Commission</Button>
-            <Button variant="outline"><Download className="mr-2 h-4 w-4" /> Withdrawal</Button>
+            <Button variant="outline" onClick={() => setWithdrawalDialogOpen(true)}><Download className="mr-2 h-4 w-4" /> Withdrawal</Button>
         </div>
       </main>
+      <WithdrawalDialog 
+        open={isWithdrawalDialogOpen}
+        onOpenChange={setWithdrawalDialogOpen}
+        onWithdraw={handleWithdrawal}
+      />
     </div>
   );
 }
