@@ -110,7 +110,7 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
         <DialogHeader>
           <DialogTitle>Live Transactions</DialogTitle>
           <DialogDescription>
-            Showing simulated transaction activity.
+            Showing transaction activity.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
