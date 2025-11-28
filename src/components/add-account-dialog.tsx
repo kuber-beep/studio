@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -12,7 +12,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -26,13 +25,6 @@ import { Input } from "@/components/ui/input";
 import { Landmark, User, Hash, Code, Upload } from "lucide-react";
 import type { AccountDetails } from "./dashboard";
 import Image from "next/image";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { ChevronDown, PlusCircle } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -52,16 +44,19 @@ const formSchema = z.object({
 });
 
 type AddAccountDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  accountType: "Savings" | "Current" | "Corporate" | "";
   onAccountAdd: (details: AccountDetails, qrCodeUrl: string | null) => void;
 };
 
-export function AddAccountDialog({ onAccountAdd }: AddAccountDialogProps) {
-  const [open, setOpen] = useState(false);
+export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd }: AddAccountDialogProps) {
   const [qrPreview, setQrPreview] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      accountType: accountType,
       bankName: "",
       accountHolderName: "",
       accountNumber: "",
@@ -69,24 +64,31 @@ export function AddAccountDialog({ onAccountAdd }: AddAccountDialogProps) {
     },
   });
 
+  useEffect(() => {
+    if (open) {
+      form.reset({
+        accountType: accountType,
+        bankName: "",
+        accountHolderName: "",
+        accountNumber: "",
+        ifscCode: "",
+        qrCode: undefined,
+      });
+      setQrPreview(null);
+    }
+  }, [open, accountType, form]);
+
+
   function onSubmit(values: z.infer<typeof formSchema>) {
     onAccountAdd(values, qrPreview);
-    setOpen(false);
-    form.reset();
-    setQrPreview(null);
+    onOpenChange(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Add Account
-        </Button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px] bg-background">
         <DialogHeader>
-          <DialogTitle>Add New Account</DialogTitle>
+          <DialogTitle>Add New {accountType} Account</DialogTitle>
           <DialogDescription>
             Fill in your account details below. Click save when you're done.
           </DialogDescription>
@@ -99,7 +101,7 @@ export function AddAccountDialog({ onAccountAdd }: AddAccountDialogProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Account Type</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select an account type" />

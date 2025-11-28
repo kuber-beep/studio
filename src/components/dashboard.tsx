@@ -6,9 +6,16 @@ import { AddAccountDialog } from "./add-account-dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, QrCode, Wallet, Download, Upload, Percent } from "lucide-react";
+import { Landmark, User, Hash, Code, QrCode, Wallet, Download, Upload, Percent, ChevronDown, PlusCircle } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Button } from "./ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 
 export type AccountDetails = {
   accountType: string;
@@ -23,9 +30,17 @@ export function Dashboard() {
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
   const qrPlaceholder = PlaceHolderImages.find(p => p.id === 'qr-code-placeholder');
 
+  const [isAddAccountOpen, setAddAccountOpen] = useState(false);
+  const [selectedAccountType, setSelectedAccountType] = useState<"Savings" | "Current" | "Corporate" | "">("");
+
   const handleAccountAdd = (details: AccountDetails, url: string | null) => {
     setAccount(details);
     setQrCodeUrl(url);
+  };
+  
+  const openAddAccountDialog = (type: "Savings" | "Current" | "Corporate") => {
+    setSelectedAccountType(type);
+    setAddAccountOpen(true);
   };
 
   return (
@@ -38,7 +53,32 @@ export function Dashboard() {
             </a>
         </nav>
         <div className="flex items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
-            <AddAccountDialog onAccountAdd={handleAccountAdd} />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button>
+                  <PlusCircle className="mr-2 h-4 w-4" />
+                  Add Account
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => openAddAccountDialog("Savings")}>
+                  Savings Account
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => openAddAccountDialog("Current")}>
+                  Current Account
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => openAddAccountDialog("Corporate")}>
+                  Corporate Account
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <AddAccountDialog 
+              open={isAddAccountOpen}
+              onOpenChange={setAddAccountOpen}
+              accountType={selectedAccountType}
+              onAccountAdd={handleAccountAdd} 
+            />
         </div>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
