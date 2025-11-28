@@ -173,6 +173,7 @@ export function Dashboard() {
         open={isCommissionDialogOpen}
         onOpenChange={setCommissionDialogOpen}
         onWithdrawCommission={handleWithdrawCommission}
+        accountType={account?.accountType || null}
       />
     </div>
   );

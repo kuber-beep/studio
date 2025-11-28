@@ -16,14 +16,28 @@ type CommissionDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onWithdrawCommission: () => void;
+  accountType: string | null;
 };
 
-export function CommissionDialog({ open, onOpenChange, onWithdrawCommission }: CommissionDialogProps) {
+export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, accountType }: CommissionDialogProps) {
 
   const handleWithdrawClick = () => {
     onOpenChange(false);
     onWithdrawCommission();
   }
+
+  const getCommissionRate = () => {
+    switch (accountType) {
+      case "Savings":
+        return "8%";
+      case "Current":
+        return "25%";
+      case "Corporate":
+        return "25%";
+      default:
+        return "N/A";
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -53,13 +67,18 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission }: C
               </div>
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Commission Rate</p>
-                <p className="text-xl font-bold">2.5%</p>
+                 <p className="text-xl font-bold">{getCommissionRate()}</p>
               </div>
             </div>
           </div>
+           {!accountType && (
+            <p className="text-center text-sm text-muted-foreground">
+              Please add an account to see the applicable commission rate.
+            </p>
+          )}
         </div>
         <DialogFooter>
-          <Button onClick={handleWithdrawClick} className="w-full">Withdraw Commission</Button>
+          <Button onClick={handleWithdrawClick} className="w-full" disabled={!accountType}>Withdraw Commission</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
