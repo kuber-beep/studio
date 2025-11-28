@@ -9,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
 import { DollarSign, Percent } from "lucide-react";
 
 type CommissionDialogProps = {
