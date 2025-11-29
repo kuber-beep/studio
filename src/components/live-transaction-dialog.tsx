@@ -32,8 +32,6 @@ const INTERVAL_MS = 375; // 0.375 seconds
 export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDialogProps) {
   const [balance, setBalance] = useState(479523);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [isActive, setIsActive] = useState(false);
-  const startTimeRef = useRef<number | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const formatCurrency = (amount: number) => {
@@ -66,24 +64,24 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
 
   useEffect(() => {
     if (open) {
-      setIsActive(true);
-      startTimeRef.current = Date.now();
-      
       setBalance(479523);
       setTransactions([]);
+      const startTime = Date.now();
       
       addTransaction(); 
       
       intervalRef.current = setInterval(() => {
-        if (startTimeRef.current && Date.now() - startTimeRef.current < DURATION_MS) {
+        if (Date.now() - startTime < DURATION_MS) {
           addTransaction();
         } else {
-          setIsActive(false);
+           if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+          }
         }
       }, INTERVAL_MS);
 
     } else {
-      setIsActive(false);
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -98,12 +96,7 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
     };
   }, [open]);
 
-   useEffect(() => {
-    if (!isActive && intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-  }, [isActive]);
+  const isActive = open && intervalRef.current !== null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { DollarSign, Percent, IndianRupee } from "lucide-react";
+import { Percent, IndianRupee } from "lucide-react";
 
 type CommissionDialogProps = {
   open: boolean;
@@ -24,8 +24,6 @@ const INTERVAL_MS = 500; // 0.5 seconds
 
 export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, accountType }: CommissionDialogProps) {
   const [commission, setCommission] = useState(29461);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const startTimeRef = useRef<number | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleWithdrawClick = () => {
@@ -55,21 +53,22 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, acc
 
   useEffect(() => {
     if (open) {
-      setIsAnimating(true);
       setCommission(29461);
-      startTimeRef.current = Date.now();
+      const startTime = Date.now();
 
       addRandomAmount();
 
       intervalRef.current = setInterval(() => {
-        if (startTimeRef.current && Date.now() - startTimeRef.current < ANIMATION_DURATION_MS) {
+        if (Date.now() - startTime < ANIMATION_DURATION_MS) {
           addRandomAmount();
         } else {
-          setIsAnimating(false);
+          if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+          }
         }
       }, INTERVAL_MS);
     } else {
-      setIsAnimating(false);
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -83,13 +82,6 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, acc
       }
     };
   }, [open]);
-
-  useEffect(() => {
-    if (!isAnimating && intervalRef.current) {
-      clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    }
-  }, [isAnimating]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -129,11 +121,6 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, acc
               </div>
             </div>
           </div>
-          {!accountType && (
-            <p className="text-center text-sm text-muted-foreground">
-              Please add an account to see the applicable commission rate.
-            </p>
-          )}
         </div>
         <DialogFooter>
           <Button onClick={handleWithdrawClick} className="w-full" disabled={!accountType}>Withdraw Commission</Button>
