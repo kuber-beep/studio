@@ -93,6 +93,9 @@ export function Dashboard() {
         </div>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+        <div className="text-center bg-primary/10 text-primary font-bold py-2 px-4 rounded-lg">
+          AGENT ID - 7293531
+        </div>
         <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
           <Card className="shadow-md hover:shadow-lg transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
