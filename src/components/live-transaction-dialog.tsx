@@ -11,8 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
 import { ArrowUpCircle, ArrowDownCircle, IndianRupee } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +65,7 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
 
 
   useEffect(() => {
-    if (open && !isActive) {
+    if (open) {
       setIsActive(true);
       startTimeRef.current = Date.now();
       
@@ -85,7 +83,7 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
         }
       }, INTERVAL_MS);
 
-    } else if (!open && isActive) {
+    } else {
       setIsActive(false);
     }
     
