@@ -69,11 +69,10 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
       setIsActive(true);
       startTimeRef.current = Date.now();
       
-      // Reset state for new session
       setBalance(479523);
       setTransactions([]);
       
-      addTransaction(); // Add initial transaction
+      addTransaction(); 
       
       intervalRef.current = setInterval(() => {
         if (startTimeRef.current && Date.now() - startTimeRef.current < DURATION_MS) {
@@ -85,6 +84,10 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
 
     } else {
       setIsActive(false);
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
     }
     
     return () => {
