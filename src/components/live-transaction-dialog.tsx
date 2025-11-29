@@ -27,7 +27,7 @@ type LiveTransactionDialogProps = {
 };
 
 const DURATION_MS = 4 * 60 * 1000; // 4 minutes
-const INTERVAL_MS = 750; // 0.75 seconds
+const INTERVAL_MS = 375; // 0.375 seconds
 
 export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDialogProps) {
   const [balance, setBalance] = useState(479523);
