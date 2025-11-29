@@ -1,16 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { AddAccountDialog } from "./add-account-dialog";
 import { WithdrawalDialog } from "./withdrawal-dialog";
 import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, QrCode, Wallet, Download, Upload, Percent, ChevronDown, PlusCircle, Activity } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Landmark, User, Hash, Code, Wallet, Download, Percent, ChevronDown, PlusCircle, Activity } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -30,18 +27,15 @@ export type AccountDetails = {
 
 export function Dashboard() {
   const [account, setAccount] = useState<AccountDetails | null>(null);
-  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
-  const qrPlaceholder = PlaceHolderImages.find(p => p.id === 'qr-code-placeholder');
-
+  
   const [isAddAccountOpen, setAddAccountOpen] = useState(false);
   const [isWithdrawalDialogOpen, setWithdrawalDialogOpen] = useState(false);
   const [isCommissionDialogOpen, setCommissionDialogOpen] = useState(false);
   const [isLiveTransactionOpen, setLiveTransactionOpen] = useState(false);
   const [selectedAccountType, setSelectedAccountType] = useState<"Savings" | "Current" | "Corporate" | "">("");
 
-  const handleAccountAdd = (details: AccountDetails, url: string | null) => {
+  const handleAccountAdd = (details: AccountDetails) => {
     setAccount(details);
-    setQrCodeUrl(url);
   };
   
   const openAddAccountDialog = (type: "Savings" | "Current" | "Corporate") => {
@@ -99,7 +93,7 @@ export function Dashboard() {
         </div>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
-        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
           <Card className="shadow-md hover:shadow-lg transition-shadow">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
@@ -133,31 +127,6 @@ export function Dashboard() {
                     <p className="text-sm text-muted-foreground/80">Click 'Add Account' to get started.</p>
                 </div>
               )}
-            </CardContent>
-          </Card>
-          
-          <Card className="shadow-md hover:shadow-lg transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">My QR Code</CardTitle>
-              <QrCode className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent className="flex items-center justify-center pt-6">
-                {qrCodeUrl ? (
-                    <Image src={qrCodeUrl} alt="User QR Code" width={200} height={200} className="rounded-lg border p-2 bg-white"/>
-                ) : (
-                    qrPlaceholder &&
-                    <div className="flex flex-col items-center gap-4">
-                        <Image 
-                            src={qrPlaceholder.imageUrl} 
-                            alt={qrPlaceholder.description} 
-                            width={200} 
-                            height={200} 
-                            className="rounded-lg border p-2 bg-white opacity-50"
-                            data-ai-hint={qrPlaceholder.imageHint}
-                        />
-                        <p className="text-sm text-muted-foreground">Upload a QR code to display it here.</p>
-                    </div>
-                )}
             </CardContent>
           </Card>
         </div>

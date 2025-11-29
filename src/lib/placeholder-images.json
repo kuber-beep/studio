@@ -1,10 +1,3 @@
 {
-  "placeholderImages": [
-    {
-      "id": "qr-code-placeholder",
-      "description": "A placeholder for a user's QR code.",
-      "imageUrl": "https://images.unsplash.com/photo-1559131397-f94da358f7ca?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxxciUyMGNvZGV8ZW58MHx8fHwxNzY0MzM0NzA5fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "qr code"
-    }
-  ]
+  "placeholderImages": []
 }

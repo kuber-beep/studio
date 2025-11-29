@@ -22,9 +22,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Landmark, User, Hash, Code, Upload } from "lucide-react";
+import { Landmark, User, Hash, Code } from "lucide-react";
 import type { AccountDetails } from "./dashboard";
-import Image from "next/image";
 import {
   Select,
   SelectContent,
@@ -40,19 +39,16 @@ const formSchema = z.object({
   accountHolderName: z.string().min(2, { message: "Account holder name must be at least 2 characters." }),
   accountNumber: z.string().regex(/^\d+$/, { message: "Account number must contain only digits." }).min(9, { message: "Account number seems too short." }),
   ifscCode: z.string().length(11, { message: "IFSC code must be 11 characters long." }),
-  qrCode: z.any().optional(),
 });
 
 type AddAccountDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   accountType: "Savings" | "Current" | "Corporate" | "";
-  onAccountAdd: (details: AccountDetails, qrCodeUrl: string | null) => void;
+  onAccountAdd: (details: AccountDetails) => void;
 };
 
 export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd }: AddAccountDialogProps) {
-  const [qrPreview, setQrPreview] = useState<string | null>(null);
-
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -72,15 +68,13 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
         accountHolderName: "",
         accountNumber: "",
         ifscCode: "",
-        qrCode: undefined,
       });
-      setQrPreview(null);
     }
   }, [open, accountType, form]);
 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onAccountAdd(values, qrPreview);
+    onAccountAdd(values);
     onOpenChange(false);
   }
 
@@ -181,38 +175,6 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
                 </FormItem>
               )}
             />
-             <FormField
-              control={form.control}
-              name="qrCode"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Upload QR Code</FormLabel>
-                  <FormControl>
-                     <div className="relative">
-                        <Upload className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input 
-                            type="file" 
-                            accept="image/*"
-                            className="pl-10 file:text-primary file:font-medium"
-                            onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                    field.onChange(file);
-                                    setQrPreview(URL.createObjectURL(file));
-                                }
-                            }} 
-                        />
-                     </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {qrPreview && (
-                <div className="flex justify-center">
-                    <Image src={qrPreview} alt="QR Code Preview" width={100} height={100} className="rounded-md border p-1" />
-                </div>
-            )}
             <DialogFooter>
               <Button type="submit" variant="default">Save Account</Button>
             </DialogFooter>
