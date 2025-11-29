@@ -42,7 +42,7 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, acc
       case "Corporate":
         return "25%";
       default:
-        return "N/A";
+        return "8%";
     }
   };
 
