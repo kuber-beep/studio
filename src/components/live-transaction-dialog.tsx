@@ -42,32 +42,31 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
     }).format(amount);
   };
   
-  const addTransaction = () => {
-    const type = Math.random() > 0.5 ? "Credit" : "Debit";
-    const amount = Math.random() > 0.5 
-      ? Math.floor(Math.random() * 900) + 100 // 3-digit
-      : Math.floor(Math.random() * 9000) + 1000; // 4-digit
-
-    setTransactions(prev => [
-      {
-        id: prev.length,
-        type,
-        amount,
-        timestamp: new Date().toLocaleTimeString(),
-      },
-      ...prev,
-    ]);
-
-    setBalance(prev => (type === "Credit" ? prev + amount : prev - amount));
-  };
-
-
   useEffect(() => {
     if (open) {
       setBalance(479523);
       setTransactions([]);
       const startTime = Date.now();
       
+      const addTransaction = () => {
+        const type = Math.random() > 0.5 ? "Credit" : "Debit";
+        const amount = Math.random() > 0.5 
+          ? Math.floor(Math.random() * 900) + 100 // 3-digit
+          : Math.floor(Math.random() * 9000) + 1000; // 4-digit
+
+        setTransactions(prev => [
+          {
+            id: prev.length,
+            type,
+            amount,
+            timestamp: new Date().toLocaleTimeString(),
+          },
+          ...prev,
+        ]);
+
+        setBalance(prev => (type === "Credit" ? prev + amount : prev - amount));
+      };
+
       addTransaction(); 
       
       intervalRef.current = setInterval(() => {

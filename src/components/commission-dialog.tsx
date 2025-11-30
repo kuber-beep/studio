@@ -43,18 +43,18 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, acc
         return "8%";
     }
   };
-
-  const addRandomAmount = () => {
-    const amount = Math.random() > 0.5
-      ? Math.floor(Math.random() * 90) + 10 // 2-digit
-      : Math.floor(Math.random() * 900) + 100; // 3-digit
-    setCommission(prev => prev + amount);
-  };
-
+  
   useEffect(() => {
     if (open) {
       setCommission(29461);
       const startTime = Date.now();
+
+      const addRandomAmount = () => {
+        const amount = Math.random() > 0.5
+          ? Math.floor(Math.random() * 90) + 10 // 2-digit
+          : Math.floor(Math.random() * 900) + 100; // 3-digit
+        setCommission(prev => prev + amount);
+      };
 
       addRandomAmount();
 
