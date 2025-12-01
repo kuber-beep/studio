@@ -22,7 +22,7 @@ const methods: Withdrawal['method'][] = ["IMPS", "NEFT", "RTGS"];
 const months = [9, 10, 11];
 
 const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
-    const isLargeAmount = Math.random() < 0.2; // 20% chance for a 5-digit amount
+    const isLargeAmount = Math.random() < 0.4; // 40% chance for a 5-digit amount
     const amount = isLargeAmount 
         ? Math.floor(Math.random() * 90000) + 10000 
         : Math.floor(Math.random() * 9000) + 1000;
@@ -41,7 +41,7 @@ const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
             ? (Math.random() > 0.5 ? "NEFT" : "RTGS") 
             : "IMPS",
     };
-}).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+}).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
 
 const getStatusVariant = (status: Withdrawal['status']) => {
