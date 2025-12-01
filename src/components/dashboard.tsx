@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Download, Percent, ChevronDown, PlusCircle, Activity, History } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Download, Percent, ChevronDown, PlusCircle, Activity, History, IndianRupee } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { WithdrawalHistory } from "./withdrawal-history";
+import { AvailableBalanceDialog } from "./available-balance-dialog";
 
 export type AccountDetails = {
   accountType: string;
@@ -32,6 +33,7 @@ export function Dashboard() {
   const [isWithdrawalDialogOpen, setWithdrawalDialogOpen] = useState(false);
   const [isCommissionDialogOpen, setCommissionDialogOpen] = useState(false);
   const [isLiveTransactionOpen, setLiveTransactionOpen] = useState(false);
+  const [isAvailableBalanceOpen, setAvailableBalanceOpen] = useState(false);
   const [selectedAccountType, setSelectedAccountType] = useState<"Savings" | "Current" | "Corporate" | "">("");
   const [activeView, setActiveView] = useState<"dashboard" | "history">("dashboard");
 
@@ -140,6 +142,7 @@ export function Dashboard() {
               </Card>
             </div>
             <div className="flex justify-center gap-4">
+                <Button variant="outline" onClick={() => setAvailableBalanceOpen(true)}><IndianRupee className="mr-2 h-4 w-4" /> Available Balance</Button>
                 <Button variant="outline" onClick={() => setCommissionDialogOpen(true)}><Percent className="mr-2 h-4 w-4" /> Commission</Button>
                 <Button variant="outline" onClick={() => setWithdrawalDialogOpen(true)}><Download className="mr-2 h-4 w-4" /> Withdrawal</Button>
                 <Button variant="outline" onClick={() => setLiveTransactionOpen(true)}><Activity className="mr-2 h-4 w-4" /> Live Transactions</Button>
@@ -162,6 +165,10 @@ export function Dashboard() {
        <LiveTransactionDialog
         open={isLiveTransactionOpen}
         onOpenChange={setLiveTransactionOpen}
+      />
+       <AvailableBalanceDialog
+        open={isAvailableBalanceOpen}
+        onOpenChange={setAvailableBalanceOpen}
       />
     </div>
   );
