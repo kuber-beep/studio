@@ -10,14 +10,14 @@ type Withdrawal = {
   id: string;
   amount: number;
   date: string;
-  status: "Completed" | "Pending" | "Failed";
+  status: "Completed" | "Failed";
   bank: string;
   accountNumber: string;
   method: "IMPS" | "NEFT" | "RTGS";
 };
 
 const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
-const statuses: Withdrawal['status'][] = ["Completed", "Pending", "Failed"];
+const statuses: Withdrawal['status'][] = ["Completed", "Completed", "Failed"];
 const methods: Withdrawal['method'][] = ["IMPS", "NEFT", "RTGS"];
 const months = [9, 10, 11];
 
@@ -47,7 +47,6 @@ const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
 const getStatusVariant = (status: Withdrawal['status']) => {
     switch (status) {
         case "Completed": return "default";
-        case "Pending": return "secondary";
         case "Failed": return "destructive";
     }
 }
