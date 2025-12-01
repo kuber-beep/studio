@@ -21,15 +21,15 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Wallet, Mail, Lock } from "lucide-react";
+import { Wallet, Mail, Lock, User as UserIcon } from "lucide-react";
 import { useAuth, useFirestore } from "@/firebase";
 import { useRouter } from 'next/navigation';
-import { initiateEmailSignUp, initiateEmailSignIn } from "@/firebase/non-blocking-login";
+import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
 import { useEffect } from "react";
 import { useUser } from "@/firebase";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc, serverTimestamp } from "firebase/firestore";
-import { EmailAuthProvider, linkWithCredential } from "firebase/auth";
+import { EmailAuthProvider, linkWithCredential, User } from "firebase/auth";
 
 
 const formSchema = z.object({
@@ -61,6 +61,19 @@ export default function SignUpPage() {
       router.push('/');
     }
   }, [user, isUserLoading, router]);
+  
+  const createProfile = (user: User, values: z.infer<typeof formSchema>) => {
+    const userProfile = {
+        id: user.uid,
+        username: values.email.split('@')[0],
+        email: values.email,
+        firstName: values.firstName,
+        lastName: values.lastName,
+        registrationDate: serverTimestamp(),
+    };
+    const userDocRef = doc(firestore, "users", user.uid);
+    setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
+  }
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!auth) return;
@@ -71,17 +84,7 @@ export default function SignUpPage() {
         try {
             const userCredential = await linkWithCredential(user, credential);
             const newUser = userCredential.user;
-            const userProfile = {
-                id: newUser.uid,
-                username: values.email.split('@')[0],
-                email: values.email,
-                firstName: values.firstName,
-                lastName: values.lastName,
-                registrationDate: serverTimestamp(),
-                isAnonymous: false,
-            };
-            const userDocRef = doc(firestore, "users", newUser.uid);
-            setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
+            createProfile(newUser, values);
         } catch (error) {
             console.error("Error linking account:", error);
             // Handle specific errors like 'auth/email-already-in-use'
@@ -89,25 +92,10 @@ export default function SignUpPage() {
     } else {
         // Standard sign up
         try {
-            await initiateEmailSignUp(auth, values.email, values.password);
-            
-            // This is a bit of a race, but we'll get the user on the next render
-            const unsubscribe = auth.onAuthStateChanged(newUser => {
-                if (newUser && !newUser.isAnonymous) {
-                    const userProfile = {
-                        id: newUser.uid,
-                        username: values.email.split('@')[0],
-                        email: values.email,
-                        firstName: values.firstName,
-                        lastName: values.lastName,
-                        registrationDate: serverTimestamp(),
-                    };
-                    const userDocRef = doc(firestore, "users", newUser.uid);
-                    setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
-                    unsubscribe();
-                }
-            });
-
+            const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
+            if (userCredential && userCredential.user) {
+                createProfile(userCredential.user, values);
+            }
         } catch (error) {
             console.error("Sign up failed", error);
         }
