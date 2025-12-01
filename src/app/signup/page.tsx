@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -20,15 +21,15 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Wallet, Mail, Lock, User as UserIcon } from "lucide-react";
-import { useAuth } from "@/firebase";
+import { Wallet, Mail, Lock } from "lucide-react";
+import { useAuth, useFirestore } from "@/firebase";
 import { useRouter } from 'next/navigation';
-import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
+import { initiateEmailSignUp, initiateEmailSignIn } from "@/firebase/non-blocking-login";
 import { useEffect } from "react";
 import { useUser } from "@/firebase";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc, serverTimestamp } from "firebase/firestore";
-import { useFirestore } from "@/firebase";
+import { EmailAuthProvider, linkWithCredential } from "firebase/auth";
 
 
 const formSchema = z.object({
@@ -55,34 +56,61 @@ export default function SignUpPage() {
   });
 
   useEffect(() => {
-    if (!isUserLoading && user) {
+    // Redirect if user is logged in and not anonymous
+    if (!isUserLoading && user && !user.isAnonymous) {
       router.push('/');
     }
   }, [user, isUserLoading, router]);
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    try {
-        await initiateEmailSignUp(auth, values.email, values.password);
-        
-        // This is a bit of a race, but we'll get the user on the next render
-        const unsubscribe = auth.onAuthStateChanged(newUser => {
-            if (newUser) {
-                const userProfile = {
-                    id: newUser.uid,
-                    username: values.email.split('@')[0],
-                    email: values.email,
-                    firstName: values.firstName,
-                    lastName: values.lastName,
-                    registrationDate: serverTimestamp(),
-                };
-                const userDocRef = doc(firestore, "users", newUser.uid);
-                setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
-                unsubscribe();
-            }
-        });
+    if (!auth) return;
 
-    } catch (error) {
-        console.error("Sign up failed", error);
+    if (user && user.isAnonymous) {
+        // Link anonymous account with email/password
+        const credential = EmailAuthProvider.credential(values.email, values.password);
+        try {
+            const userCredential = await linkWithCredential(user, credential);
+            const newUser = userCredential.user;
+            const userProfile = {
+                id: newUser.uid,
+                username: values.email.split('@')[0],
+                email: values.email,
+                firstName: values.firstName,
+                lastName: values.lastName,
+                registrationDate: serverTimestamp(),
+                isAnonymous: false,
+            };
+            const userDocRef = doc(firestore, "users", newUser.uid);
+            setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
+        } catch (error) {
+            console.error("Error linking account:", error);
+            // Handle specific errors like 'auth/email-already-in-use'
+        }
+    } else {
+        // Standard sign up
+        try {
+            await initiateEmailSignUp(auth, values.email, values.password);
+            
+            // This is a bit of a race, but we'll get the user on the next render
+            const unsubscribe = auth.onAuthStateChanged(newUser => {
+                if (newUser && !newUser.isAnonymous) {
+                    const userProfile = {
+                        id: newUser.uid,
+                        username: values.email.split('@')[0],
+                        email: values.email,
+                        firstName: values.firstName,
+                        lastName: values.lastName,
+                        registrationDate: serverTimestamp(),
+                    };
+                    const userDocRef = doc(firestore, "users", newUser.uid);
+                    setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
+                    unsubscribe();
+                }
+            });
+
+        } catch (error) {
+            console.error("Sign up failed", error);
+        }
     }
   };
 
@@ -94,9 +122,9 @@ export default function SignUpPage() {
             <Wallet className="h-8 w-8 text-primary" />
             <h1 className="text-3xl font-bold">Indepay Hub</h1>
           </div>
-          <CardTitle className="text-2xl">Create an Account</CardTitle>
+          <CardTitle className="text-2xl">{user?.isAnonymous ? 'Upgrade your Account' : 'Create an Account'}</CardTitle>
           <CardDescription>
-            Enter your details below to get started.
+            {user?.isAnonymous ? 'Add your details to create a permanent account.' : 'Enter your details below to get started.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -173,7 +201,7 @@ export default function SignUpPage() {
                 )}
               />
               <Button type="submit" className="w-full">
-                Create Account
+                {user?.isAnonymous ? 'Upgrade Account' : 'Create Account'}
               </Button>
             </form>
           </Form>
