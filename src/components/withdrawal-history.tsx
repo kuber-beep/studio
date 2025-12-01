@@ -28,10 +28,10 @@ const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
         : Math.floor(Math.random() * 9000) + 1000;
     
     const day = Math.floor(Math.random() * 28) + 1;
-    const month = months[Math.floor(Math.random() * months.length)];
+    const month = months[i % months.length]; // Use modulo to cycle through months
 
     return {
-        id: `W${(i + 1).toString().padStart(3, '0')}`,
+        id: `${Math.floor(100000000000 + Math.random() * 900000000000)}`,
         amount: amount,
         date: `2025-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`,
         status: statuses[Math.floor(Math.random() * statuses.length)],
@@ -41,7 +41,7 @@ const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
             ? (Math.random() > 0.5 ? "NEFT" : "RTGS") 
             : "IMPS",
     };
-}).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+}).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
 
 const getStatusVariant = (status: Withdrawal['status']) => {
