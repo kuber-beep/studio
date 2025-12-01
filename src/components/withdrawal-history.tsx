@@ -19,6 +19,7 @@ type Withdrawal = {
 const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
 const statuses: Withdrawal['status'][] = ["Completed", "Pending", "Failed"];
 const methods: Withdrawal['method'][] = ["IMPS", "NEFT", "RTGS"];
+const months = [9, 10, 11];
 
 const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
     const isLargeAmount = Math.random() < 0.2; // 20% chance for a 5-digit amount
@@ -27,7 +28,7 @@ const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
         : Math.floor(Math.random() * 9000) + 1000;
     
     const day = Math.floor(Math.random() * 28) + 1;
-    const month = Math.floor(Math.random() * 12) + 1;
+    const month = months[Math.floor(Math.random() * months.length)];
 
     return {
         id: `W${(i + 1).toString().padStart(3, '0')}`,
