@@ -13,15 +13,35 @@ type Withdrawal = {
   status: "Completed" | "Pending" | "Failed";
   bank: string;
   accountNumber: string;
+  method: "IMPS" | "NEFT" | "RTGS";
 };
 
-const mockWithdrawals: Withdrawal[] = [
-  { id: "W001", amount: 5000, date: "2024-07-28", status: "Completed", bank: "State Bank of India", accountNumber: "xxxx-xxxx-1234" },
-  { id: "W002", amount: 12000, date: "2024-07-25", status: "Completed", bank: "HDFC Bank", accountNumber: "xxxx-xxxx-5678" },
-  { id: "W003", amount: 3500, date: "2024-07-22", status: "Pending", bank: "ICICI Bank", accountNumber: "xxxx-xxxx-9012" },
-  { id: "W004", amount: 7800, date: "2024-07-20", status: "Failed", bank: "Axis Bank", accountNumber: "xxxx-xxxx-3456" },
-  { id: "W005", amount: 20000, date: "2024-07-18", status: "Completed", bank: "State Bank of India", accountNumber: "xxxx-xxxx-1234" },
-];
+const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
+const statuses: Withdrawal['status'][] = ["Completed", "Pending", "Failed"];
+const methods: Withdrawal['method'][] = ["IMPS", "NEFT", "RTGS"];
+
+const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
+    const isLargeAmount = Math.random() < 0.2; // 20% chance for a 5-digit amount
+    const amount = isLargeAmount 
+        ? Math.floor(Math.random() * 90000) + 10000 
+        : Math.floor(Math.random() * 9000) + 1000;
+    
+    const day = Math.floor(Math.random() * 28) + 1;
+    const month = Math.floor(Math.random() * 12) + 1;
+
+    return {
+        id: `W${(i + 1).toString().padStart(3, '0')}`,
+        amount: amount,
+        date: `2025-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`,
+        status: statuses[Math.floor(Math.random() * statuses.length)],
+        bank: banks[Math.floor(Math.random() * banks.length)],
+        accountNumber: `xxxx-xxxx-${(Math.floor(Math.random() * 9000) + 1000)}`,
+        method: isLargeAmount 
+            ? (Math.random() > 0.5 ? "NEFT" : "RTGS") 
+            : "IMPS",
+    };
+});
+
 
 const getStatusVariant = (status: Withdrawal['status']) => {
     switch (status) {
@@ -41,7 +61,7 @@ export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
             <CardTitle>Withdrawal History</CardTitle>
-            <CardDescription>A record of your past withdrawals.</CardDescription>
+            <CardDescription>A record of your past withdrawals from 2025.</CardDescription>
         </div>
         <Button variant="outline" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" />Back to Dashboard</Button>
       </CardHeader>
@@ -53,6 +73,7 @@ export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
               <TableHead>Date</TableHead>
               <TableHead>Bank</TableHead>
               <TableHead>Account No.</TableHead>
+              <TableHead>Method</TableHead>
               <TableHead className="text-right">Amount</TableHead>
               <TableHead className="text-center">Status</TableHead>
             </TableRow>
@@ -64,6 +85,7 @@ export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
                 <TableCell>{withdrawal.date}</TableCell>
                 <TableCell>{withdrawal.bank}</TableCell>
                 <TableCell>{withdrawal.accountNumber}</TableCell>
+                <TableCell>{withdrawal.method}</TableCell>
                 <TableCell className="text-right">{`₹${withdrawal.amount.toLocaleString('en-IN')}`}</TableCell>
                 <TableCell className="text-center">
                     <Badge variant={getStatusVariant(withdrawal.status)}>{withdrawal.status}</Badge>
