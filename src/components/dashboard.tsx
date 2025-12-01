@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Download, Percent, ChevronDown, PlusCircle, Activity, History, IndianRupee } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Download, Percent, ChevronDown, PlusCircle, Activity, History, IndianRupee, LogOut } from "lucide-react";
 import { Button } from "./ui/button";
 import {
   DropdownMenu,
@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
+import { useAuth } from "@/firebase";
+
 
 export type AccountDetails = {
   accountType: string;
@@ -36,6 +38,7 @@ export function Dashboard() {
   const [isAvailableBalanceOpen, setAvailableBalanceOpen] = useState(false);
   const [selectedAccountType, setSelectedAccountType] = useState<"Savings" | "Current" | "Corporate" | "">("");
   const [activeView, setActiveView] = useState<"dashboard" | "history">("dashboard");
+  const auth = useAuth();
 
 
   const handleAccountAdd = (details: AccountDetails) => {
@@ -56,6 +59,10 @@ export function Dashboard() {
     console.log("Withdraw Commission clicked");
     // Here you would handle commission withdrawal logic, maybe open another dialog
     setWithdrawalDialogOpen(true);
+  };
+
+  const handleSignOut = () => {
+    auth.signOut();
   };
 
   return (
@@ -87,6 +94,9 @@ export function Dashboard() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <Button variant="ghost" size="icon" onClick={handleSignOut} aria-label="Sign Out">
+              <LogOut className="h-5 w-5" />
+            </Button>
             <AddAccountDialog 
               open={isAddAccountOpen}
               onOpenChange={setAddAccountOpen}
