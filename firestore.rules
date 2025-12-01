@@ -1,0 +1,124 @@
+/**
+ * Core Philosophy: This ruleset enforces a strict user-ownership model. All user-related
+ * data is considered private and is only accessible by the authenticated user who owns it.
+ * There is no concept of public data or shared access in this model.
+ *
+ * Data Structure: Data is organized hierarchically to reflect ownership. A top-level 'users'
+ * collection holds individual user profile documents. All other user-specific data, such as
+ * 'savingsAccounts', is stored in subcollections nested under the corresponding
+ * '/users/{userId}' document. This structure makes ownership checks simple and performant.
+ *
+ * Key Security Decisions:
+ * - Default Deny: All operations are denied unless explicitly allowed.
+ * - No User Enumeration: Listing documents in the top-level '/users' collection is
+ *   explicitly forbidden to protect user privacy and prevent data scraping.
+ * - Path-Based Security: Authorization is primarily determined by matching the authenticated
+ *   user's UID against the '{userId}' wildcard in the document path.
+ *
+ * Denormalization for Authorization: The data model is designed to avoid costly 'get()' calls
+ * in rules. By nesting user-specific data, we can rely entirely on the path for authorization
+ * checks, which is highly efficient. Furthermore, documents like 'SavingsAccount' contain a
+ * denormalized 'userId' field to enforce relational integrity during create and update operations.
+ *
+ * Structural Segregation: This pattern is naturally applied by nesting private data
+ * ('savingsAccounts') within a user's private document tree ('/users/{userId}'). This
+ * cleanly separates one user's data from another's.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ----------------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the given userId.
+     * This is the primary function for verifying document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document. Used for update and delete
+     * operations to prevent acting on documents that do not exist.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    /**
+     * Ensures the incoming 'id' field matches the document's path ID on creation.
+     */
+    function isUserDocumentIdConsistentOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+    
+    /**
+     * Ensures the 'id' field of a User document is immutable on update.
+     */
+    function isUserDocumentIdImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * Ensures the incoming 'userId' foreign key matches the path on creation.
+     */
+    function isChildDocumentUserIdConsistentOnCreate(userId) {
+      return request.resource.data.userId == userId;
+    }
+    
+    /**
+     * Ensures the 'userId' foreign key on a child document is immutable.
+     */
+    function isChildDocumentUserIdImmutable() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    // ----------------------------------------------------------------------
+    // Collection Rules
+    // ----------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile documents. Only the owner can read, create,
+     *   update, or delete their own profile. Listing all users is forbidden.
+     * @path /users/{userId}
+     * @allow (get) An authenticated user reads their own profile at /users/USER_123.
+     * @deny (list) A user attempts to list the entire /users collection.
+     * @deny (update) A user tries to update another user's profile at /users/OTHER_USER_456.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; // CRITICAL: Prevents scraping all users.
+      allow create: if isOwner(userId) && isUserDocumentIdConsistentOnCreate(userId);
+      allow update: if isExistingOwner(userId) && isUserDocumentIdImmutable();
+      allow delete: if isExistingOwner(userId);
+
+      /**
+       * @description Manages a user's savings accounts. Only the user can manage their
+       *   own list of accounts. Access is inherited from the parent user document.
+       * @path /users/{userId}/savingsAccounts/{savingsAccountId}
+       * @allow (create) An authenticated user adds a new savings account to their own profile.
+       * @allow (list) An authenticated user lists their own savings accounts.
+       * @deny (get) A user attempts to read another user's savings account details.
+       * @principle Enforces document ownership for all operations on sensitive, nested data.
+       */
+      match /savingsAccounts/{savingsAccountId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isChildDocumentUserIdConsistentOnCreate(userId);
+        allow update: if isExistingOwner(userId) && isChildDocumentUserIdImmutable();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+  }
+}

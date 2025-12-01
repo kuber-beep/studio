@@ -1,0 +1,138 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Indepay Hub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The username of the user, used for login."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "registrationDate": {
+          "type": "string",
+          "description": "The date and time the user registered.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "firstName",
+        "lastName",
+        "registrationDate"
+      ]
+    },
+    "SavingsAccount": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SavingsAccount",
+      "type": "object",
+      "description": "Represents a user's savings account details.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Savings Account entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N SavingsAccount)"
+        },
+        "bankName": {
+          "type": "string",
+          "description": "The name of the bank."
+        },
+        "accountHolderName": {
+          "type": "string",
+          "description": "The name of the account holder."
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "The account number."
+        },
+        "ifscCode": {
+          "type": "string",
+          "description": "The IFSC code of the bank branch."
+        },
+        "qrCodeUrl": {
+          "type": "string",
+          "description": "URL of the QR code image uploaded by the user.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "bankName",
+        "accountHolderName",
+        "accountNumber",
+        "ifscCode"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "user",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Path-based ownership ensures only the user can access their own profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/savingsAccounts/{savingsAccountId}",
+        "definition": {
+          "entityName": "SavingsAccount",
+          "schema": {
+            "$ref": "#/backend/entities/SavingsAccount"
+          },
+          "description": "Stores savings account details for a specific user. Nesting under the user document ensures clear ownership. (Relationship: User 1:N SavingsAccount).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "savingsAccountId",
+              "description": "The unique identifier for the savings account."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "This Firestore structure prioritizes authorization independence and simplifies security rules. User data is stored under `/users/{userId}`, ensuring path-based ownership for private data. Savings accounts are nested under each user at `/users/{userId}/savingsAccounts/{savingsAccountId}` to represent the 1:N relationship and maintain clear ownership. This eliminates the need for complex `get()` calls in security rules. Each collection has a homogeneous security posture since we are segregating data based on ownership."
+  }
+}
