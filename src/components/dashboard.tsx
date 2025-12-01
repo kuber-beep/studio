@@ -68,6 +68,7 @@ export function Dashboard() {
             </a>
         </nav>
         <div className="flex items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
+            <Button variant="outline" onClick={() => setAvailableBalanceOpen(true)}><IndianRupee className="mr-2 h-4 w-4" /> Available Balance</Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button>
@@ -142,7 +143,6 @@ export function Dashboard() {
               </Card>
             </div>
             <div className="flex justify-center gap-4">
-                <Button variant="outline" onClick={() => setAvailableBalanceOpen(true)}><IndianRupee className="mr-2 h-4 w-4" /> Available Balance</Button>
                 <Button variant="outline" onClick={() => setCommissionDialogOpen(true)}><Percent className="mr-2 h-4 w-4" /> Commission</Button>
                 <Button variant="outline" onClick={() => setWithdrawalDialogOpen(true)}><Download className="mr-2 h-4 w-4" /> Withdrawal</Button>
                 <Button variant="outline" onClick={() => setLiveTransactionOpen(true)}><Activity className="mr-2 h-4 w-4" /> Live Transactions</Button>
