@@ -60,14 +60,12 @@ export function Dashboard() {
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
-      <header className="sticky top-0 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
-        <nav className="hidden flex-col gap-6 text-lg font-medium md:flex md:flex-row md:items-center md:gap-5 md:text-sm lg:gap-6 w-full">
-            <a href="#" onClick={(e) => { e.preventDefault(); setActiveView("dashboard"); }} className="flex items-center gap-2 text-lg font-semibold md:text-base text-primary">
-                <Wallet className="h-6 w-6" />
-                <span>Indepay Hub</span>
-            </a>
-        </nav>
-        <div className="flex items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
+      <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
+        <div className="flex items-center gap-2 text-lg font-semibold text-primary">
+          <Wallet className="h-6 w-6" />
+          <span>Indepay Hub</span>
+        </div>
+        <div className="flex items-center gap-4">
             <Button variant="outline" onClick={() => setAvailableBalanceOpen(true)}><IndianRupee className="mr-2 h-4 w-4" /> Available Balance</Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
