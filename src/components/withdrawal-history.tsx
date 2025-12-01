@@ -41,7 +41,7 @@ const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
             ? (Math.random() > 0.5 ? "NEFT" : "RTGS") 
             : "IMPS",
     };
-});
+}).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
 
 const getStatusVariant = (status: Withdrawal['status']) => {
