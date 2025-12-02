@@ -17,7 +17,7 @@ type AvailableBalanceDialogProps = {
 };
 
 export function AvailableBalanceDialog({ open, onOpenChange }: AvailableBalanceDialogProps) {
-  const balance = 1376721;
+  const balance = 1499721;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
