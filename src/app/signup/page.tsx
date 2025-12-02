@@ -29,7 +29,8 @@ import { useEffect } from "react";
 import { useUser } from "@/firebase";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc, serverTimestamp } from "firebase/firestore";
-import { EmailAuthProvider, linkWithCredential, User } from "firebase/auth";
+import { EmailAuthProvider, linkWithCredential, User, createUserWithEmailAndPassword } from "firebase/auth";
+import { useToast } from "@/hooks/use-toast";
 
 
 const formSchema = z.object({
@@ -44,6 +45,7 @@ export default function SignUpPage() {
   const firestore = useFirestore();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -63,6 +65,7 @@ export default function SignUpPage() {
   }, [user, isUserLoading, router]);
   
   const createProfile = (user: User, values: z.infer<typeof formSchema>) => {
+    if (!firestore) return;
     const userProfile = {
         id: user.uid,
         username: values.email.split('@')[0],
@@ -85,19 +88,36 @@ export default function SignUpPage() {
             const userCredential = await linkWithCredential(user, credential);
             const newUser = userCredential.user;
             createProfile(newUser, values);
-        } catch (error) {
+            // The onAuthStateChanged listener will redirect to '/'
+        } catch (error: any) {
             console.error("Error linking account:", error);
-            // Handle specific errors like 'auth/email-already-in-use'
+            let description = "Could not upgrade your account. Please try again.";
+            if (error.code === 'auth/email-already-in-use') {
+              description = "This email is already associated with another account."
+            } else if (error.code === 'auth/credential-already-in-use') {
+              description = "This account is already linked to another user.";
+            }
+             toast({
+              variant: "destructive",
+              title: "Upgrade Failed",
+              description,
+            });
         }
     } else {
         // Standard sign up
         try {
-            const userCredential = await initiateEmailSignUp(auth, values.email, values.password);
+            const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
             if (userCredential && userCredential.user) {
                 createProfile(userCredential.user, values);
+                // The onAuthStateChanged listener will redirect to '/'
             }
-        } catch (error) {
+        } catch (error: any) {
             console.error("Sign up failed", error);
+            toast({
+              variant: "destructive",
+              title: "Sign-up Failed",
+              description: error.message || "An unexpected error occurred.",
+            });
         }
     }
   };
