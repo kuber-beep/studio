@@ -34,7 +34,7 @@ export function Dashboard() {
     bankName: "HDFC Bank",
     accountHolderName: "Gopinath",
     accountNumber: "987654321098",
-    ifscCode: "HDFC0000001",
+    ifscCode: "HDFC0000014",
   });
   
   const [isAddAccountOpen, setAddAccountOpen] = useState(false);
