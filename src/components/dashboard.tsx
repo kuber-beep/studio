@@ -29,7 +29,13 @@ export type AccountDetails = {
 };
 
 export function Dashboard() {
-  const [account, setAccount] = useState<AccountDetails | null>(null);
+  const [account, setAccount] = useState<AccountDetails | null>({
+    accountType: "Current",
+    bankName: "HDFC Bank",
+    accountHolderName: "Gopinath",
+    accountNumber: "987654321098",
+    ifscCode: "HDFC0000001",
+  });
   
   const [isAddAccountOpen, setAddAccountOpen] = useState(false);
   const [isWithdrawalDialogOpen, setWithdrawalDialogOpen] = useState(false);
@@ -62,7 +68,9 @@ export function Dashboard() {
   };
 
   const handleSignOut = () => {
-    auth.signOut();
+    if (auth) {
+      auth.signOut();
+    }
   };
 
   return (
