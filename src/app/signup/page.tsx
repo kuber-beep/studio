@@ -24,7 +24,6 @@ import { Button } from "@/components/ui/button";
 import { Wallet, Mail, Lock, User as UserIcon } from "lucide-react";
 import { useAuth, useFirestore } from "@/firebase";
 import { useRouter } from 'next/navigation';
-import { initiateEmailSignUp } from "@/firebase/non-blocking-login";
 import { useEffect } from "react";
 import { useUser } from "@/firebase";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
@@ -107,10 +106,9 @@ export default function SignUpPage() {
         // Standard sign up
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-            if (userCredential && userCredential.user) {
-                createProfile(userCredential.user, values);
-                // The onAuthStateChanged listener will redirect to '/'
-            }
+            const newUser = userCredential.user;
+            createProfile(newUser, values);
+            // The onAuthStateChanged listener will redirect to '/'
         } catch (error: any) {
             console.error("Sign up failed", error);
             toast({
