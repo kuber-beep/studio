@@ -78,7 +78,7 @@ export function Dashboard() {
       <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
         <div className="flex items-center gap-2 text-lg font-semibold text-primary">
           <Wallet className="h-6 w-6" />
-          <span>Indepay Hub</span>
+          <span>KUBER PANEL</span>
         </div>
         <div className="flex items-center gap-4">
             <Button variant="outline" onClick={() => setAvailableBalanceOpen(true)} className="hidden sm:flex"><IndianRupee className="mr-2 h-4 w-4" /> Available Balance</Button>

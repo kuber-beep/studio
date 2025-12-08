@@ -4,8 +4,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'Indepay Hub',
-  description: 'Your central place for managing payments.',
+  title: 'KUBER PANEL',
+  description: 'Your central management panel.',
 };
 
 export default function RootLayout({

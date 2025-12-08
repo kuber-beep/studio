@@ -68,7 +68,7 @@ export default function LoginPage() {
         <CardHeader className="text-center">
            <div className="flex justify-center items-center gap-2 mb-4">
             <Wallet className="h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold">Indepay Hub</h1>
+            <h1 className="text-3xl font-bold">KUBER PANEL</h1>
           </div>
           <CardTitle className="text-2xl">Welcome Back!</CardTitle>
           <CardDescription>
