@@ -7,7 +7,6 @@ import { initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blockin
 import { useToast } from '@/hooks/use-toast';
 
 // Admin credentials
-const ADMIN_USER_ID = "8287794";
 const ADMIN_EMAIL = "admin@kuberpanel.com";
 const ADMIN_PASSWORD = "kuberadmin";
 
@@ -26,8 +25,7 @@ export function useUser(): UserHookResult {
   const [error, setError] = useState<Error | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [idTokenResult, setIdTokenResult] = useState<IdTokenResult | null>(null);
-  const [adminSetupAttempted, setAdminSetupAttempted] = useState(false);
-
+  
   useEffect(() => {
     if (!auth) {
       setIsLoading(false);
@@ -39,45 +37,45 @@ export function useUser(): UserHookResult {
       async (firebaseUser) => {
         setIsLoading(true);
         if (firebaseUser) {
-          setUser(firebaseUser);
-          try {
-            const tokenResult = await firebaseUser.getIdTokenResult();
-            setIdTokenResult(tokenResult);
-            // If the logged-in user is not the admin, sign them out.
-            if (firebaseUser.email !== ADMIN_EMAIL) {
-              toast({
-                  variant: "destructive",
-                  title: "Unauthorized Access",
-                  description: "You are not authorized to access this panel. Signing out.",
-              });
-              await signOut(auth);
-              setUser(null); // Clear user state immediately
+          // User is signed in.
+          if (firebaseUser.email === ADMIN_EMAIL) {
+            // Logged in user is the admin, proceed.
+            setUser(firebaseUser);
+            try {
+              const tokenResult = await firebaseUser.getIdTokenResult();
+              setIdTokenResult(tokenResult);
+            } catch (e) {
+              setError(e as Error);
             }
-          } catch (e) {
-            setError(e as Error);
+          } else {
+            // Logged in user is NOT the admin. Sign them out.
+            toast({
+                variant: "destructive",
+                title: "Unauthorized Access",
+                description: "You are not authorized to access this panel. Signing out.",
+            });
+            await signOut(auth);
+            setUser(null);
+            setIdTokenResult(null);
           }
         } else {
+          // No user is signed in.
           setUser(null);
           setIdTokenResult(null);
-          // If admin setup hasn't been attempted, try to sign in or create the admin user.
-          if (!adminSetupAttempted) {
-            setAdminSetupAttempted(true);
-            try {
-              // Attempt to sign in as admin
-              await initiateEmailSignIn(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-            } catch (signInError: any) {
-              // If user not found, create the admin user
-              if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
-                try {
-                  await initiateEmailSignUp(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-                  // After sign up, Firebase automatically signs the user in,
-                  // so the onAuthStateChanged listener will handle the new user state.
-                } catch (signUpError: any) {
-                  setError(signUpError);
-                }
-              } else {
-                setError(signInError);
+          
+          // Attempt to sign in as admin. If it fails, try to sign up.
+          // This ensures the admin user always exists and is logged in.
+          try {
+            await initiateEmailSignIn(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+          } catch (signInError: any) {
+            if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
+              try {
+                await initiateEmailSignUp(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+              } catch (signUpError: any) {
+                setError(signUpError);
               }
+            } else {
+              setError(signInError);
             }
           }
         }
@@ -90,7 +88,7 @@ export function useUser(): UserHookResult {
     );
 
     return () => unsubscribe();
-  }, [auth, adminSetupAttempted, toast]);
+  }, [auth, toast]);
 
   return { user, userError: error, isUserLoading: isLoading, idTokenResult };
 }
