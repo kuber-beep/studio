@@ -29,13 +29,7 @@ export type AccountDetails = {
 };
 
 export function Dashboard() {
-  const [account, setAccount] = useState<AccountDetails | null>({
-    accountType: "Current",
-    bankName: "HDFC Bank",
-    accountHolderName: "Gopinath",
-    accountNumber: "987654321098",
-    ifscCode: "HDFC0000014",
-  });
+  const [account, setAccount] = useState<AccountDetails | null>(null);
   
   const [isAddAccountOpen, setAddAccountOpen] = useState(false);
   const [isWithdrawalDialogOpen, setWithdrawalDialogOpen] = useState(false);
