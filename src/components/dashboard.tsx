@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -223,6 +223,10 @@ export function Dashboard() {
                       <ShieldCheck className="h-6 w-6" />
                       <span className="text-xs font-semibold text-center">{isActivated ? 'Activated' : 'Activate'}</span>
                   </Button>
+                  <Button variant="outline" onClick={() => window.location.href = 'mailto:jingmieu@gmail.com'} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-slate-500 to-slate-700 text-white border-0 shadow-lg hover:shadow-xl">
+                    <LifeBuoy className="h-6 w-6" />
+                    <span className="text-xs font-semibold text-center">Contact Support</span>
+                  </Button>
               </CardContent>
             </Card>
           </>
@@ -257,3 +261,4 @@ export function Dashboard() {
       />
     </div>
   );
+}
