@@ -64,6 +64,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
       accountHolderName: "",
       accountNumber: "",
       ifscCode: "",
+      qrCodeFile: undefined,
     },
   });
 
@@ -79,6 +80,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
           ifscCode: existingAccount.ifscCode,
           qrCodeFile: undefined,
         });
+        setFileName(existingAccount.qrCodeUrl ? "Existing QR Code" : "");
       } else { // Otherwise, reset for a new account of the selected type
          form.reset({
           accountType: accountType,
@@ -88,8 +90,8 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
           ifscCode: "",
           qrCodeFile: undefined,
         });
+        setFileName("");
       }
-      setFileName("");
     }
   }, [open, accountType, existingAccount, form]);
 
@@ -137,13 +139,15 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
     }
   }
 
+  const { ref, ...restField } = form.register("qrCodeFile");
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px] bg-background">
         <DialogHeader>
-          <DialogTitle>{ selectedTabIsCurrentType() ? "Edit" : "Add New" } {accountType} Account</DialogTitle>
+          <DialogTitle>{ selectedTabIsCurrentType() && existingAccount ? "Edit" : "Add New" } {accountType} Account</DialogTitle>
           <DialogDescription>
-            { selectedTabIsCurrentType() ? "Edit your account details below." : "Fill in your new account details." } Click save when you're done.
+            { selectedTabIsCurrentType() && existingAccount ? "Edit your account details below." : "Fill in your new account details." } Click save when you're done.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -237,7 +241,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
              <FormField
                 control={form.control}
                 name="qrCodeFile"
-                render={({ field: { onChange, ...rest } }) => (
+                render={({ field }) => (
                     <FormItem>
                     <FormLabel>Upload QR Code</FormLabel>
                     <div className="relative">
@@ -247,14 +251,14 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
                             type="file"
                             className="pl-10 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
                             accept="image/png, image/jpeg, image/gif"
+                            {...restField}
                             onChange={(e) => {
                                 const file = e.target.files?.[0];
                                 if (file) {
-                                  onChange(file);
+                                  field.onChange(file);
                                   setFileName(file.name);
                                 }
                             }}
-                            {...rest}
                         />
                         </FormControl>
                     </div>
