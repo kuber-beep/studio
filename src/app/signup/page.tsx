@@ -78,16 +78,20 @@ export default function SignUpPage() {
   }
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!auth) return;
+    if (!auth || !firestore) return;
 
+    // Case 1: User is currently anonymous and wants to upgrade.
     if (user && user.isAnonymous) {
-        // Link anonymous account with email/password
         const credential = EmailAuthProvider.credential(values.email, values.password);
         try {
             const userCredential = await linkWithCredential(user, credential);
-            const newUser = userCredential.user;
-            createProfile(newUser, values);
-            // The onAuthStateChanged listener will redirect to '/'
+            const linkedUser = userCredential.user;
+            createProfile(linkedUser, values);
+            // The onAuthStateChanged listener in the provider will handle the redirect.
+            toast({
+              title: "Account Upgraded!",
+              description: "You are now a full member.",
+            });
         } catch (error: any) {
             console.error("Error linking account:", error);
             let description = "Could not upgrade your account. Please try again.";
@@ -103,12 +107,16 @@ export default function SignUpPage() {
             });
         }
     } else {
-        // Standard sign up
+      // Case 2: A new user is signing up.
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
             const newUser = userCredential.user;
             createProfile(newUser, values);
-            // The onAuthStateChanged listener will redirect to '/'
+            // The onAuthStateChanged listener will handle the redirect.
+             toast({
+              title: "Account Created!",
+              description: "Welcome to Indepay Hub.",
+            });
         } catch (error: any) {
             console.error("Sign up failed", error);
             toast({
