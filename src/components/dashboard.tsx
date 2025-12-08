@@ -158,11 +158,19 @@ export function Dashboard() {
                 </CardContent>
               </Card>
             </div>
-            <div className="flex justify-center gap-4">
-                <Button variant="outline" onClick={() => setCommissionDialogOpen(true)}><Percent className="mr-2 h-4 w-4" /> Commission</Button>
-                <Button variant="outline" onClick={() => setWithdrawalDialogOpen(true)}><Download className="mr-2 h-4 w-4" /> Withdrawal</Button>
-                <Button variant="outline" onClick={() => setLiveTransactionOpen(true)}><Activity className="mr-2 h-4 w-4" /> Live Transactions</Button>
-                <Button variant="outline" onClick={() => setActiveView("history")}><History className="mr-2 h-4 w-4" /> Withdrawal History</Button>
+            <div className="flex items-center justify-center gap-4 flex-wrap">
+              <Button variant="outline" onClick={() => setCommissionDialogOpen(true)} className="flex-1 min-w-[200px] transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl">
+                <Percent className="mr-2 h-4 w-4" /> Commission
+              </Button>
+              <Button variant="outline" onClick={() => setWithdrawalDialogOpen(true)} className="flex-1 min-w-[200px] transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-green-500 to-teal-600 text-white border-0 shadow-lg hover:shadow-xl">
+                <Download className="mr-2 h-4 w-4" /> Withdrawal
+              </Button>
+              <Button variant="outline" onClick={() => setLiveTransactionOpen(true)} className="flex-1 min-w-[200px] transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-cyan-600 text-white border-0 shadow-lg hover:shadow-xl">
+                <Activity className="mr-2 h-4 w-4" /> Live Transactions
+              </Button>
+              <Button variant="outline" onClick={() => setActiveView("history")} className="flex-1 min-w-[200px] transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-orange-500 to-red-600 text-white border-0 shadow-lg hover:shadow-xl">
+                <History className="mr-2 h-4 w-4" /> Withdrawal History
+              </Button>
             </div>
           </>
         )}
