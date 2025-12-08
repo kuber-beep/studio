@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -22,7 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Landmark, User, Hash, Code } from "lucide-react";
+import { Landmark, User, Hash, Code, Link } from "lucide-react";
 import type { AccountDetails } from "./dashboard";
 import {
   Select,
@@ -39,6 +40,7 @@ const formSchema = z.object({
   accountHolderName: z.string().min(2, { message: "Account holder name must be at least 2 characters." }),
   accountNumber: z.string().regex(/^\d+$/, { message: "Account number must contain only digits." }).min(9, { message: "Account number seems too short." }),
   ifscCode: z.string().length(11, { message: "IFSC code must be 11 characters long." }),
+  qrCodeUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
 });
 
 type AddAccountDialogProps = {
@@ -57,6 +59,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
       accountHolderName: "",
       accountNumber: "",
       ifscCode: "",
+      qrCodeUrl: "",
     },
   });
 
@@ -68,6 +71,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
         accountHolderName: "",
         accountNumber: "",
         ifscCode: "",
+        qrCodeUrl: "",
       });
     }
   }, [open, accountType, form]);
@@ -175,6 +179,22 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
                 </FormItem>
               )}
             />
+             <FormField
+              control={form.control}
+              name="qrCodeUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>QR Code Image URL</FormLabel>
+                  <div className="relative">
+                    <Link className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <FormControl>
+                      <Input placeholder="https://example.com/qr.png" {...field} className="pl-10" />
+                    </FormControl>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <DialogFooter>
               <Button type="submit" variant="default">Save Account</Button>
             </DialogFooter>
@@ -184,3 +204,5 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
     </Dialog>
   );
 }
+
+    

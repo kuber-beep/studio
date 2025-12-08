@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,12 +8,13 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Download, Percent, PlusCircle, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Download, Percent, PlusCircle, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, QrCode } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
 import { useAuth } from "@/firebase";
 import { useUser } from "@/firebase";
+import Image from 'next/image';
 
 
 export type AccountDetails = {
@@ -21,6 +23,7 @@ export type AccountDetails = {
   accountHolderName: string;
   accountNumber: string;
   ifscCode: string;
+  qrCodeUrl?: string;
 };
 
 export function Dashboard() {
@@ -94,7 +97,7 @@ export function Dashboard() {
             <div className="text-center bg-primary/10 text-primary font-bold py-2 px-4 rounded-lg shadow-inner">
               AGENT ID - 7293531
             </div>
-            <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
+            <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
               <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background to-muted/50">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-base font-medium">
@@ -126,6 +129,34 @@ export function Dashboard() {
                     <div className="text-center py-8">
                         <p className="text-muted-foreground font-medium">No account added yet.</p>
                         <p className="text-sm text-muted-foreground/80 mt-1">Select an account type below to get started.</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background to-muted/50">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-base font-medium">
+                    Payment Gateway
+                  </CardTitle>
+                  <QrCode className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent className="flex items-center justify-center">
+                  {account && account.qrCodeUrl ? (
+                    <div className="p-4 border-2 border-dashed rounded-lg">
+                      <Image
+                        src={account.qrCodeUrl}
+                        alt="QR Code"
+                        width={200}
+                        height={200}
+                        className="rounded-md"
+                        data-ai-hint="payment qr code"
+                      />
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                        <p className="text-muted-foreground font-medium">No QR Code.</p>
+                        <p className="text-sm text-muted-foreground/80 mt-1">Add an account with a QR code to activate.</p>
                     </div>
                   )}
                 </CardContent>
@@ -183,3 +214,5 @@ export function Dashboard() {
     </div>
   );
 }
+
+    
