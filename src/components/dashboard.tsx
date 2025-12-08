@@ -14,6 +14,8 @@ import { AvailableBalanceDialog } from "./available-balance-dialog";
 import { useAuth } from "@/firebase";
 import { useUser } from "@/firebase";
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
+import { useToast } from "@/hooks/use-toast";
+
 
 export type AccountDetails = {
   accountType: string;
@@ -37,6 +39,7 @@ export function Dashboard() {
 
   const auth = useAuth();
   const { user } = useUser();
+  const { toast } = useToast();
 
 
   const handleAccountAdd = (details: AccountDetails) => {
@@ -49,6 +52,14 @@ export function Dashboard() {
   };
   
   const openFundWithdrawalDialog = (fundType: string) => {
+     if (!account) {
+      toast({
+        variant: "destructive",
+        title: "No Account Added",
+        description: "Please add a bank account before making a withdrawal.",
+      });
+      return;
+    }
     setSelectedFundType(fundType);
     setFundWithdrawalOpen(true);
   };
@@ -56,14 +67,22 @@ export function Dashboard() {
 
   const handleWithdrawal = (details: { fundType: string, accountNumber: string, ifscCode: string }) => {
     console.log("Withdrawal Details:", details);
-    // Here you would typically handle the withdrawal logic
+    toast({
+        title: "Withdrawal Submitted",
+        description: `Your withdrawal request for ${details.fundType} has been submitted.`,
+    });
   };
 
   const handleWithdrawCommission = () => {
-    console.log("Withdraw Commission clicked");
-    // Here you would handle commission withdrawal logic, maybe open another dialog
      if (account) {
+      // Pre-fill and open the fund withdrawal dialog for commission
       openFundWithdrawalDialog("Commission");
+    } else {
+       toast({
+        variant: "destructive",
+        title: "No Account Added",
+        description: "Please add a bank account before withdrawing commission.",
+      });
     }
   };
 
@@ -206,6 +225,7 @@ export function Dashboard() {
         onOpenChange={setFundWithdrawalOpen}
         fundType={selectedFundType}
         onWithdraw={handleWithdrawal}
+        account={account}
       />
     </div>
   );

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -40,7 +41,7 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, acc
       case "Corporate":
         return "25%";
       default:
-        return "8%";
+        return "N/A"; // Show N/A if no account is selected
     }
   };
   

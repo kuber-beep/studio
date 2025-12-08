@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Hash, Code, Layers } from "lucide-react";
+import type { AccountDetails } from "./dashboard";
 
 const formSchema = z.object({
   fundType: z.string(),
@@ -36,13 +37,14 @@ type FundWithdrawalDialogProps = {
   onOpenChange: (open: boolean) => void;
   fundType: string;
   onWithdraw: (details: { fundType: string, accountNumber: string, ifscCode: string }) => void;
+  account: AccountDetails | null;
 };
 
-export function FundWithdrawalDialog({ open, onOpenChange, fundType, onWithdraw }: FundWithdrawalDialogProps) {
+export function FundWithdrawalDialog({ open, onOpenChange, fundType, onWithdraw, account }: FundWithdrawalDialogProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fundType: fundType,
+      fundType: "",
       accountNumber: "",
       ifscCode: "",
     },
@@ -52,16 +54,15 @@ export function FundWithdrawalDialog({ open, onOpenChange, fundType, onWithdraw 
     if (open) {
       form.reset({
         fundType: fundType,
-        accountNumber: "",
-        ifscCode: "",
+        accountNumber: account?.accountNumber || "",
+        ifscCode: account?.ifscCode || "",
       });
     }
-  }, [open, fundType, form]);
+  }, [open, fundType, account, form]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     onWithdraw(values);
     onOpenChange(false);
-    form.reset();
   }
 
   return (
@@ -70,7 +71,7 @@ export function FundWithdrawalDialog({ open, onOpenChange, fundType, onWithdraw 
         <DialogHeader>
           <DialogTitle>Withdraw from {fundType}</DialogTitle>
           <DialogDescription>
-            Enter your account details to withdraw from this fund.
+            Confirm your account details to withdraw from this fund.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -100,7 +101,7 @@ export function FundWithdrawalDialog({ open, onOpenChange, fundType, onWithdraw 
                    <div className="relative">
                     <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <FormControl>
-                      <Input type="text" placeholder="e.g., 12345678901" {...field} className="pl-10" />
+                      <Input type="text" placeholder="e.g., 12345678901" {...field} className="pl-10" disabled={!!account} />
                     </FormControl>
                   </div>
                   <FormMessage />
@@ -116,7 +117,7 @@ export function FundWithdrawalDialog({ open, onOpenChange, fundType, onWithdraw 
                   <div className="relative">
                     <Code className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <FormControl>
-                      <Input placeholder="e.g., SBIN0001234" {...field} className="pl-10" />
+                      <Input placeholder="e.g., SBIN0001234" {...field} className="pl-10" disabled={!!account} />
                     </FormControl>
                   </div>
                   <FormMessage />
@@ -132,5 +133,3 @@ export function FundWithdrawalDialog({ open, onOpenChange, fundType, onWithdraw 
     </Dialog>
   );
 }
-
-    
