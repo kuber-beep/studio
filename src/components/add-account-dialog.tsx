@@ -23,7 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Landmark, User, Hash, Code } from "lucide-react";
+import { Landmark, User, Hash, Code, Layers } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -36,6 +36,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   accountType: z.string({ required_error: "Please select an account type." }),
+  fundType: z.string({ required_error: "Please select a fund type." }),
   bankName: z.string().min(2, { message: "Bank name must be at least 2 characters." }),
   accountHolderName: z.string().min(2, { message: "Account holder name must be at least 2 characters." }),
   accountNumber: z.string().regex(/^\d+$/, { message: "Account number must contain only digits." }).min(9, { message: "Account number seems too short." }),
@@ -58,6 +59,7 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
     resolver: zodResolver(formSchema),
     defaultValues: {
       accountType: "",
+      fundType: "",
       bankName: "",
       accountHolderName: "",
       accountNumber: "",
@@ -70,6 +72,7 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
       if (existingAccount) {
          form.reset({
           accountType: existingAccount.accountType || "",
+          fundType: existingAccount.fundType || "",
           bankName: existingAccount.bankName,
           accountHolderName: existingAccount.accountHolderName,
           accountNumber: existingAccount.accountNumber,
@@ -78,6 +81,7 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
       } else {
          form.reset({
           accountType: "",
+          fundType: "",
           bankName: "",
           accountHolderName: "",
           accountNumber: "",
@@ -126,6 +130,32 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
                       <SelectItem value="Corporate">Corporate Account</SelectItem>
                     </SelectContent>
                   </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="fundType"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Fund Type</FormLabel>
+                   <div className="relative">
+                    <Layers className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger className="pl-10">
+                          <SelectValue placeholder="Select a fund type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Gaming Fund">Gaming Fund</SelectItem>
+                        <SelectItem value="Stock Fund">Stock Fund</SelectItem>
+                        <SelectItem value="Mixing Fund">Mixing Fund</SelectItem>
+                        <SelectItem value="Political Fund">Political Fund</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -203,5 +233,3 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
     </Dialog>
   );
 }
-
-    

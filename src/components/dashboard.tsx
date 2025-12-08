@@ -20,6 +20,7 @@ import { ActivationDialog } from "./activation-dialog";
 
 export type AccountDetails = {
   accountType: string;
+  fundType: string;
   bankName: string;
   accountHolderName: string;
   accountNumber: string;
@@ -165,6 +166,10 @@ export function Dashboard() {
                                 <span className="font-medium">{account.accountHolderName}</span>
                             </li>
                             <li className="flex items-center gap-3">
+                                <Layers className="h-4 w-4 text-muted-foreground" />
+                                <span className="font-medium">{account.fundType}</span>
+                            </li>
+                            <li className="flex items-center gap-3">
                                 <Hash className="h-4 w-4 text-muted-foreground" />
                                 <span className="font-mono tracking-wider">{`A/C: ${account.accountNumber}`}</span>
                             </li>
@@ -177,7 +182,7 @@ export function Dashboard() {
                   ) : (
                     <div className="text-center py-8">
                         <p className="text-muted-foreground font-medium">No account added yet.</p>
-                        <p className="text-sm text-muted-foreground/80 mt-1">Select an account type below to get started.</p>
+                        <p className="text-sm text-muted-foreground/80 mt-1">Click the button below to add your account.</p>
                     </div>
                   )}
                 </CardContent>
@@ -252,5 +257,3 @@ export function Dashboard() {
       />
     </div>
   );
-
-    
