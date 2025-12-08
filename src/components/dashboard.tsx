@@ -15,6 +15,7 @@ import { useAuth } from "@/firebase";
 import { useUser } from "@/firebase";
 import Image from 'next/image';
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 
 export type AccountDetails = {
@@ -75,6 +76,8 @@ export function Dashboard() {
       auth.signOut();
     }
   };
+  
+  const defaultQrCode = PlaceHolderImages.find(img => img.id === 'default-qr-code');
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/20">
@@ -152,23 +155,16 @@ export function Dashboard() {
                   <QrCode className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent className="flex items-center justify-center">
-                  {account && account.qrCodeUrl ? (
-                    <div className="p-4 border-2 border-dashed rounded-lg">
-                      <Image
-                        src={account.qrCodeUrl}
-                        alt="QR Code"
-                        width={200}
-                        height={200}
-                        className="rounded-md"
-                        data-ai-hint="payment qr code"
-                      />
-                    </div>
-                  ) : (
-                    <div className="text-center py-8">
-                        <p className="text-muted-foreground font-medium">No QR Code.</p>
-                        <p className="text-sm text-muted-foreground/80 mt-1">Add an account with a QR code URL to activate.</p>
-                    </div>
-                  )}
+                  <div className="p-4 border-2 border-dashed rounded-lg">
+                    <Image
+                      src={account?.qrCodeUrl || defaultQrCode?.imageUrl || "https://placehold.co/200x200"}
+                      alt="QR Code"
+                      width={200}
+                      height={200}
+                      className="rounded-md"
+                      data-ai-hint="payment qr code"
+                    />
+                  </div>
                 </CardContent>
               </Card>
             </div>

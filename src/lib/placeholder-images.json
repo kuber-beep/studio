@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "default-qr-code",
+      "description": "A default QR code for the payment gateway.",
+      "imageUrl": "https://storage.googleapis.com/debuilder-dev-398116-us-central1-shared-assets/asset_1733663704250.png",
+      "imageHint": "payment qr"
+    }
+  ]
 }
