@@ -5,7 +5,7 @@ import { Wallet } from 'lucide-react';
 export function SplashScreen() {
   return (
     <div
-      className="flex flex-col items-center justify-center h-screen w-screen bg-background"
+      className="flex items-center justify-center h-screen w-screen bg-background"
       aria-label="Loading KUBER PANEL"
       role="status"
     >
