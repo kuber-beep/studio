@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -8,8 +9,6 @@ import { useToast } from '@/hooks/use-toast';
 
 // Admin credentials
 const ADMIN_EMAIL = "admin@kuberpanel.com";
-const ADMIN_PASSWORD = "kuberadmin";
-
 
 export interface UserHookResult {
   user: User | null;
@@ -62,22 +61,6 @@ export function useUser(): UserHookResult {
           // No user is signed in.
           setUser(null);
           setIdTokenResult(null);
-          
-          // Attempt to sign in as admin. If it fails, try to sign up.
-          // This ensures the admin user always exists and is logged in.
-          try {
-            await initiateEmailSignIn(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-          } catch (signInError: any) {
-            if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
-              try {
-                await initiateEmailSignUp(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-              } catch (signUpError: any) {
-                setError(signUpError);
-              }
-            } else {
-              setError(signInError);
-            }
-          }
         }
         setIsLoading(false);
       }, 
