@@ -20,29 +20,35 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Wallet, Mail, Lock } from "lucide-react";
+import { Wallet, User as UserIcon, Lock } from "lucide-react";
 import { useAuth } from "@/firebase";
 import { useRouter } from 'next/navigation';
-import { initiateEmailSignIn, initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
 import { useEffect } from "react";
 import { useUser } from "@/firebase";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
-  email: z.string().email({ message: "Please enter a valid email address." }),
-  password: z
-    .string()
-    .min(6, { message: "Password must be at least 6 characters." }),
+  userId: z.string().min(1, { message: "User ID is required." }),
+  password: z.string().min(1, { message: "Password is required." }),
 });
+
+// Admin credentials
+const ADMIN_USER_ID = "8287794";
+const ADMIN_EMAIL = "admin@kuberpanel.com"; // A dummy email for Firebase auth
+const ADMIN_PASSWORD = "kuberadmin";
+
 
 export default function LoginPage() {
   const auth = useAuth();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: "",
+      userId: "",
       password: "",
     },
   });
@@ -55,11 +61,17 @@ export default function LoginPage() {
 
 
   const onSubmit = (values: z.infer<typeof formSchema>) => {
-    initiateEmailSignIn(auth, values.email, values.password);
-  };
-  
-  const handleGuestSignIn = () => {
-    initiateAnonymousSignIn(auth);
+    if (values.userId === ADMIN_USER_ID && values.password === ADMIN_PASSWORD) {
+        // We use a dummy email for Firebase auth, as it requires an email format.
+        // The visible login is based on the User ID.
+        initiateEmailSignIn(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: "Invalid User ID or Password.",
+        });
+    }
   };
 
   return (
@@ -70,9 +82,9 @@ export default function LoginPage() {
             <Wallet className="h-8 w-8 text-primary" />
             <h1 className="text-3xl font-bold">KUBER PANEL</h1>
           </div>
-          <CardTitle className="text-2xl">Welcome Back!</CardTitle>
+          <CardTitle className="text-2xl">Admin Login</CardTitle>
           <CardDescription>
-            Enter your credentials to access your account.
+            Enter your admin credentials to access the panel.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -80,16 +92,15 @@ export default function LoginPage() {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
-                name="email"
+                name="userId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>User ID</FormLabel>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <FormControl>
                         <Input
-                          type="email"
-                          placeholder="name@example.com"
+                          placeholder="Enter your User ID"
                           {...field}
                           className="pl-10"
                         />
@@ -125,25 +136,6 @@ export default function LoginPage() {
               </Button>
             </form>
           </Form>
-           <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{" "}
-            <Button variant="link" className="p-0 h-auto" onClick={() => router.push('/signup')}>
-              Sign up
-            </Button>
-          </div>
-          <div className="relative my-4">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">
-                Or continue with
-              </span>
-            </div>
-          </div>
-           <Button variant="outline" className="w-full" onClick={handleGuestSignIn}>
-            Sign in as Guest
-          </Button>
         </CardContent>
       </Card>
     </main>
