@@ -22,7 +22,7 @@ type ActivationDialogProps = {
   onActivate: (code: string) => void;
 };
 
-// I have manually added this QR code. It contains the activation code: 272903
+// This is your manually specified QR code containing the activation code: 272903
 const QR_CODE_URL = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=272903";
 
 export function ActivationDialog({ open, onOpenChange, onActivate }: ActivationDialogProps) {
