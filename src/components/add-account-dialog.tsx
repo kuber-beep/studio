@@ -47,12 +47,11 @@ type AccountDetails = z.infer<typeof formSchema>;
 type AddAccountDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  accountType: "Savings" | "Current" | "Corporate" | "";
   onAccountAdd: (details: AccountDetails) => void;
   existingAccount: AccountDetails | null;
 };
 
-export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd, existingAccount }: AddAccountDialogProps) {
+export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAccount }: AddAccountDialogProps) {
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -68,18 +67,17 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
 
   useEffect(() => {
     if (open) {
-      // If we are editing an existing account, populate the form
-      if (existingAccount && selectedTabIsCurrentType()) {
+      if (existingAccount) {
          form.reset({
-          accountType: existingAccount.accountType,
+          accountType: existingAccount.accountType || "",
           bankName: existingAccount.bankName,
           accountHolderName: existingAccount.accountHolderName,
           accountNumber: existingAccount.accountNumber,
           ifscCode: existingAccount.ifscCode,
         });
-      } else { // Otherwise, reset for a new account of the selected type
+      } else {
          form.reset({
-          accountType: accountType,
+          accountType: "",
           bankName: "",
           accountHolderName: "",
           accountNumber: "",
@@ -87,11 +85,8 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
         });
       }
     }
-  }, [open, accountType, existingAccount, form]);
+  }, [open, existingAccount, form]);
 
-  const selectedTabIsCurrentType = () => {
-    return existingAccount?.accountType === accountType;
-  }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     onAccountAdd(values);
@@ -106,9 +101,9 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px] bg-background">
         <DialogHeader>
-          <DialogTitle>{ selectedTabIsCurrentType() && existingAccount ? "Edit" : "Add New" } {accountType} Account</DialogTitle>
+          <DialogTitle>{ existingAccount ? "Edit" : "Add New" } Account</DialogTitle>
           <DialogDescription>
-            { selectedTabIsCurrentType() && existingAccount ? "Edit your account details below." : "Fill in your new account details." } Click save when you're done.
+            { existingAccount ? "Edit your account details below." : "Fill in your new account details." } Click save when you're done.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -119,7 +114,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Account Type</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value} disabled>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select an account type" />
@@ -208,3 +203,5 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
     </Dialog>
   );
 }
+
+    

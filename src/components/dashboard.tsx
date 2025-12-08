@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -33,7 +33,6 @@ export function Dashboard() {
   const [isCommissionDialogOpen, setCommissionDialogOpen] = useState(false);
   const [isLiveTransactionOpen, setLiveTransactionOpen] = useState(false);
   const [isAvailableBalanceOpen, setAvailableBalanceOpen] = useState(false);
-  const [selectedAccountType, setSelectedAccountType] = useState<"Savings" | "Current" | "Corporate" | "">("");
   const [activeView, setActiveView] = useState<"dashboard" | "history">("dashboard");
   const [isFundWithdrawalOpen, setFundWithdrawalOpen] = useState(false);
   const [selectedFundType, setSelectedFundType] = useState("");
@@ -47,11 +46,6 @@ export function Dashboard() {
 
   const handleAccountAdd = (details: AccountDetails) => {
     setAccount(details);
-  };
-  
-  const openAddAccountDialog = (type: "Savings" | "Current" | "Corporate") => {
-    setSelectedAccountType(type);
-    setAddAccountOpen(true);
   };
   
   const openFundWithdrawalDialog = (fundType: string) => {
@@ -139,7 +133,6 @@ export function Dashboard() {
             <AddAccountDialog 
               open={isAddAccountOpen}
               onOpenChange={setAddAccountOpen}
-              accountType={selectedAccountType}
               onAccountAdd={handleAccountAdd} 
               existingAccount={account}
             />
@@ -196,17 +189,9 @@ export function Dashboard() {
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-8 gap-4">
-                  <Button variant="outline" onClick={() => openAddAccountDialog("Savings")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-pink-500 to-rose-500 text-white border-0 shadow-lg hover:shadow-xl">
-                      <PiggyBank className="h-6 w-6" />
-                      <span className="text-xs font-semibold text-center">Savings Account</span>
-                  </Button>
-                  <Button variant="outline" onClick={() => openAddAccountDialog("Current")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 shadow-lg hover:shadow-xl">
-                      <Building className="h-6 w-6" />
-                      <span className="text-xs font-semibold text-center">Current Account</span>
-                  </Button>
-                  <Button variant="outline" onClick={() => openAddAccountDialog("Corporate")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-lime-500 to-green-500 text-white border-0 shadow-lg hover:shadow-xl">
-                      <Briefcase className="h-6 w-6" />
-                      <span className="text-xs font-semibold text-center">Corporate Account</span>
+                  <Button variant="outline" onClick={() => setAddAccountOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-indigo-500 text-white border-0 shadow-lg hover:shadow-xl">
+                      <PlusCircle className="h-6 w-6" />
+                      <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
                   <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl">
                       <Percent className="h-6 w-6" /> <span className="text-xs font-semibold text-center">My Commission</span>
@@ -267,4 +252,5 @@ export function Dashboard() {
       />
     </div>
   );
-}
+
+    
