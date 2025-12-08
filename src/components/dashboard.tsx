@@ -3,18 +3,18 @@
 
 import { useState } from "react";
 import { AddAccountDialog } from "./add-account-dialog";
-import { WithdrawalDialog } from "./withdrawal-dialog";
 import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Download, Percent, PlusCircle, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, QrCode } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, QrCode, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
 import { useAuth } from "@/firebase";
 import { useUser } from "@/firebase";
 import Image from 'next/image';
+import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
 
 
 export type AccountDetails = {
@@ -30,12 +30,14 @@ export function Dashboard() {
   const [account, setAccount] = useState<AccountDetails | null>(null);
   
   const [isAddAccountOpen, setAddAccountOpen] = useState(false);
-  const [isWithdrawalDialogOpen, setWithdrawalDialogOpen] = useState(false);
   const [isCommissionDialogOpen, setCommissionDialogOpen] = useState(false);
   const [isLiveTransactionOpen, setLiveTransactionOpen] = useState(false);
   const [isAvailableBalanceOpen, setAvailableBalanceOpen] = useState(false);
   const [selectedAccountType, setSelectedAccountType] = useState<"Savings" | "Current" | "Corporate" | "">("");
   const [activeView, setActiveView] = useState<"dashboard" | "history">("dashboard");
+  const [isFundWithdrawalOpen, setFundWithdrawalOpen] = useState(false);
+  const [selectedFundType, setSelectedFundType] = useState("");
+
   const auth = useAuth();
   const { user } = useUser();
 
@@ -48,6 +50,12 @@ export function Dashboard() {
     setSelectedAccountType(type);
     setAddAccountOpen(true);
   };
+  
+  const openFundWithdrawalDialog = (fundType: string) => {
+    setSelectedFundType(fundType);
+    setFundWithdrawalOpen(true);
+  };
+
 
   const handleWithdrawal = (details: { fundType: string, accountNumber: string, ifscCode: string }) => {
     console.log("Withdrawal Details:", details);
@@ -57,7 +65,9 @@ export function Dashboard() {
   const handleWithdrawCommission = () => {
     console.log("Withdraw Commission clicked");
     // Here you would handle commission withdrawal logic, maybe open another dialog
-    setWithdrawalDialogOpen(true);
+     if (account) {
+      openFundWithdrawalDialog("Commission");
+    }
   };
 
   const handleSignOut = () => {
@@ -156,47 +166,57 @@ export function Dashboard() {
                   ) : (
                     <div className="text-center py-8">
                         <p className="text-muted-foreground font-medium">No QR Code.</p>
-                        <p className="text-sm text-muted-foreground/80 mt-1">Add an account with a QR code to activate.</p>
+                        <p className="text-sm text-muted-foreground/80 mt-1">Add an account with a QR code URL to activate.</p>
                     </div>
                   )}
                 </CardContent>
               </Card>
             </div>
             
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
-                <Button variant="outline" onClick={() => openAddAccountDialog("Savings")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-pink-500 to-rose-500 text-white border-0 shadow-lg hover:shadow-xl">
-                    <PiggyBank className="h-6 w-6" />
-                    <span className="text-xs font-semibold">Savings Acct</span>
-                </Button>
-                <Button variant="outline" onClick={() => openAddAccountDialog("Current")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 shadow-lg hover:shadow-xl">
-                    <Building className="h-6 w-6" />
-                    <span className="text-xs font-semibold">Current Acct</span>
-                </Button>
-                 <Button variant="outline" onClick={() => openAddAccountDialog("Corporate")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-lime-500 to-green-500 text-white border-0 shadow-lg hover:shadow-xl">
-                    <Briefcase className="h-6 w-6" />
-                    <span className="text-xs font-semibold">Corporate Acct</span>
-                </Button>
-                <Button variant="outline" onClick={() => setCommissionDialogOpen(true)} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl">
-                    <Percent className="h-6 w-6" /> <span className="text-xs font-semibold">Commission</span>
-                </Button>
-                <Button variant="outline" onClick={() => setWithdrawalDialogOpen(true)} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-green-500 to-teal-600 text-white border-0 shadow-lg hover:shadow-xl">
-                    <Download className="h-6 w-6" /> <span className="text-xs font-semibold">Withdrawal</span>
-                </Button>
-                <Button variant="outline" onClick={() => setLiveTransactionOpen(true)} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-cyan-600 text-white border-0 shadow-lg hover:shadow-xl">
-                    <Activity className="h-6 w-6" /> <span className="text-xs font-semibold">Live Txns</span>
-                </Button>
-                <Button variant="outline" onClick={() => setActiveView("history")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-orange-500 to-red-600 text-white border-0 shadow-lg hover:shadow-xl">
-                    <History className="h-6 w-6" /> <span className="text-xs font-semibold">History</span>
-                </Button>
-            </div>
+            <Card>
+              <CardHeader>
+                <CardTitle>Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-8 gap-4">
+                  <Button variant="outline" onClick={() => openAddAccountDialog("Savings")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-pink-500 to-rose-500 text-white border-0 shadow-lg hover:shadow-xl">
+                      <PiggyBank className="h-6 w-6" />
+                      <span className="text-xs font-semibold text-center">Savings Account</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => openAddAccountDialog("Current")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 shadow-lg hover:shadow-xl">
+                      <Building className="h-6 w-6" />
+                      <span className="text-xs font-semibold text-center">Current Account</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => openAddAccountDialog("Corporate")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-lime-500 to-green-500 text-white border-0 shadow-lg hover:shadow-xl">
+                      <Briefcase className="h-6 w-6" />
+                      <span className="text-xs font-semibold text-center">Corporate Account</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => setCommissionDialogOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl">
+                      <Percent className="h-6 w-6" /> <span className="text-xs font-semibold text-center">My Commission</span>
+                  </Button>
+                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-red-500 to-red-700 text-white border-0 shadow-lg hover:shadow-xl">
+                      <Gamepad2 className="h-6 w-6" /> <span className="text-xs font-semibold text-center">15% Pure Gaming</span>
+                  </Button>
+                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("25% Mixed")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-cyan-500 to-blue-700 text-white border-0 shadow-lg hover:shadow-xl">
+                      <Layers className="h-6 w-6" /> <span className="text-xs font-semibold text-center">25% Mixed</span>
+                  </Button>
+                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("30% Stock")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-green-500 to-teal-700 text-white border-0 shadow-lg hover:shadow-xl">
+                      <LineChart className="h-6 w-6" /> <span className="text-xs font-semibold text-center">30% Stock</span>
+                  </Button>
+                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("30% Political")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-yellow-500 to-amber-700 text-white border-0 shadow-lg hover:shadow-xl">
+                      <LandmarkIcon className="h-6 w-6" /> <span className="text-xs font-semibold text-center">30% Political</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => setLiveTransactionOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-cyan-600 text-white border-0 shadow-lg hover:shadow-xl">
+                      <Activity className="h-6 w-6" /> <span className="text-xs font-semibold text-center">Live Transactions</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => setActiveView("history")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-orange-500 to-red-600 text-white border-0 shadow-lg hover:shadow-xl">
+                      <History className="h-6 w-6" /> <span className="text-xs font-semibold text-center">View History</span>
+                  </Button>
+              </CardContent>
+            </Card>
           </>
         )}
       </main>
-      <WithdrawalDialog 
-        open={isWithdrawalDialogOpen}
-        onOpenChange={setWithdrawalDialogOpen}
-        onWithdraw={handleWithdrawal}
-      />
+
       <CommissionDialog
         open={isCommissionDialogOpen}
         onOpenChange={setCommissionDialogOpen}
@@ -210,6 +230,12 @@ export function Dashboard() {
        <AvailableBalanceDialog
         open={isAvailableBalanceOpen}
         onOpenChange={setAvailableBalanceOpen}
+      />
+      <FundWithdrawalDialog
+        open={isFundWithdrawalOpen}
+        onOpenChange={setFundWithdrawalOpen}
+        fundType={selectedFundType}
+        onWithdraw={handleWithdrawal}
       />
     </div>
   );
