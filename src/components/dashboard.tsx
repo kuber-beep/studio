@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, QrCode, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, QrCode, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, Upload } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -15,8 +15,6 @@ import { useAuth } from "@/firebase";
 import { useUser } from "@/firebase";
 import Image from 'next/image';
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-
 
 export type AccountDetails = {
   accountType: string;
@@ -77,8 +75,6 @@ export function Dashboard() {
     }
   };
   
-  const defaultQrCode = PlaceHolderImages.find(img => img.id === 'default-qr-code');
-
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/20">
       <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
@@ -154,17 +150,26 @@ export function Dashboard() {
                   </CardTitle>
                   <QrCode className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
-                <CardContent className="flex items-center justify-center">
-                  <div className="p-4 border-2 border-dashed rounded-lg">
-                    <Image
-                      src={account?.qrCodeUrl || defaultQrCode?.imageUrl || "https://placehold.co/200x200"}
-                      alt="QR Code"
-                      width={200}
-                      height={200}
-                      className="rounded-md"
-                      data-ai-hint="payment qr code"
-                    />
-                  </div>
+                <CardContent className="flex items-center justify-center h-full">
+                  {account?.qrCodeUrl ? (
+                    <div className="p-4 border-2 border-dashed rounded-lg">
+                      <Image
+                        src={account.qrCodeUrl}
+                        alt="Uploaded QR Code"
+                        width={200}
+                        height={200}
+                        className="rounded-md"
+                      />
+                    </div>
+                  ) : (
+                    <div className="text-center">
+                        <Button variant="outline" onClick={() => account && openAddAccountDialog(account.accountType as any)}>
+                            <Upload className="mr-2 h-4 w-4" />
+                            Upload QR Code
+                        </Button>
+                        <p className="text-xs text-muted-foreground mt-2">Upload a QR code to receive payments.</p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             </div>
@@ -236,5 +241,7 @@ export function Dashboard() {
     </div>
   );
 }
+
+    
 
     

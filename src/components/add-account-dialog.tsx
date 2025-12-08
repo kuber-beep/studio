@@ -23,7 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Landmark, User, Hash, Code, Link } from "lucide-react";
+import { Landmark, User, Hash, Code, Upload } from "lucide-react";
 import type { AccountDetails } from "./dashboard";
 import {
   Select,
@@ -32,6 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 
 
 const formSchema = z.object({
@@ -40,7 +41,7 @@ const formSchema = z.object({
   accountHolderName: z.string().min(2, { message: "Account holder name must be at least 2 characters." }),
   accountNumber: z.string().regex(/^\d+$/, { message: "Account number must contain only digits." }).min(9, { message: "Account number seems too short." }),
   ifscCode: z.string().length(11, { message: "IFSC code must be 11 characters long." }),
-  qrCodeUrl: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
+  qrCodeFile: z.instanceof(File).optional(),
 });
 
 type AddAccountDialogProps = {
@@ -51,6 +52,9 @@ type AddAccountDialogProps = {
 };
 
 export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd }: AddAccountDialogProps) {
+  const [fileName, setFileName] = useState("");
+  const { toast } = useToast();
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -59,7 +63,6 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
       accountHolderName: "",
       accountNumber: "",
       ifscCode: "",
-      qrCodeUrl: "",
     },
   });
 
@@ -71,15 +74,47 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
         accountHolderName: "",
         accountNumber: "",
         ifscCode: "",
-        qrCodeUrl: "",
+        qrCodeFile: undefined,
       });
+      setFileName("");
     }
   }, [open, accountType, form]);
 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onAccountAdd(values);
-    onOpenChange(false);
+    const { qrCodeFile, ...rest } = values;
+    
+    if (qrCodeFile) {
+        if (qrCodeFile.size > 2 * 1024 * 1024) { // 2MB limit
+            form.setError("qrCodeFile", { message: "File size must be less than 2MB."});
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const qrCodeUrl = e.target?.result as string;
+            onAccountAdd({ ...rest, qrCodeUrl });
+            toast({
+                title: "Account Added",
+                description: `Your ${values.accountType} account has been saved.`,
+            });
+            onOpenChange(false);
+        };
+        reader.onerror = () => {
+            toast({
+                variant: "destructive",
+                title: "File Read Error",
+                description: "Could not read the selected file.",
+            });
+        }
+        reader.readAsDataURL(qrCodeFile);
+    } else {
+        onAccountAdd(rest);
+        toast({
+            title: "Account Added",
+            description: `Your ${values.accountType} account has been saved.`,
+        });
+        onOpenChange(false);
+    }
   }
 
   return (
@@ -180,20 +215,31 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
               )}
             />
              <FormField
-              control={form.control}
-              name="qrCodeUrl"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>QR Code Image URL</FormLabel>
-                  <div className="relative">
-                    <Link className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <FormControl>
-                      <Input placeholder="https://example.com/qr.png" {...field} className="pl-10" />
-                    </FormControl>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
+                control={form.control}
+                name="qrCodeFile"
+                render={({ field: { onChange, value, ...rest } }) => (
+                    <FormItem>
+                    <FormLabel>Upload QR Code</FormLabel>
+                    <div className="relative">
+                        <Upload className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <FormControl>
+                        <Input
+                            type="file"
+                            className="pl-10 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+                            accept="image/png, image/jpeg, image/gif"
+                            onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                onChange(file);
+                                setFileName(file?.name || "No file chosen");
+                            }}
+                            {...rest}
+                        />
+                        </FormControl>
+                    </div>
+                    {fileName && <p className="text-sm text-muted-foreground mt-2">File: {fileName}</p>}
+                    <FormMessage />
+                    </FormItem>
+                )}
             />
             <DialogFooter>
               <Button type="submit" variant="default">Save Account</Button>
