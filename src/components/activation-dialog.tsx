@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,9 +21,6 @@ type ActivationDialogProps = {
   onActivate: (code: string) => void;
 };
 
-// This is your manually specified QR code containing the activation code: 272903
-const QR_CODE_URL = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=272903";
-
 export function ActivationDialog({ open, onOpenChange, onActivate }: ActivationDialogProps) {
   const [code, setCode] = useState("");
 
@@ -38,19 +34,10 @@ export function ActivationDialog({ open, onOpenChange, onActivate }: ActivationD
         <DialogHeader>
           <DialogTitle>Account Activation</DialogTitle>
           <DialogDescription>
-            Scan the QR code with your authenticator app or camera, then enter the activation code below to unlock all features.
+            Enter the activation code below to unlock all features.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
-          <div className="flex items-center justify-center rounded-lg bg-white p-4">
-            <Image
-              src={QR_CODE_URL}
-              alt="Activation QR Code"
-              width={200}
-              height={200}
-              data-ai-hint="qr code"
-            />
-          </div>
           <div className="space-y-2">
             <Label htmlFor="activation-code">Activation Code</Label>
             <div className="relative">
