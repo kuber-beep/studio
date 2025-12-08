@@ -56,7 +56,7 @@ export function Dashboard() {
     setAddAccountOpen(true);
   };
 
-  const handleWithdrawal = (details: { accountNumber: string, ifscCode: string }) => {
+  const handleWithdrawal = (details: { fundType: string, accountNumber: string, ifscCode: string }) => {
     console.log("Withdrawal Details:", details);
     // Here you would typically handle the withdrawal logic
   };
