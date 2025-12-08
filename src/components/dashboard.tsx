@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -15,6 +15,7 @@ import { useAuth } from "@/firebase";
 import { useUser } from "@/firebase";
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
 import { useToast } from "@/hooks/use-toast";
+import { ActivationDialog } from "./activation-dialog";
 
 
 export type AccountDetails = {
@@ -36,6 +37,8 @@ export function Dashboard() {
   const [activeView, setActiveView] = useState<"dashboard" | "history">("dashboard");
   const [isFundWithdrawalOpen, setFundWithdrawalOpen] = useState(false);
   const [selectedFundType, setSelectedFundType] = useState("");
+  const [isActivated, setIsActivated] = useState(false);
+  const [isActivationDialogOpen, setActivationDialogOpen] = useState(false);
 
   const auth = useAuth();
   const { user } = useUser();
@@ -58,6 +61,15 @@ export function Dashboard() {
         title: "No Account Added",
         description: "Please add a bank account before making a withdrawal.",
       });
+      return;
+    }
+    if (!isActivated) {
+      toast({
+        variant: "destructive",
+        title: "Activation Required",
+        description: "Please activate your account to access this feature.",
+      });
+      setActivationDialogOpen(true);
       return;
     }
     setSelectedFundType(fundType);
@@ -92,6 +104,23 @@ export function Dashboard() {
     }
   };
   
+  const handleActivation = (code: string) => {
+    if (code === "272903") {
+      setIsActivated(true);
+      setActivationDialogOpen(false);
+      toast({
+        title: "Activation Successful",
+        description: "All features have been unlocked.",
+      });
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Activation Failed",
+        description: "The activation code is incorrect.",
+      });
+    }
+  };
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/20">
       <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
@@ -179,7 +208,7 @@ export function Dashboard() {
                       <Briefcase className="h-6 w-6" />
                       <span className="text-xs font-semibold text-center">Corporate Account</span>
                   </Button>
-                  <Button variant="outline" onClick={() => setCommissionDialogOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl">
+                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl">
                       <Percent className="h-6 w-6" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
                    <Button variant="outline" onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-red-500 to-red-700 text-white border-0 shadow-lg hover:shadow-xl">
@@ -194,11 +223,15 @@ export function Dashboard() {
                    <Button variant="outline" onClick={() => openFundWithdrawalDialog("30% Political")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-yellow-500 to-amber-700 text-white border-0 shadow-lg hover:shadow-xl">
                       <LandmarkIcon className="h-6 w-6" /> <span className="text-xs font-semibold text-center">30% Political</span>
                   </Button>
-                  <Button variant="outline" onClick={() => setLiveTransactionOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-cyan-600 text-white border-0 shadow-lg hover:shadow-xl">
+                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-cyan-600 text-white border-0 shadow-lg hover:shadow-xl">
                       <Activity className="h-6 w-6" /> <span className="text-xs font-semibold text-center">Live Transactions</span>
                   </Button>
-                  <Button variant="outline" onClick={() => setActiveView("history")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-orange-500 to-red-600 text-white border-0 shadow-lg hover:shadow-xl">
+                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-orange-500 to-red-600 text-white border-0 shadow-lg hover:shadow-xl">
                       <History className="h-6 w-6" /> <span className="text-xs font-semibold text-center">View History</span>
+                  </Button>
+                   <Button variant="outline" onClick={() => setActivationDialogOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-teal-500 to-emerald-600 text-white border-0 shadow-lg hover:shadow-xl">
+                      <ShieldCheck className="h-6 w-6" />
+                      <span className="text-xs font-semibold text-center">{isActivated ? 'Activated' : 'Activate'}</span>
                   </Button>
               </CardContent>
             </Card>
@@ -226,6 +259,11 @@ export function Dashboard() {
         fundType={selectedFundType}
         onWithdraw={handleWithdrawal}
         account={account}
+      />
+      <ActivationDialog
+        open={isActivationDialogOpen}
+        onOpenChange={setActivationDialogOpen}
+        onActivate={handleActivation}
       />
     </div>
   );
