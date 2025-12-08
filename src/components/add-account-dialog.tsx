@@ -49,16 +49,17 @@ type AddAccountDialogProps = {
   onOpenChange: (open: boolean) => void;
   accountType: "Savings" | "Current" | "Corporate" | "";
   onAccountAdd: (details: AccountDetails) => void;
+  existingAccount: AccountDetails | null;
 };
 
-export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd }: AddAccountDialogProps) {
+export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd, existingAccount }: AddAccountDialogProps) {
   const [fileName, setFileName] = useState("");
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      accountType: accountType,
+      accountType: "",
       bankName: "",
       accountHolderName: "",
       accountNumber: "",
@@ -68,50 +69,69 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
 
   useEffect(() => {
     if (open) {
-      form.reset({
-        accountType: accountType,
-        bankName: "",
-        accountHolderName: "",
-        accountNumber: "",
-        ifscCode: "",
-        qrCodeFile: undefined,
-      });
+      // If we are editing an existing account, populate the form
+      if (existingAccount && selectedTabIsCurrentType()) {
+         form.reset({
+          accountType: existingAccount.accountType,
+          bankName: existingAccount.bankName,
+          accountHolderName: existingAccount.accountHolderName,
+          accountNumber: existingAccount.accountNumber,
+          ifscCode: existingAccount.ifscCode,
+          qrCodeFile: undefined,
+        });
+      } else { // Otherwise, reset for a new account of the selected type
+         form.reset({
+          accountType: accountType,
+          bankName: "",
+          accountHolderName: "",
+          accountNumber: "",
+          ifscCode: "",
+          qrCodeFile: undefined,
+        });
+      }
       setFileName("");
     }
-  }, [open, accountType, form]);
+  }, [open, accountType, existingAccount, form]);
 
+  const selectedTabIsCurrentType = () => {
+    return existingAccount?.accountType === accountType;
+  }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     const { qrCodeFile, ...rest } = values;
     
+    // Logic to handle QR code upload
     if (qrCodeFile) {
         if (qrCodeFile.size > 2 * 1024 * 1024) { // 2MB limit
-            form.setError("qrCodeFile", { message: "File size must be less than 2MB."});
+            form.setError("qrCodeFile", { message: "File must be less than 2MB."});
             return;
         }
         const reader = new FileReader();
-        reader.onload = (e) => {
-            const qrCodeUrl = e.target?.result as string;
+        reader.onloadend = () => {
+            const qrCodeUrl = reader.result as string;
+            // Preserve existing QR code if a new one isn't uploaded
             onAccountAdd({ ...rest, qrCodeUrl });
             toast({
-                title: "Account Added",
-                description: `Your ${values.accountType} account has been saved.`,
+                title: "Account Saved",
+                description: `Your ${values.accountType} account details have been updated.`,
             });
             onOpenChange(false);
         };
         reader.onerror = () => {
-            toast({
+             toast({
                 variant: "destructive",
-                title: "File Read Error",
-                description: "Could not read the selected file.",
+                title: "Error",
+                description: "Failed to read the QR code file.",
             });
-        }
+        };
         reader.readAsDataURL(qrCodeFile);
     } else {
-        onAccountAdd(rest);
+        // If no new file, keep the existing qrCodeUrl
+        const finalDetails = { ...rest, qrCodeUrl: existingAccount?.qrCodeUrl };
+        onAccountAdd(finalDetails);
         toast({
-            title: "Account Added",
-            description: `Your ${values.accountType} account has been saved.`,
+            title: "Account Saved",
+            description: `Your ${values.accountType} account details have been updated.`,
         });
         onOpenChange(false);
     }
@@ -121,9 +141,9 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px] bg-background">
         <DialogHeader>
-          <DialogTitle>Add New {accountType} Account</DialogTitle>
+          <DialogTitle>{ selectedTabIsCurrentType() ? "Edit" : "Add New" } {accountType} Account</DialogTitle>
           <DialogDescription>
-            Fill in your account details below. Click save when you're done.
+            { selectedTabIsCurrentType() ? "Edit your account details below." : "Fill in your new account details." } Click save when you're done.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -134,7 +154,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Account Type</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled>
+                  <Select onValueChange={field.onChange} value={field.value} disabled>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select an account type" />
@@ -217,7 +237,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
              <FormField
                 control={form.control}
                 name="qrCodeFile"
-                render={({ field: { onChange, value, ...rest } }) => (
+                render={({ field: { onChange, ...rest } }) => (
                     <FormItem>
                     <FormLabel>Upload QR Code</FormLabel>
                     <div className="relative">
@@ -229,8 +249,10 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
                             accept="image/png, image/jpeg, image/gif"
                             onChange={(e) => {
                                 const file = e.target.files?.[0];
-                                onChange(file);
-                                setFileName(file?.name || "No file chosen");
+                                if (file) {
+                                  onChange(file);
+                                  setFileName(file.name);
+                                }
                             }}
                             {...rest}
                         />
@@ -250,5 +272,3 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
     </Dialog>
   );
 }
-
-    

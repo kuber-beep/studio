@@ -95,6 +95,7 @@ export function Dashboard() {
               onOpenChange={setAddAccountOpen}
               accountType={selectedAccountType}
               onAccountAdd={handleAccountAdd} 
+              existingAccount={account}
             />
         </div>
       </header>
@@ -163,11 +164,13 @@ export function Dashboard() {
                     </div>
                   ) : (
                     <div className="text-center">
-                        <Button variant="outline" onClick={() => account && openAddAccountDialog(account.accountType as any)}>
+                        <Button variant="outline" onClick={() => account ? openAddAccountDialog(account.accountType as any) : {}} disabled={!account}>
                             <Upload className="mr-2 h-4 w-4" />
                             Upload QR Code
                         </Button>
-                        <p className="text-xs text-muted-foreground mt-2">Upload a QR code to receive payments.</p>
+                        <p className="text-xs text-muted-foreground mt-2">
+                            {account ? "Upload a QR code to receive payments." : "Add an account first to upload a QR code."}
+                        </p>
                     </div>
                   )}
                 </CardContent>
