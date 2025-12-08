@@ -44,12 +44,11 @@ const nextConfig: NextConfig = {
     ],
   },
   devIndicators: {
-    buildActivity: true,
-    buildActivityPosition: 'bottom-right',
+    position: 'bottom-right',
   },
+  // This is required to allow requests from the dev environment (Cloud Workstations)
+  // to the Next.js server.
   experimental: {
-    // This is required to allow requests from the dev environment (Cloud Workstations)
-    // to the Next.js server.
     allowedDevOrigins: [
       '*.cloudworkstations.dev',
       '*.firebase.studio',
