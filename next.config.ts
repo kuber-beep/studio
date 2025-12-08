@@ -48,12 +48,11 @@ const nextConfig: NextConfig = {
   },
   // This is required to allow requests from the dev environment (Cloud Workstations)
   // to the Next.js server.
-  experimental: {
-    allowedDevOrigins: [
-      '*.cloudworkstations.dev',
-      '*.firebase.studio',
-    ],
-  },
+  experimental: {},
+  allowedDevOrigins: [
+    '*.cloudworkstations.dev',
+    '*.firebase.studio',
+  ],
 };
 
 export default nextConfig;
