@@ -23,8 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Landmark, User, Hash, Code, Upload } from "lucide-react";
-import type { AccountDetails } from "./dashboard";
+import { Landmark, User, Hash, Code } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -41,8 +40,9 @@ const formSchema = z.object({
   accountHolderName: z.string().min(2, { message: "Account holder name must be at least 2 characters." }),
   accountNumber: z.string().regex(/^\d+$/, { message: "Account number must contain only digits." }).min(9, { message: "Account number seems too short." }),
   ifscCode: z.string().length(11, { message: "IFSC code must be 11 characters long." }),
-  qrCodeFile: z.instanceof(File).optional(),
 });
+
+type AccountDetails = z.infer<typeof formSchema>;
 
 type AddAccountDialogProps = {
   open: boolean;
@@ -53,7 +53,6 @@ type AddAccountDialogProps = {
 };
 
 export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd, existingAccount }: AddAccountDialogProps) {
-  const [fileName, setFileName] = useState("");
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -64,7 +63,6 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
       accountHolderName: "",
       accountNumber: "",
       ifscCode: "",
-      qrCodeFile: undefined,
     },
   });
 
@@ -78,9 +76,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
           accountHolderName: existingAccount.accountHolderName,
           accountNumber: existingAccount.accountNumber,
           ifscCode: existingAccount.ifscCode,
-          qrCodeFile: undefined,
         });
-        setFileName(existingAccount.qrCodeUrl ? "Existing QR Code" : "");
       } else { // Otherwise, reset for a new account of the selected type
          form.reset({
           accountType: accountType,
@@ -88,9 +84,7 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
           accountHolderName: "",
           accountNumber: "",
           ifscCode: "",
-          qrCodeFile: undefined,
         });
-        setFileName("");
       }
     }
   }, [open, accountType, existingAccount, form]);
@@ -100,46 +94,13 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
   }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    const { qrCodeFile, ...rest } = values;
-    
-    // Logic to handle QR code upload
-    if (qrCodeFile) {
-        if (qrCodeFile.size > 2 * 1024 * 1024) { // 2MB limit
-            form.setError("qrCodeFile", { message: "File must be less than 2MB."});
-            return;
-        }
-        const reader = new FileReader();
-        reader.onloadend = () => {
-            const qrCodeUrl = reader.result as string;
-            // Preserve existing QR code if a new one isn't uploaded
-            onAccountAdd({ ...rest, qrCodeUrl });
-            toast({
-                title: "Account Saved",
-                description: `Your ${values.accountType} account details have been updated.`,
-            });
-            onOpenChange(false);
-        };
-        reader.onerror = () => {
-             toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Failed to read the QR code file.",
-            });
-        };
-        reader.readAsDataURL(qrCodeFile);
-    } else {
-        // If no new file, keep the existing qrCodeUrl
-        const finalDetails = { ...rest, qrCodeUrl: existingAccount?.qrCodeUrl };
-        onAccountAdd(finalDetails);
-        toast({
-            title: "Account Saved",
-            description: `Your ${values.accountType} account details have been updated.`,
-        });
-        onOpenChange(false);
-    }
+    onAccountAdd(values);
+    toast({
+        title: "Account Saved",
+        description: `Your ${values.accountType} account details have been updated.`,
+    });
+    onOpenChange(false);
   }
-
-  const { ref, ...restField } = form.register("qrCodeFile");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -237,35 +198,6 @@ export function AddAccountDialog({ open, onOpenChange, accountType, onAccountAdd
                   <FormMessage />
                 </FormItem>
               )}
-            />
-             <FormField
-                control={form.control}
-                name="qrCodeFile"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Upload QR Code</FormLabel>
-                    <div className="relative">
-                        <Upload className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <FormControl>
-                        <Input
-                            type="file"
-                            className="pl-10 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
-                            accept="image/png, image/jpeg, image/gif"
-                            {...restField}
-                            onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  field.onChange(file);
-                                  setFileName(file.name);
-                                }
-                            }}
-                        />
-                        </FormControl>
-                    </div>
-                    {fileName && <p className="text-sm text-muted-foreground mt-2">File: {fileName}</p>}
-                    <FormMessage />
-                    </FormItem>
-                )}
             />
             <DialogFooter>
               <Button type="submit" variant="default">Save Account</Button>

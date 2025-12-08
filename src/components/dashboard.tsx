@@ -15,6 +15,7 @@ import { useAuth } from "@/firebase";
 import { useUser } from "@/firebase";
 import Image from 'next/image';
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
+import { QrUploadDialog } from "./qr-upload-dialog";
 
 export type AccountDetails = {
   accountType: string;
@@ -22,16 +23,17 @@ export type AccountDetails = {
   accountHolderName: string;
   accountNumber: string;
   ifscCode: string;
-  qrCodeUrl?: string;
 };
 
 export function Dashboard() {
   const [account, setAccount] = useState<AccountDetails | null>(null);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
   
   const [isAddAccountOpen, setAddAccountOpen] = useState(false);
   const [isCommissionDialogOpen, setCommissionDialogOpen] = useState(false);
   const [isLiveTransactionOpen, setLiveTransactionOpen] = useState(false);
   const [isAvailableBalanceOpen, setAvailableBalanceOpen] = useState(false);
+  const [isQrUploadOpen, setQrUploadOpen] = useState(false);
   const [selectedAccountType, setSelectedAccountType] = useState<"Savings" | "Current" | "Corporate" | "">("");
   const [activeView, setActiveView] = useState<"dashboard" | "history">("dashboard");
   const [isFundWithdrawalOpen, setFundWithdrawalOpen] = useState(false);
@@ -97,6 +99,12 @@ export function Dashboard() {
               onAccountAdd={handleAccountAdd} 
               existingAccount={account}
             />
+             <QrUploadDialog 
+              open={isQrUploadOpen}
+              onOpenChange={setQrUploadOpen}
+              onQrCodeUpload={setQrCodeUrl}
+              existingQrCodeUrl={qrCodeUrl}
+            />
         </div>
       </header>
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
@@ -152,10 +160,10 @@ export function Dashboard() {
                   <QrCode className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent className="flex items-center justify-center h-full">
-                  {account?.qrCodeUrl ? (
+                  {qrCodeUrl ? (
                     <div className="p-4 border-2 border-dashed rounded-lg">
                       <Image
-                        src={account.qrCodeUrl}
+                        src={qrCodeUrl}
                         alt="Uploaded QR Code"
                         width={200}
                         height={200}
@@ -164,12 +172,12 @@ export function Dashboard() {
                     </div>
                   ) : (
                     <div className="text-center">
-                        <Button variant="outline" onClick={() => account ? openAddAccountDialog(account.accountType as any) : {}} disabled={!account}>
+                        <Button variant="outline" onClick={() => setQrUploadOpen(true)}>
                             <Upload className="mr-2 h-4 w-4" />
                             Upload QR Code
                         </Button>
                         <p className="text-xs text-muted-foreground mt-2">
-                            {account ? "Upload a QR code to receive payments." : "Add an account first to upload a QR code."}
+                           Upload a QR code to receive payments.
                         </p>
                     </div>
                   )}
@@ -244,7 +252,3 @@ export function Dashboard() {
     </div>
   );
 }
-
-    
-
-    
