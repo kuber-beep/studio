@@ -1,27 +1,33 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { Dashboard } from '@/components/dashboard';
-import { Loader2 } from 'lucide-react';
+import { SplashScreen } from '@/components/splash-screen';
 
 export default function Home() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
+    // Determine when to redirect
+    if (!isUserLoading) {
+      if (!user) {
+        router.push('/login');
+      } else {
+        // User is logged in, hide splash after a delay
+        const timer = setTimeout(() => {
+          setShowSplash(false);
+        }, 1500); // Show splash for at least 1.5 seconds
+        return () => clearTimeout(timer);
+      }
     }
   }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user) {
-    return (
-      <div className="flex h-screen w-screen items-center justify-center bg-background">
-        <Loader2 className="h-16 w-16 animate-spin text-primary" />
-      </div>
-    );
+  if (isUserLoading || showSplash || !user) {
+    return <SplashScreen />;
   }
 
   return <Dashboard />;
