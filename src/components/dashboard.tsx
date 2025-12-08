@@ -164,16 +164,16 @@ export function Dashboard() {
             </div>
             
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4">
-                <Button variant="outline" onClick={() => openAddAccountDialog("Savings")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-primary/5 border-dashed">
-                    <PiggyBank className="h-6 w-6 text-primary" />
+                <Button variant="outline" onClick={() => openAddAccountDialog("Savings")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-pink-500 to-rose-500 text-white border-0 shadow-lg hover:shadow-xl">
+                    <PiggyBank className="h-6 w-6" />
                     <span className="text-xs font-semibold">Savings Acct</span>
                 </Button>
-                <Button variant="outline" onClick={() => openAddAccountDialog("Current")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-primary/5 border-dashed">
-                    <Building className="h-6 w-6 text-primary" />
+                <Button variant="outline" onClick={() => openAddAccountDialog("Current")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-amber-500 to-orange-500 text-white border-0 shadow-lg hover:shadow-xl">
+                    <Building className="h-6 w-6" />
                     <span className="text-xs font-semibold">Current Acct</span>
                 </Button>
-                 <Button variant="outline" onClick={() => openAddAccountDialog("Corporate")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 hover:bg-primary/5 border-dashed">
-                    <Briefcase className="h-6 w-6 text-primary" />
+                 <Button variant="outline" onClick={() => openAddAccountDialog("Corporate")} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-lime-500 to-green-500 text-white border-0 shadow-lg hover:shadow-xl">
+                    <Briefcase className="h-6 w-6" />
                     <span className="text-xs font-semibold">Corporate Acct</span>
                 </Button>
                 <Button variant="outline" onClick={() => setCommissionDialogOpen(true)} className="h-20 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl">
