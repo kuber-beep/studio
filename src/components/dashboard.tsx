@@ -214,7 +214,7 @@ export function Dashboard() {
                       <LandmarkIcon className="h-6 w-6" /> <span className="text-xs font-semibold text-center">30% Political</span>
                   </Button>
                   <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-cyan-600 text-white border-0 shadow-lg hover:shadow-xl">
-                      <Activity className="h-6 w-6" /> <span className="text-xs font-semibold text-center">Live Transactions</span>
+                      <Activity className="h-6 w-6" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
                   </Button>
                   <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-orange-500 to-red-600 text-white border-0 shadow-lg hover:shadow-xl">
                       <History className="h-6 w-6" /> <span className="text-xs font-semibold text-center">View History</span>

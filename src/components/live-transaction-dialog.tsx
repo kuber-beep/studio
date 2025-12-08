@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -11,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ArrowUpCircle, ArrowDownCircle, IndianRupee } from "lucide-react";
+import { ArrowUpCircle, ArrowDownCircle, IndianRupee, PlayCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Transaction = {
@@ -33,6 +34,7 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
   const [balance, setBalance] = useState(479523);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [isAnimationActive, setIsAnimationActive] = useState(false);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -42,77 +44,76 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
     }).format(amount);
   };
   
-  useEffect(() => {
-    if (open) {
-      setBalance(479523);
-      setTransactions([]);
-      const startTime = Date.now();
-      
-      const addTransaction = () => {
-        const type = Math.random() > 0.5 ? "Credit" : "Debit";
-        const amount = Math.random() > 0.5 
-          ? Math.floor(Math.random() * 900) + 100 // 3-digit
-          : Math.floor(Math.random() * 9000) + 1000; // 4-digit
+  const stopAnimation = () => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    setIsAnimationActive(false);
+  };
 
-        setTransactions(prev => [
-          {
-            id: prev.length,
-            type,
-            amount,
-            timestamp: new Date().toLocaleTimeString(),
-          },
-          ...prev,
-        ]);
+  const startAnimation = () => {
+    setBalance(479523);
+    setTransactions([]);
+    setIsAnimationActive(true);
+    const startTime = Date.now();
+    
+    const addTransaction = () => {
+      const type = Math.random() > 0.5 ? "Credit" : "Debit";
+      const amount = Math.random() > 0.5 
+        ? Math.floor(Math.random() * 900) + 100 // 3-digit
+        : Math.floor(Math.random() * 9000) + 1000; // 4-digit
 
-        setBalance(prev => (type === "Credit" ? prev + amount : prev - amount));
-      };
+      setTransactions(prev => [
+        {
+          id: prev.length,
+          type,
+          amount,
+          timestamp: new Date().toLocaleTimeString(),
+        },
+        ...prev,
+      ]);
 
-      addTransaction(); 
-      
-      intervalRef.current = setInterval(() => {
-        if (Date.now() - startTime < DURATION_MS) {
-          addTransaction();
-        } else {
-           if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
-          }
-        }
-      }, INTERVAL_MS);
+      setBalance(prev => (type === "Credit" ? prev + amount : prev - amount));
+    };
 
-    } else {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
+    addTransaction(); 
+    
+    intervalRef.current = setInterval(() => {
+      if (Date.now() - startTime < DURATION_MS) {
+        addTransaction();
+      } else {
+         stopAnimation();
       }
+    }, INTERVAL_MS);
+  };
+  
+  useEffect(() => {
+    if (!open) {
+      stopAnimation();
     }
     
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
+      stopAnimation();
     };
   }, [open]);
-
-  const isActive = open && intervalRef.current !== null;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md bg-background">
         <DialogHeader>
           <div className="flex items-center justify-between">
-            <DialogTitle>Live Transactions</DialogTitle>
-            <div className="flex items-center gap-2">
+            <DialogTitle>Live Fund Activity</DialogTitle>
+             <div className="flex items-center gap-2">
                 <span className="relative flex h-3 w-3">
-                  <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75", isActive ? "animate-ping" : "hidden")}></span>
-                  <span className={cn("relative inline-flex rounded-full h-3 w-3", isActive ? "bg-green-500" : "bg-gray-400")}></span>
+                  <span className={cn("absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75", isAnimationActive ? "animate-ping" : "hidden")}></span>
+                  <span className={cn("relative inline-flex rounded-full h-3 w-3", isAnimationActive ? "bg-green-500" : "bg-gray-400")}></span>
                 </span>
-                <span className="text-sm font-medium text-muted-foreground">Account Status: {isActive ? 'Active' : 'Inactive'}</span>
+                <span className="text-sm font-medium text-muted-foreground">Status: {isAnimationActive ? 'Active' : 'Inactive'}</span>
               </div>
           </div>
           <DialogDescription>
-            Showing transaction activity.
+            {isAnimationActive ? "Showing transaction activity." : "Press 'Start Fund' to begin the live simulation."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -126,7 +127,13 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
             <ScrollArea className="h-72 w-full rounded-md border">
                 <div className="p-4">
                     {transactions.length === 0 ? (
-                        <p className="text-center text-sm text-muted-foreground">Waiting for transactions...</p>
+                        <div className="flex flex-col items-center justify-center h-full text-center text-sm text-muted-foreground">
+                            {!isAnimationActive ? (
+                                <p>Ready to start fund activity.</p>
+                            ) : (
+                                <p>Waiting for transactions...</p>
+                            )}
+                        </div>
                     ) : (
                         <div className="space-y-4">
                             {transactions.map((tx) => (
@@ -153,8 +160,16 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
                 </div>
             </ScrollArea>
         </div>
-        <DialogFooter>
-          <Button onClick={() => onOpenChange(false)}>Close</Button>
+        <DialogFooter className="gap-2 sm:gap-0">
+          {!isAnimationActive ? (
+            <Button onClick={startAnimation} className="w-full">
+              <PlayCircle className="mr-2 h-4 w-4" />
+              Start Fund
+            </Button>
+          ) : (
+            <Button onClick={stopAnimation} variant="destructive" className="w-full">Stop Fund</Button>
+          )}
+          <Button onClick={() => onOpenChange(false)} variant="outline">Close</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
