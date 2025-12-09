@@ -17,14 +17,14 @@ type CommissionDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onWithdrawCommission: () => void;
-  accountType: string | null;
+  fundType: string | null;
 };
 
-const ANIMATION_DURATION_MS = 2 * 60 * 1000; // 2 minutes
+const ANIMATION_DURATION_MS = 60 * 60 * 1000; // 1 hour
 const INTERVAL_MS = 500; // 0.5 seconds
 
-export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, accountType }: CommissionDialogProps) {
-  const [commission, setCommission] = useState(29461);
+export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fundType }: CommissionDialogProps) {
+  const [commission, setCommission] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleWithdrawClick = () => {
@@ -33,42 +33,49 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, acc
   };
 
   const getCommissionRate = () => {
-    switch (accountType) {
-      case "Savings":
-        return "8%";
-      case "Current":
+    switch (fundType) {
+      case "Gaming Fund":
+        return "15%";
+      case "Mixing Fund":
         return "25%";
-      case "Corporate":
-        return "25%";
+      case "Stock Fund":
+        return "30%";
+      case "Political Fund":
+        return "30%";
       default:
-        return "N/A"; // Show N/A if no account is selected
+        return "N/A"; // Show N/A if no account/fund type is selected
     }
   };
   
   useEffect(() => {
     if (open) {
-      setCommission(29461);
+      setCommission(0);
       const startTime = Date.now();
+      const targetAmount = 10000000;
+      const totalIntervals = ANIMATION_DURATION_MS / INTERVAL_MS;
 
-      const addRandomAmount = () => {
-        const amount = Math.random() > 0.5
-          ? Math.floor(Math.random() * 90) + 10 // 2-digit
-          : Math.floor(Math.random() * 900) + 100; // 3-digit
-        setCommission(prev => prev + amount);
-      };
+      const addAmount = () => {
+        const elapsedTime = Date.now() - startTime;
+        if (elapsedTime < ANIMATION_DURATION_MS) {
+            const progress = elapsedTime / ANIMATION_DURATION_MS;
+            const currentTarget = progress * targetAmount;
+            
+            // Add a variable amount to simulate randomness but stay on track
+            const nextVal = Math.min(targetAmount, commission + (targetAmount / totalIntervals) * (Math.random() + 0.5));
+            setCommission(Math.min(targetAmount, nextVal));
 
-      addRandomAmount();
-
-      intervalRef.current = setInterval(() => {
-        if (Date.now() - startTime < ANIMATION_DURATION_MS) {
-          addRandomAmount();
         } else {
+          setCommission(targetAmount); // Ensure it reaches the target
           if (intervalRef.current) {
             clearInterval(intervalRef.current);
             intervalRef.current = null;
           }
         }
-      }, INTERVAL_MS);
+      };
+
+      addAmount(); // Start immediately
+
+      intervalRef.current = setInterval(addAmount, INTERVAL_MS);
     } else {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
@@ -124,7 +131,7 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, acc
           </div>
         </div>
         <DialogFooter>
-          <Button onClick={handleWithdrawClick} className="w-full" disabled={!accountType}>Withdraw Commission</Button>
+          <Button onClick={handleWithdrawClick} className="w-full" disabled={!fundType}>Withdraw Commission</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

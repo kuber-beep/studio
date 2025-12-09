@@ -27,11 +27,11 @@ type LiveTransactionDialogProps = {
   onOpenChange: (open: boolean) => void;
 };
 
-const DURATION_MS = 4 * 60 * 1000; // 4 minutes
+const DURATION_MS = 60 * 60 * 1000; // 1 hour
 const INTERVAL_MS = 375; // 0.375 seconds
 
 export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDialogProps) {
-  const [balance, setBalance] = useState(479523);
+  const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -45,15 +45,24 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
 
   useEffect(() => {
     if (open) {
-      setBalance(479523);
+      setBalance(0);
       setTransactions([]);
       const startTime = Date.now();
+      const targetAmount = 10000000;
+      const totalIntervals = DURATION_MS / INTERVAL_MS;
 
       const addTransaction = () => {
+        const elapsedTime = Date.now() - startTime;
+        if (elapsedTime >= DURATION_MS) {
+            setBalance(targetAmount);
+             if (intervalRef.current) {
+                clearInterval(intervalRef.current);
+            }
+            return;
+        }
+
         const type = Math.random() > 0.5 ? "Credit" : "Debit";
-        const amount = Math.random() > 0.5 
-          ? Math.floor(Math.random() * 900) + 100 // 3-digit
-          : Math.floor(Math.random() * 9000) + 1000; // 4-digit
+        const amount = Math.floor(Math.random() * 9000) + 1000; // 4-digit random amount
 
         setTransactions(prev => [
           {
@@ -64,21 +73,19 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
           },
           ...prev,
         ]);
-
-        setBalance(prev => (type === "Credit" ? prev + amount : prev - amount));
+        
+        // Adjust balance based on progress towards target
+        const progress = elapsedTime / DURATION_MS;
+        const currentTargetBalance = progress * targetAmount;
+        
+        // Move towards the target balance, but with some variability
+        const nextBalance = balance + (targetAmount / totalIntervals) * (Math.random() + 0.5) * (type === 'Credit' ? 1 : -0.8);
+        setBalance(Math.min(targetAmount, Math.max(0, nextBalance)));
       };
       
       addTransaction(); // Start with one transaction immediately
 
-      intervalRef.current = setInterval(() => {
-        if (Date.now() - startTime < DURATION_MS) {
-          addTransaction();
-        } else {
-          if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-          }
-        }
-      }, INTERVAL_MS);
+      intervalRef.current = setInterval(addTransaction, INTERVAL_MS);
     } else {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);

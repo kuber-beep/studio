@@ -237,7 +237,7 @@ export function Dashboard() {
         open={isCommissionDialogOpen}
         onOpenChange={setCommissionDialogOpen}
         onWithdrawCommission={handleWithdrawCommission}
-        accountType={account?.accountType || null}
+        fundType={account?.fundType || null}
       />
        <LiveTransactionDialog
         open={isLiveTransactionOpen}
