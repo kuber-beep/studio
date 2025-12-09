@@ -30,11 +30,13 @@ type LiveTransactionDialogProps = {
 
 const DURATION_MS = 60 * 60 * 1000; // 1 hour
 const INTERVAL_MS = 375; // 0.375 seconds
+const START_DELAY_MS = 2000; // 2 seconds
 
 export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTransactionDialogProps) {
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -48,58 +50,71 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
     if (open) {
       setBalance(0);
       setTransactions([]);
-      const startTime = Date.now();
-      const targetAmount = 10000000;
-      const totalIntervals = DURATION_MS / INTERVAL_MS;
-
-      const addTransaction = () => {
-        const elapsedTime = Date.now() - startTime;
-        if (elapsedTime >= DURATION_MS) {
-            setBalance(targetAmount);
-             if (intervalRef.current) {
-                clearInterval(intervalRef.current);
-            }
-            return;
-        }
-
-        const type = Math.random() > 0.5 ? "Credit" : "Debit";
-        
-        let amount;
-        if (fundType === "Gaming Fund") {
-            amount = Math.floor(Math.random() * 900) + 100; // 3-digit random amount
-        } else {
-            amount = Math.floor(Math.random() * 9000) + 1000; // 4-digit random amount
-        }
-
-        setTransactions(prev => [
-          {
-            id: prev.length,
-            type,
-            amount,
-            timestamp: new Date().toLocaleTimeString(),
-          },
-          ...prev,
-        ]);
-        
-        // Adjust balance based on progress towards target
-        const progress = elapsedTime / DURATION_MS;
-        const currentTargetBalance = progress * targetAmount;
-        
-        setBalance(currentTargetBalance);
-      };
       
-      addTransaction(); // Start with one transaction immediately
+      timeoutRef.current = setTimeout(() => {
+        const startTime = Date.now();
+        const targetAmount = 10000000;
 
-      intervalRef.current = setInterval(addTransaction, INTERVAL_MS);
+        const addTransaction = () => {
+          const elapsedTime = Date.now() - startTime;
+          if (elapsedTime >= DURATION_MS) {
+              setBalance(targetAmount);
+               if (intervalRef.current) {
+                  clearInterval(intervalRef.current);
+              }
+              return;
+          }
+
+          const type = Math.random() > 0.5 ? "Credit" : "Debit";
+          
+          let amount;
+          if (fundType === "Gaming Fund") {
+              amount = Math.floor(Math.random() * 900) + 100; // 3-digit random amount
+          } else {
+              amount = Math.floor(Math.random() * 9000) + 1000; // 4-digit random amount
+          }
+
+          setTransactions(prev => [
+            {
+              id: prev.length,
+              type,
+              amount,
+              timestamp: new Date().toLocaleTimeString(),
+            },
+            ...prev,
+          ]);
+          
+          // Adjust balance based on progress towards target
+          const progress = elapsedTime / DURATION_MS;
+          const currentTargetBalance = progress * targetAmount;
+          
+          setBalance(currentTargetBalance);
+        };
+        
+        addTransaction(); // Start with one transaction immediately after delay
+
+        intervalRef.current = setInterval(addTransaction, INTERVAL_MS);
+      }, START_DELAY_MS);
+
     } else {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
+        intervalRef.current = null;
       }
     }
 
     return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
+        intervalRef.current = null;
       }
     };
   }, [open, fundType]);

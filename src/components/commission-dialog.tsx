@@ -22,10 +22,12 @@ type CommissionDialogProps = {
 
 const ANIMATION_DURATION_MS = 60 * 60 * 1000; // 1 hour
 const INTERVAL_MS = 500; // 0.5 seconds
+const START_DELAY_MS = 2000; // 2 seconds
 
 export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fundType }: CommissionDialogProps) {
   const [commission, setCommission] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleWithdrawClick = () => {
     onOpenChange(false);
@@ -50,31 +52,41 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
   useEffect(() => {
     if (open) {
       setCommission(0);
-      const startTime = Date.now();
-      const targetAmount = 10000000;
-      const totalIntervals = ANIMATION_DURATION_MS / INTERVAL_MS;
+      
+      timeoutRef.current = setTimeout(() => {
+        const startTime = Date.now();
+        const targetAmount = 10000000;
 
-      const addAmount = () => {
-        const elapsedTime = Date.now() - startTime;
-        if (elapsedTime < ANIMATION_DURATION_MS) {
-            // This logic ensures the commission only increases.
-            // A random, small amount is added at each interval, staying on track to reach the target.
-            const increment = (targetAmount / totalIntervals) * (Math.random() * 1.5 + 0.5);
-            setCommission(prevCommission => Math.min(targetAmount, prevCommission + increment));
+        const addAmount = () => {
+          const elapsedTime = Date.now() - startTime;
+          if (elapsedTime < ANIMATION_DURATION_MS) {
+              const progress = elapsedTime / ANIMATION_DURATION_MS;
+              const currentTarget = progress * targetAmount;
+              // To make it feel more organic, we add a small random factor but keep it close to the target
+              const randomFactor = (Math.random() - 0.25) * (targetAmount / (ANIMATION_DURATION_MS / INTERVAL_MS) * 0.5);
+              const nextCommission = Math.max(commission, currentTarget + randomFactor);
 
-        } else {
-          setCommission(targetAmount); // Ensure it reaches the final target
-          if (intervalRef.current) {
-            clearInterval(intervalRef.current);
-            intervalRef.current = null;
+              setCommission(prevCommission => Math.min(targetAmount, Math.max(prevCommission, nextCommission)));
+
+          } else {
+            setCommission(targetAmount); // Ensure it reaches the final target
+            if (intervalRef.current) {
+              clearInterval(intervalRef.current);
+              intervalRef.current = null;
+            }
           }
-        }
-      };
+        };
 
-      addAmount(); // Start immediately
+        addAmount(); // Start immediately after delay
 
-      intervalRef.current = setInterval(addAmount, INTERVAL_MS);
+        intervalRef.current = setInterval(addAmount, INTERVAL_MS);
+      }, START_DELAY_MS);
+
     } else {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
@@ -82,6 +94,10 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
     }
 
     return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
