@@ -28,7 +28,7 @@ type LiveTransactionDialogProps = {
   fundType: string | null;
 };
 
-const DURATION_MS = 60 * 60 * 1000; // 1 hour
+const DURATION_MS = 60 * 1000; // 1 minute
 const INTERVAL_MS = 375; // 0.375 seconds
 const START_DELAY_MS = 2000; // 2 seconds
 
@@ -52,48 +52,46 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
       setTransactions([]);
       
       timeoutRef.current = setTimeout(() => {
-        const startTime = Date.now();
-        const targetAmount = 10000000;
-
         const addTransaction = () => {
-          const elapsedTime = Date.now() - startTime;
-          if (elapsedTime >= DURATION_MS) {
-              setBalance(targetAmount);
-               if (intervalRef.current) {
-                  clearInterval(intervalRef.current);
-              }
-              return;
-          }
-
-          const type = Math.random() > 0.5 ? "Credit" : "Debit";
-          
-          let amount;
-          if (fundType === "Gaming Fund") {
-              amount = Math.floor(Math.random() * 900) + 100; // 3-digit random amount
-          } else {
-              amount = Math.floor(Math.random() * 9000) + 1000; // 4-digit random amount
-          }
-
-          setTransactions(prev => [
-            {
+          setTransactions(prev => {
+            const type = Math.random() > 0.5 ? "Credit" : "Debit";
+            
+            let amount;
+            if (fundType === "Gaming Fund") {
+                amount = Math.floor(Math.random() * 900) + 100; // 3-digit random amount
+            } else {
+                amount = Math.floor(Math.random() * 9000) + 1000; // 4-digit random amount
+            }
+            
+            const newTransaction = {
               id: prev.length,
               type,
               amount,
               timestamp: new Date().toLocaleTimeString(),
-            },
-            ...prev,
-          ]);
-          
-          setBalance(prevBalance => {
-            const newBalance = type === "Credit" ? prevBalance + amount : prevBalance - amount;
-            // Ensure balance doesn't go below zero
-            return Math.max(0, newBalance);
+            };
+
+            const newBalance = prev.reduce((acc, tx) => {
+                return tx.type === "Credit" ? acc + tx.amount : acc - tx.amount;
+            }, 0);
+            
+            const finalBalance = newTransaction.type === "Credit" ? newBalance + newTransaction.amount : newBalance - newTransaction.amount;
+            
+            setBalance(Math.max(0, finalBalance));
+
+            return [newTransaction, ...prev];
           });
         };
         
-        addTransaction(); // Start with one transaction immediately after delay
+        addTransaction();
 
         intervalRef.current = setInterval(addTransaction, INTERVAL_MS);
+
+        setTimeout(() => {
+            if (intervalRef.current) {
+                clearInterval(intervalRef.current);
+            }
+        }, DURATION_MS);
+
       }, START_DELAY_MS);
 
     } else {
