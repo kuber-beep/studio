@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Percent, IndianRupee } from "lucide-react";
+import { Percent, IndianRupee, Info } from "lucide-react";
 
 type CommissionDialogProps = {
   open: boolean;
@@ -50,7 +50,7 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
   };
   
   useEffect(() => {
-    if (open) {
+    if (open && fundType) {
       setCommission(0);
       
       timeoutRef.current = setTimeout(() => {
@@ -83,6 +83,7 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
       }, START_DELAY_MS);
 
     } else {
+      setCommission(0); // Reset if dialog is closed or no fundType
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
@@ -103,7 +104,7 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
         intervalRef.current = null;
       }
     };
-  }, [open]);
+  }, [open, fundType]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -115,34 +116,44 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
-          <div className="flex items-center justify-between rounded-lg border p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-muted rounded-md">
-                <IndianRupee className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Total Commission</p>
-                <p className="text-xl font-bold">
-                  {commission.toLocaleString('en-IN', {
-                    style: 'currency',
-                    currency: 'INR',
-                    minimumFractionDigits: 2,
-                  })}
-                </p>
-              </div>
+          {!fundType ? (
+            <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-6 rounded-lg">
+                <Info className="h-8 w-8 mb-3" />
+                <p className="font-semibold">No Account Added</p>
+                <p className="text-sm">Please add a bank account to view and withdraw your commission.</p>
             </div>
-          </div>
-          <div className="flex items-center justify-between rounded-lg border p-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-muted rounded-md">
-                <Percent className="h-5 w-5 text-muted-foreground" />
-              </div>
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">Commission Rate</p>
-                <p className="text-xl font-bold">{getCommissionRate()}</p>
-              </div>
-            </div>
-          </div>
+          ) : (
+            <>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className="flex items-center gap-3">
+                    <div className="p-2 bg-muted rounded-md">
+                        <IndianRupee className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-muted-foreground">Total Commission</p>
+                        <p className="text-xl font-bold">
+                        {commission.toLocaleString('en-IN', {
+                            style: 'currency',
+                            currency: 'INR',
+                            minimumFractionDigits: 2,
+                        })}
+                        </p>
+                    </div>
+                    </div>
+                </div>
+                <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className="flex items-center gap-3">
+                    <div className="p-2 bg-muted rounded-md">
+                        <Percent className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <div>
+                        <p className="text-sm font-medium text-muted-foreground">Commission Rate</p>
+                        <p className="text-xl font-bold">{getCommissionRate()}</p>
+                    </div>
+                    </div>
+                </div>
+            </>
+          )}
         </div>
         <DialogFooter>
           <Button onClick={handleWithdrawClick} className="w-full" disabled={!fundType}>Withdraw Commission</Button>

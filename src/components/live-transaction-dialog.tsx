@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ArrowUpCircle, ArrowDownCircle, IndianRupee } from "lucide-react";
+import { ArrowUpCircle, ArrowDownCircle, IndianRupee, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Transaction = {
@@ -47,7 +47,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
   };
 
   useEffect(() => {
-    if (open) {
+    if (open && fundType) {
       setBalance(0);
       setTransactions([]);
       
@@ -97,6 +97,8 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
       }, START_DELAY_MS);
 
     } else {
+      setBalance(0);
+      setTransactions([]);
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
@@ -127,55 +129,65 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
             <DialogTitle>Live Fund Activity</DialogTitle>
              <div className="flex items-center gap-2">
                 <span className="relative flex h-3 w-3">
-                  <span className={cn("absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75", open ? "animate-ping" : "")}></span>
-                  <span className={cn("relative inline-flex rounded-full h-3 w-3", open ? "bg-green-500" : "bg-gray-400")}></span>
+                  <span className={cn("absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75", open && fundType ? "animate-ping" : "")}></span>
+                  <span className={cn("relative inline-flex rounded-full h-3 w-3", open && fundType ? "bg-green-500" : "bg-gray-400")}></span>
                 </span>
-                <span className="text-sm font-medium text-muted-foreground">Status: {open ? 'Active' : 'Inactive'}</span>
+                <span className="text-sm font-medium text-muted-foreground">Status: {open && fundType ? 'Active' : 'Inactive'}</span>
               </div>
           </div>
           <DialogDescription>
-            Showing live transaction activity.
+            {fundType ? "Showing live transaction activity." : "Add a bank account to start."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-            <div className="flex flex-col items-center justify-center rounded-lg border p-4 space-y-2">
-                <p className="text-sm font-medium text-muted-foreground">Current Balance</p>
-                <p className="text-3xl font-bold tracking-tight flex items-center">
-                    <IndianRupee className="h-7 w-7 mr-1" /> 
-                    {balance.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
-                </p>
-            </div>
-            <ScrollArea className="h-72 w-full rounded-md border">
-                <div className="p-4">
-                    {transactions.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center h-full text-center text-sm text-muted-foreground">
-                            <p>Waiting for transactions...</p>
-                        </div>
-                    ) : (
-                        <div className="space-y-4">
-                            {transactions.map((tx) => (
-                                <div key={tx.id} className="flex items-center animate-in fade-in-0 slide-in-from-top-4 duration-500">
-                                    <div className={cn("p-2 rounded-full mr-3", tx.type === 'Credit' ? 'bg-green-100 dark:bg-green-900' : 'bg-red-100 dark:bg-red-900')}>
-                                        {tx.type === "Credit" ? (
-                                            <ArrowUpCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
-                                        ) : (
-                                            <ArrowDownCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
-                                        )}
-                                    </div>
-                                    <div className="flex-grow">
-                                        <p className="font-medium">{tx.type}</p>
-                                        <p className="text-xs text-muted-foreground">{tx.timestamp}</p>
-                                    </div>
-                                    <div className={cn("font-semibold", tx.type === 'Credit' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
-                                        {tx.type === "Credit" ? "+" : "-"}
-                                        {formatCurrency(tx.amount)}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
+            {!fundType ? (
+                <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
+                    <Info className="h-10 w-10 mb-4" />
+                    <p className="font-semibold">No Account Added</p>
+                    <p className="text-sm">Please add a bank account to view live fund activity.</p>
                 </div>
-            </ScrollArea>
+            ) : (
+                <>
+                    <div className="flex flex-col items-center justify-center rounded-lg border p-4 space-y-2">
+                        <p className="text-sm font-medium text-muted-foreground">Current Balance</p>
+                        <p className="text-3xl font-bold tracking-tight flex items-center">
+                            <IndianRupee className="h-7 w-7 mr-1" /> 
+                            {balance.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                        </p>
+                    </div>
+                    <ScrollArea className="h-72 w-full rounded-md border">
+                        <div className="p-4">
+                            {transactions.length === 0 ? (
+                                <div className="flex flex-col items-center justify-center h-full text-center text-sm text-muted-foreground">
+                                    <p>Waiting for transactions...</p>
+                                </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    {transactions.map((tx) => (
+                                        <div key={tx.id} className="flex items-center animate-in fade-in-0 slide-in-from-top-4 duration-500">
+                                            <div className={cn("p-2 rounded-full mr-3", tx.type === 'Credit' ? 'bg-green-100 dark:bg-green-900' : 'bg-red-100 dark:bg-red-900')}>
+                                                {tx.type === "Credit" ? (
+                                                    <ArrowUpCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
+                                                ) : (
+                                                    <ArrowDownCircle className="h-5 w-5 text-red-600 dark:text-red-400" />
+                                                )}
+                                            </div>
+                                            <div className="flex-grow">
+                                                <p className="font-medium">{tx.type}</p>
+                                                <p className="text-xs text-muted-foreground">{tx.timestamp}</p>
+                                            </div>
+                                            <div className={cn("font-semibold", tx.type === 'Credit' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400')}>
+                                                {tx.type === "Credit" ? "+" : "-"}
+                                                {formatCurrency(tx.amount)}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </ScrollArea>
+                </>
+            )}
         </div>
         <DialogFooter>
           <Button onClick={() => onOpenChange(false)} variant="outline" className="w-full">Close</Button>
