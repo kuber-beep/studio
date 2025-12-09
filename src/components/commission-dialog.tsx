@@ -57,15 +57,13 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
       const addAmount = () => {
         const elapsedTime = Date.now() - startTime;
         if (elapsedTime < ANIMATION_DURATION_MS) {
-            const progress = elapsedTime / ANIMATION_DURATION_MS;
-            const currentTarget = progress * targetAmount;
-            
-            // Add a variable amount to simulate randomness but stay on track
-            const nextVal = Math.min(targetAmount, commission + (targetAmount / totalIntervals) * (Math.random() + 0.5));
-            setCommission(Math.min(targetAmount, nextVal));
+            // This logic ensures the commission only increases.
+            // A random, small amount is added at each interval, staying on track to reach the target.
+            const increment = (targetAmount / totalIntervals) * (Math.random() * 1.5 + 0.5);
+            setCommission(prevCommission => Math.min(targetAmount, prevCommission + increment));
 
         } else {
-          setCommission(targetAmount); // Ensure it reaches the target
+          setCommission(targetAmount); // Ensure it reaches the final target
           if (intervalRef.current) {
             clearInterval(intervalRef.current);
             intervalRef.current = null;
