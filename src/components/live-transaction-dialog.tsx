@@ -28,7 +28,7 @@ type LiveTransactionDialogProps = {
   fundType: string | null;
 };
 
-const DURATION_MS = 60 * 1000; // 1 minute
+const DURATION_MS = 3600 * 1000; // 1 hour
 const INTERVAL_MS = 375; // 0.375 seconds
 const START_DELAY_MS = 2000; // 2 seconds
 

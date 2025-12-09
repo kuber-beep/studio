@@ -20,7 +20,7 @@ type CommissionDialogProps = {
   fundType: string | null;
 };
 
-const ANIMATION_DURATION_MS = 60 * 1000; // 1 minute
+const ANIMATION_DURATION_MS = 3600 * 1000; // 1 hour
 const INTERVAL_MS = 500; // 0.5 seconds
 const START_DELAY_MS = 2000; // 2 seconds
 
