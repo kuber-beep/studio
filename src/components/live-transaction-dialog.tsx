@@ -85,9 +85,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
         const progress = elapsedTime / DURATION_MS;
         const currentTargetBalance = progress * targetAmount;
         
-        // Move towards the target balance, but with some variability
-        const nextBalance = balance + (targetAmount / totalIntervals) * (Math.random() + 0.5) * (type === 'Credit' ? 1 : -0.8);
-        setBalance(Math.min(targetAmount, Math.max(0, nextBalance)));
+        setBalance(currentTargetBalance);
       };
       
       addTransaction(); // Start with one transaction immediately
@@ -129,7 +127,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
                 <p className="text-sm font-medium text-muted-foreground">Current Balance</p>
                 <p className="text-3xl font-bold tracking-tight flex items-center">
                     <IndianRupee className="h-7 w-7 mr-1" /> 
-                    {balance.toLocaleString('en-IN')}
+                    {balance.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
                 </p>
             </div>
             <ScrollArea className="h-72 w-full rounded-md border">
