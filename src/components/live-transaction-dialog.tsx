@@ -84,11 +84,11 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
             ...prev,
           ]);
           
-          // Adjust balance based on progress towards target
-          const progress = elapsedTime / DURATION_MS;
-          const currentTargetBalance = progress * targetAmount;
-          
-          setBalance(currentTargetBalance);
+          setBalance(prevBalance => {
+            const newBalance = type === "Credit" ? prevBalance + amount : prevBalance - amount;
+            // Ensure balance doesn't go below zero
+            return Math.max(0, newBalance);
+          });
         };
         
         addTransaction(); // Start with one transaction immediately after delay
