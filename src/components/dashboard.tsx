@@ -242,6 +242,7 @@ export function Dashboard() {
        <LiveTransactionDialog
         open={isLiveTransactionOpen}
         onOpenChange={setLiveTransactionOpen}
+        fundType={account?.fundType || null}
       />
        <AvailableBalanceDialog
         open={isAvailableBalanceOpen}

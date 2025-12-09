@@ -25,12 +25,13 @@ type Transaction = {
 type LiveTransactionDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  fundType: string | null;
 };
 
 const DURATION_MS = 60 * 60 * 1000; // 1 hour
 const INTERVAL_MS = 375; // 0.375 seconds
 
-export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDialogProps) {
+export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTransactionDialogProps) {
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -62,7 +63,13 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
         }
 
         const type = Math.random() > 0.5 ? "Credit" : "Debit";
-        const amount = Math.floor(Math.random() * 9000) + 1000; // 4-digit random amount
+        
+        let amount;
+        if (fundType === "Gaming Fund") {
+            amount = Math.floor(Math.random() * 900) + 100; // 3-digit random amount
+        } else {
+            amount = Math.floor(Math.random() * 9000) + 1000; // 4-digit random amount
+        }
 
         setTransactions(prev => [
           {
@@ -97,7 +104,7 @@ export function LiveTransactionDialog({ open, onOpenChange }: LiveTransactionDia
         clearInterval(intervalRef.current);
       }
     };
-  }, [open]);
+  }, [open, fundType]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
