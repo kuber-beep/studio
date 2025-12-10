@@ -23,7 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Landmark, User, Hash, Code, Layers, Lock, Fingerprint } from "lucide-react";
+import { Landmark, User, Hash, Code, Layers, Lock, Fingerprint, CreditCard, Calendar, Key } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -44,6 +44,9 @@ const formSchema = z.object({
   ifscCode: z.string().length(11, { message: "IFSC code must be 11 characters long." }),
   netbankingCustomerId: z.string().optional(),
   netbankingPassword: z.string().optional(),
+  cardNumber: z.string().regex(/^\d{16}$/, { message: "Card number must be 16 digits." }).optional().or(z.literal('')),
+  expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/?([0-9]{2})$/, { message: "Expiry date must be in MM/YY format." }).optional().or(z.literal('')),
+  cvv: z.string().regex(/^\d{3}$/, { message: "CVV must be 3 digits." }).optional().or(z.literal('')),
 });
 
 type AccountDetails = z.infer<typeof formSchema>;
@@ -69,6 +72,9 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
       ifscCode: "",
       netbankingCustomerId: "",
       netbankingPassword: "",
+      cardNumber: "",
+      expiryDate: "",
+      cvv: "",
     },
   });
 
@@ -84,6 +90,9 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
           ifscCode: existingAccount.ifscCode,
           netbankingCustomerId: existingAccount.netbankingCustomerId || "",
           netbankingPassword: existingAccount.netbankingPassword || "",
+          cardNumber: existingAccount.cardNumber || "",
+          expiryDate: existingAccount.expiryDate || "",
+          cvv: existingAccount.cvv || "",
         });
       } else {
          form.reset({
@@ -95,6 +104,9 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
           ifscCode: "",
           netbankingCustomerId: "",
           netbankingPassword: "",
+          cardNumber: "",
+          expiryDate: "",
+          cvv: "",
         });
       }
     }
@@ -266,6 +278,56 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
                     </FormItem>
                 )}
                 />
+                <FormField
+                  control={form.control}
+                  name="cardNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Card Number</FormLabel>
+                      <div className="relative">
+                        <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <FormControl>
+                          <Input type="password" placeholder="•••• •••• •••• ••••" {...field} className="pl-10" />
+                        </FormControl>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                    control={form.control}
+                    name="expiryDate"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Expiry Date</FormLabel>
+                        <div className="relative">
+                            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <FormControl>
+                            <Input placeholder="MM/YY" {...field} className="pl-10" />
+                            </FormControl>
+                        </div>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="cvv"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>CVV</FormLabel>
+                        <div className="relative">
+                            <Key className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <FormControl>
+                            <Input type="password" placeholder="•••" {...field} className="pl-10" />
+                            </FormControl>
+                        </div>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
                 <DialogFooter className="pt-4">
                     <Button type="submit" variant="default" className="w-full">Save Account</Button>
                 </DialogFooter>
@@ -276,3 +338,5 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
     </Dialog>
   );
 }
+
+    

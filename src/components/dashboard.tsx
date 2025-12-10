@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -27,6 +27,9 @@ export type AccountDetails = {
   ifscCode: string;
   netbankingCustomerId?: string;
   netbankingPassword?: string;
+  cardNumber?: string;
+  expiryDate?: string;
+  cvv?: string;
 };
 
 export function Dashboard() {
@@ -190,6 +193,24 @@ export function Dashboard() {
                                 <li className="flex items-center gap-3">
                                     <Lock className="h-4 w-4 text-muted-foreground" />
                                     <span className="font-mono tracking-wider">Password: ••••••••</span>
+                                </li>
+                            )}
+                             {account.cardNumber && (
+                                <li className="flex items-center gap-3">
+                                    <CreditCard className="h-4 w-4 text-muted-foreground" />
+                                    <span className="font-mono tracking-wider">Card: •••• •••• •••• {account.cardNumber.slice(-4)}</span>
+                                </li>
+                            )}
+                            {account.expiryDate && (
+                                <li className="flex items-center gap-3">
+                                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                                    <span className="font-mono tracking-wider">Expiry: {account.expiryDate}</span>
+                                </li>
+                            )}
+                             {account.cvv && (
+                                <li className="flex items-center gap-3">
+                                    <Key className="h-4 w-4 text-muted-foreground" />
+                                    <span className="font-mono tracking-wider">CVV: •••</span>
                                 </li>
                             )}
                         </ul>
