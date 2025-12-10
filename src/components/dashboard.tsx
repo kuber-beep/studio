@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -147,6 +147,14 @@ export function Dashboard() {
             <div className="text-center bg-primary/10 text-primary font-bold py-2 px-4 rounded-lg shadow-inner">
               AGENT ID - 7293531
             </div>
+
+            <div className="text-center bg-teal-500/20 text-teal-400 font-semibold py-3 px-4 rounded-lg shadow-inner border border-teal-500/30">
+              <a href="https://t.me/+Z4JPfmqT6AoyOTE9" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 hover:text-teal-300 transition-colors">
+                <Send className="h-5 w-5" />
+                <span>Contact Administrator</span>
+              </a>
+            </div>
+
             <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
               <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background to-muted/50">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -263,3 +271,5 @@ export function Dashboard() {
     </div>
   );
 }
+
+    
