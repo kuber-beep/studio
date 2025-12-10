@@ -148,16 +148,6 @@ export function Dashboard() {
               AGENT ID - 7293531
             </div>
 
-            <div className="text-center bg-teal-500/20 text-teal-400 font-semibold py-3 px-4 rounded-lg shadow-inner border border-teal-500/30">
-              <a href="https://t.me/+Z4JPfmqT6AoyOTE9" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center gap-2 hover:text-teal-300 transition-colors">
-                <div className="flex items-center gap-2">
-                    <Send className="h-5 w-5" />
-                    <span>Contact Administrator</span>
-                </div>
-                <span className="text-xs opacity-80">https://t.me/+Z4JPfmqT6AoyOTE9</span>
-              </a>
-            </div>
-
             <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
               <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background to-muted/50">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

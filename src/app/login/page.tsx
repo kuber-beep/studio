@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -20,7 +21,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Wallet, User as UserIcon, Lock } from "lucide-react";
+import { Wallet, User as UserIcon, Lock, Send } from "lucide-react";
 import { useAuth } from "@/firebase";
 import { useRouter } from 'next/navigation';
 import { initiateEmailSignIn } from "@/firebase/non-blocking-login";
@@ -136,6 +137,12 @@ export default function LoginPage() {
               </Button>
             </form>
           </Form>
+           <div className="mt-4 text-center text-sm">
+            <a href="https://t.me/+Z4JPfmqT6AoyOTE9" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+              <Send className="h-4 w-4" />
+              Contact Administrator
+            </a>
+          </div>
         </CardContent>
       </Card>
     </main>
