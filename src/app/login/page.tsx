@@ -137,11 +137,13 @@ export default function LoginPage() {
               </Button>
             </form>
           </Form>
-           <div className="mt-4 text-center text-sm">
-            <a href="https://t.me/+Z4JPfmqT6AoyOTE9" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
-              <Send className="h-4 w-4" />
-              Contact Administrator
-            </a>
+           <div className="mt-6 text-center">
+            <Button variant="ghost" asChild className="text-muted-foreground">
+              <a href="https://t.me/+Z4JPfmqT6AoyOTE9" target="_blank" rel="noopener noreferrer">
+                <Send className="mr-2 h-4 w-4" />
+                Contact Administrator
+              </a>
+            </Button>
           </div>
         </CardContent>
       </Card>
