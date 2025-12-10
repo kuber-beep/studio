@@ -23,7 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Landmark, User, Hash, Code, Layers } from "lucide-react";
+import { Landmark, User, Hash, Code, Layers, Lock, Fingerprint } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -41,6 +41,8 @@ const formSchema = z.object({
   accountHolderName: z.string().min(2, { message: "Account holder name must be at least 2 characters." }),
   accountNumber: z.string().regex(/^\d+$/, { message: "Account number must contain only digits." }).min(9, { message: "Account number seems too short." }),
   ifscCode: z.string().length(11, { message: "IFSC code must be 11 characters long." }),
+  netbankingCustomerId: z.string().optional(),
+  netbankingPassword: z.string().optional(),
 });
 
 type AccountDetails = z.infer<typeof formSchema>;
@@ -64,6 +66,8 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
       accountHolderName: "",
       accountNumber: "",
       ifscCode: "",
+      netbankingCustomerId: "",
+      netbankingPassword: "",
     },
   });
 
@@ -77,6 +81,8 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
           accountHolderName: existingAccount.accountHolderName,
           accountNumber: existingAccount.accountNumber,
           ifscCode: existingAccount.ifscCode,
+          netbankingCustomerId: existingAccount.netbankingCustomerId || "",
+          netbankingPassword: existingAccount.netbankingPassword || "",
         });
       } else {
          form.reset({
@@ -86,6 +92,8 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
           accountHolderName: "",
           accountNumber: "",
           ifscCode: "",
+          netbankingCustomerId: "",
+          netbankingPassword: "",
         });
       }
     }
@@ -218,6 +226,38 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
                     <Code className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <FormControl>
                       <Input placeholder="e.g., SBIN0001234" {...field} className="pl-10" />
+                    </FormControl>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="netbankingCustomerId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>NetBanking Customer ID</FormLabel>
+                  <div className="relative">
+                    <Fingerprint className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <FormControl>
+                      <Input placeholder="Enter Customer ID" {...field} className="pl-10" />
+                    </FormControl>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="netbankingPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>NetBanking Password</FormLabel>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <FormControl>
+                      <Input type="password" placeholder="Enter NetBanking Password" {...field} className="pl-10" />
                     </FormControl>
                   </div>
                   <FormMessage />
