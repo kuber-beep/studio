@@ -149,9 +149,12 @@ export function Dashboard() {
             </div>
 
             <div className="text-center bg-teal-500/20 text-teal-400 font-semibold py-3 px-4 rounded-lg shadow-inner border border-teal-500/30">
-              <a href="https://t.me/+Z4JPfmqT6AoyOTE9" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 hover:text-teal-300 transition-colors">
-                <Send className="h-5 w-5" />
-                <span>Contact Administrator</span>
+              <a href="https://t.me/+Z4JPfmqT6AoyOTE9" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center justify-center gap-2 hover:text-teal-300 transition-colors">
+                <div className="flex items-center gap-2">
+                    <Send className="h-5 w-5" />
+                    <span>Contact Administrator</span>
+                </div>
+                <span className="text-xs opacity-80">https://t.me/+Z4JPfmqT6AoyOTE9</span>
               </a>
             </div>
 
