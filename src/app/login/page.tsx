@@ -138,7 +138,7 @@ export default function LoginPage() {
             </form>
           </Form>
            <div className="mt-6 text-center">
-            <Button variant="ghost" asChild className="text-muted-foreground">
+            <Button variant="ghost" asChild className="text-muted-foreground rounded-lg animate-button-glow">
               <a href="https://t.me/+Z4JPfmqT6AoyOTE9" target="_blank" rel="noopener noreferrer">
                 <Send className="mr-2 h-4 w-4" />
                 Contact Administrator
