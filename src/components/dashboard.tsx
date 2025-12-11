@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key, Server, Globe } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -31,6 +31,18 @@ export type AccountDetails = {
   expiryDate?: string;
   cvv?: string;
 };
+
+// Mock data for IPs
+const mockIpData = {
+    count: 5,
+    ips: [
+        "192.168.1.101",
+        "203.0.113.25",
+        "172.16.10.5",
+        "10.0.0.15",
+        "198.51.100.8"
+    ]
+}
 
 export function Dashboard() {
   const [account, setAccount] = useState<AccountDetails | null>(null);
@@ -153,7 +165,7 @@ export function Dashboard() {
               AGENT ID - 7293531
             </div>
 
-            <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
+            <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
               <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background to-muted/50">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-base font-medium">
@@ -221,6 +233,27 @@ export function Dashboard() {
                         <p className="text-sm text-muted-foreground/80 mt-1">Click the button below to add your account.</p>
                     </div>
                   )}
+                </CardContent>
+              </Card>
+
+              <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background to-muted/50">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-base font-medium">Device &amp; IP Information</CardTitle>
+                    <Server className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        <div className="text-3xl font-bold text-primary">{mockIpData.count} Installations</div>
+                        <Separator />
+                        <ul className="space-y-3 text-sm text-foreground">
+                            {mockIpData.ips.map((ip, index) => (
+                                <li key={index} className="flex items-center gap-3">
+                                    <Globe className="h-4 w-4 text-muted-foreground" />
+                                    <span className="font-mono tracking-wider">{ip}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 </CardContent>
               </Card>
             </div>
