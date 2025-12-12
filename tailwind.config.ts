@@ -108,9 +108,9 @@ export default {
           '100%': { backgroundPosition: '0% 50%' },
         },
         'button-glow': {
-          '0%': { boxShadow: '0 0 5px hsl(var(--primary) / 0.5)' },
-          '50%': { boxShadow: '0 0 20px hsl(var(--primary) / 0.8)' },
-          '100%': { boxShadow: '0 0 5px hsl(var(--primary) / 0.5)' },
+          '0%': { boxShadow: '0 0 5px hsl(var(--primary) / 0.4)' },
+          '50%': { boxShadow: '0 0 10px hsl(var(--primary) / 0.6)' },
+          '100%': { boxShadow: '0 0 5px hsl(var(--primary) / 0.4)' },
         }
       },
       animation: {
