@@ -121,7 +121,7 @@ export function Dashboard() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-muted/20">
+    <div className="flex min-h-screen w-full flex-col bg-animated-gradient">
       <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
         <div className="flex items-center gap-2 text-lg font-semibold text-primary">
           <Wallet className="h-6 w-6" />
