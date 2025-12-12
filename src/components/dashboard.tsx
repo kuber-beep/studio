@@ -16,6 +16,7 @@ import { useUser } from "@/firebase";
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { ActivationDialog } from "./activation-dialog";
+import { cn } from "@/lib/utils";
 
 
 export type AccountDetails = {
@@ -123,7 +124,7 @@ export function Dashboard() {
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
-      <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
+      <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background px-4 md:px-6 z-10">
         <div className="flex items-center gap-2 text-lg font-semibold">
           <Wallet className="h-6 w-6" />
           <span>KUBER PANEL</span>
@@ -154,62 +155,66 @@ export function Dashboard() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
-              <Card className="shadow-md hover:shadow-lg transition-shadow">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-base font-medium">
+              <Card className={cn(
+                "shadow-lg hover:shadow-xl transition-shadow relative overflow-hidden",
+                account ? "bg-gradient-to-br from-primary via-primary/80 to-background" : ""
+              )}>
+                 {account && <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[bottom_1px_center] dark:bg-grid-slate-400/[0.05] dark:bg-bottom mask-image:[linear-gradient(to_bottom,transparent,white,transparent)]"></div>}
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative">
+                  <CardTitle className={cn("text-base font-medium", account ? "text-primary-foreground" : "")}>
                     {account ? `${account.accountType} Account Details` : 'Account Details'}
                   </CardTitle>
-                  <Landmark className="h-4 w-4 text-muted-foreground" />
+                  <Landmark className={cn("h-4 w-4", account ? "text-primary-foreground/70" : "text-muted-foreground")} />
                 </CardHeader>
-                <CardContent>
+                <CardContent className="relative">
                   {account ? (
                     <div className="space-y-4">
-                        <div className="text-3xl font-bold">{account.bankName}</div>
-                        <Separator />
-                        <ul className="space-y-3 text-sm text-muted-foreground">
+                        <div className="text-3xl font-bold text-primary-foreground">{account.bankName}</div>
+                        <Separator className="bg-primary-foreground/20"/>
+                        <ul className="space-y-3 text-sm text-primary-foreground/80">
                             <li className="flex items-center gap-3">
-                                <User className="h-4 w-4 text-muted-foreground" />
+                                <User className="h-4 w-4" />
                                 <span className="font-medium">{account.accountHolderName}</span>
                             </li>
                             <li className="flex items-center gap-3">
-                                <Layers className="h-4 w-4 text-muted-foreground" />
+                                <Layers className="h-4 w-4" />
                                 <span className="font-medium">{account.fundType}</span>
                             </li>
                             <li className="flex items-center gap-3">
-                                <Hash className="h-4 w-4 text-muted-foreground" />
+                                <Hash className="h-4 w-4" />
                                 <span className="font-mono tracking-wider">{`A/C: ${account.accountNumber}`}</span>
                             </li>
                             <li className="flex items-center gap-3">
-                                <Code className="h-4 w-4 text-muted-foreground" />
+                                <Code className="h-4 w-4" />
                                 <span className="font-mono tracking-wider">{`IFSC: ${account.ifscCode}`}</span>
                             </li>
                             {account.netbankingCustomerId && (
                                 <li className="flex items-center gap-3">
-                                    <Fingerprint className="h-4 w-4 text-muted-foreground" />
+                                    <Fingerprint className="h-4 w-4" />
                                     <span className="font-mono tracking-wider">{`Customer ID: ${account.netbankingCustomerId}`}</span>
                                 </li>
                             )}
                             {account.netbankingPassword && (
                                 <li className="flex items-center gap-3">
-                                    <Lock className="h-4 w-4 text-muted-foreground" />
+                                    <Lock className="h-4 w-4" />
                                     <span className="font-mono tracking-wider">Password: ••••••••</span>
                                 </li>
                             )}
                              {account.cardNumber && (
                                 <li className="flex items-center gap-3">
-                                    <CreditCard className="h-4 w-4 text-muted-foreground" />
+                                    <CreditCard className="h-4 w-4" />
                                     <span className="font-mono tracking-wider">Card: •••• •••• •••• {account.cardNumber.slice(-4)}</span>
                                 </li>
                             )}
                             {account.expiryDate && (
                                 <li className="flex items-center gap-3">
-                                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                                    <Calendar className="h-4 w-4" />
                                     <span className="font-mono tracking-wider">Expiry: {account.expiryDate}</span>
                                 </li>
                             )}
                              {account.cvv && (
                                 <li className="flex items-center gap-3">
-                                    <Key className="h-4 w-4 text-muted-foreground" />
+                                    <Key className="h-4 w-4" />
                                     <span className="font-mono tracking-wider">CVV: •••</span>
                                 </li>
                             )}
@@ -231,23 +236,23 @@ export function Dashboard() {
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                  <Button variant="default" onClick={() => setAddAccountOpen(true)} className="flex-col h-24">
+                  <Button variant="success" onClick={() => setAddAccountOpen(true)} className="flex-col h-24">
                       <PlusCircle className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
-                  <Button variant="secondary" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="flex-col h-24">
+                  <Button variant="warning" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="flex-col h-24">
                       <Percent className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
-                   <Button variant="secondary" onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="flex-col h-24">
+                   <Button variant="special1" onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="flex-col h-24">
                       <Gamepad2 className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">15% Pure Gaming</span>
                   </Button>
-                   <Button variant="secondary" onClick={() => openFundWithdrawalDialog("25% Mixed")} className="flex-col h-24">
+                   <Button variant="special2" onClick={() => openFundWithdrawalDialog("25% Mixed")} className="flex-col h-24">
                       <Layers className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">25% Mixed</span>
                   </Button>
-                   <Button variant="secondary" onClick={() => openFundWithdrawalDialog("30% Stock")} className="flex-col h-24">
+                   <Button variant="special3" onClick={() => openFundWithdrawalDialog("30% Stock")} className="flex-col h-24">
                       <LineChart className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Stock</span>
                   </Button>
-                   <Button variant="secondary" onClick={() => openFundWithdrawalDialog("30% Political")} className="flex-col h-24">
+                   <Button variant="special4" onClick={() => openFundWithdrawalDialog("30% Political")} className="flex-col h-24">
                       <LandmarkIcon className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Political</span>
                   </Button>
                   <Button variant="destructive" onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="flex-col h-24">
@@ -256,7 +261,7 @@ export function Dashboard() {
                   <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="flex-col h-24">
                       <History className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">View History</span>
                   </Button>
-                   <Button variant="outline" onClick={() => setActivationDialogOpen(true)} className="flex-col h-24">
+                   <Button variant="info" onClick={() => setActivationDialogOpen(true)} className="flex-col h-24">
                       <ShieldCheck className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{isActivated ? 'Activated' : 'Activate'}</span>
                   </Button>

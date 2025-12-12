@@ -65,6 +65,20 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+        'btn-success': 'hsl(var(--btn-success))',
+        'btn-success-foreground': 'hsl(var(--btn-success-foreground))',
+        'btn-warning': 'hsl(var(--btn-warning))',
+        'btn-warning-foreground': 'hsl(var(--btn-warning-foreground))',
+        'btn-info': 'hsl(var(--btn-info))',
+        'btn-info-foreground': 'hsl(var(--btn-info-foreground))',
+        'btn-special-1': 'hsl(var(--btn-special-1))',
+        'btn-special-1-foreground': 'hsl(var(--btn-special-1-foreground))',
+        'btn-special-2': 'hsl(var(--btn-special-2))',
+        'btn-special-2-foreground': 'hsl(var(--btn-special-2-foreground))',
+        'btn-special-3': 'hsl(var(--btn-special-3))',
+        'btn-special-3-foreground': 'hsl(var(--btn-special-3-foreground))',
+        'btn-special-4': 'hsl(var(--btn-special-4))',
+        'btn-special-4-foreground': 'hsl(var(--btn-special-4-foreground))',
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -88,10 +102,22 @@ export default {
             height: '0',
           },
         },
+        'background-pan': {
+          '0%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+          '100%': { backgroundPosition: '0% 50%' },
+        },
+        'button-glow': {
+          '0%': { boxShadow: '0 0 5px hsl(var(--primary) / 0.5)' },
+          '50%': { boxShadow: '0 0 20px hsl(var(--primary) / 0.8)' },
+          '100%': { boxShadow: '0 0 5px hsl(var(--primary) / 0.5)' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'background-pan': 'background-pan 15s ease-in-out infinite',
+        'button-glow': 'button-glow 3s ease-in-out infinite'
       },
     },
   },

@@ -18,6 +18,13 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        success: "bg-btn-success text-btn-success-foreground hover:bg-btn-success/90",
+        warning: "bg-btn-warning text-btn-warning-foreground hover:bg-btn-warning/90",
+        info: "bg-btn-info text-btn-info-foreground hover:bg-btn-info/90",
+        special1: "bg-btn-special-1 text-btn-special-1-foreground hover:bg-btn-special-1/90",
+        special2: "bg-btn-special-2 text-btn-special-2-foreground hover:bg-btn-special-2/90",
+        special3: "bg-btn-special-3 text-btn-special-3-foreground hover:bg-btn-special-3/90",
+        special4: "bg-btn-special-4 text-btn-special-4-foreground hover:bg-btn-special-4/90",
       },
       size: {
         default: "h-10 px-4 py-2",

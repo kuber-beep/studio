@@ -33,6 +33,21 @@ body {
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.75rem;
+
+    --btn-success: 142.1 76.2% 36.3%;
+    --btn-success-foreground: 355.7 100% 97.3%;
+    --btn-warning: 47.9 95.8% 53.1%;
+    --btn-warning-foreground: 355.7 100% 97.3%;
+    --btn-info: 199.4 97.6% 48.6%;
+    --btn-info-foreground: 355.7 100% 97.3%;
+    --btn-special-1: 257 89% 65%;
+    --btn-special-1-foreground: 257 100% 98%;
+    --btn-special-2: 327 89% 65%;
+    --btn-special-2-foreground: 327 100% 98%;
+    --btn-special-3: 207 89% 65%;
+    --btn-special-3-foreground: 207 100% 98%;
+    --btn-special-4: 357 89% 65%;
+    --btn-special-4-foreground: 357 100% 98%;
   }
   .dark {
     --background: 225 20% 10%;
@@ -59,6 +74,21 @@ body {
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+
+    --btn-success: 142.1 70.2% 28.3%;
+    --btn-success-foreground: 355.7 100% 97.3%;
+    --btn-warning: 47.9 90.8% 45.1%;
+    --btn-warning-foreground: 355.7 100% 97.3%;
+    --btn-info: 199.4 92.6% 40.6%;
+    --btn-info-foreground: 355.7 100% 97.3%;
+    --btn-special-1: 257 80% 55%;
+    --btn-special-1-foreground: 257 100% 98%;
+    --btn-special-2: 327 80% 55%;
+    --btn-special-2-foreground: 327 100% 98%;
+    --btn-special-3: 207 80% 55%;
+    --btn-special-3-foreground: 207 100% 98%;
+    --btn-special-4: 357 80% 55%;
+    --btn-special-4-foreground: 357 100% 98%;
   }
 }
 
@@ -68,5 +98,29 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@keyframes background-pan {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes button-glow {
+  0% {
+    box-shadow: 0 0 5px hsl(var(--primary) / 0.5);
+  }
+  50% {
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.8);
+  }
+  100% {
+    box-shadow: 0 0 5px hsl(var(--primary) / 0.5);
   }
 }
