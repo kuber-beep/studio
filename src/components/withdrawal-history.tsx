@@ -17,35 +17,13 @@ type Withdrawal = {
   method: "IMPS" | "NEFT" | "RTGS";
 };
 
-const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
-const statuses: Withdrawal['status'][] = ["Completed", "Completed", "Failed"];
-const methods: Withdrawal['method'][] = ["IMPS", "NEFT", "RTGS"];
-
-const generateMockWithdrawals = (): Withdrawal[] => {
-  const withdrawals: Withdrawal[] = [];
-  const today = new Date();
-
-  for (let i = 0; i < 50; i++) {
-    const date = new Date();
-    date.setDate(today.getDate() - i);
-
-    const amount = Math.floor(Math.random() * 9000) + 1000; // Random 4-digit amount
-
-    const withdrawal: Withdrawal = {
-      id: `${Math.floor(100000000000 + Math.random() * 900000000000)}`,
-      amount: amount,
-      date: date.toISOString().split('T')[0], // Format as YYYY-MM-DD
-      status: statuses[Math.floor(Math.random() * statuses.length)],
-      bank: banks[Math.floor(Math.random() * banks.length)],
-      accountNumber: `xxxx-xxxx-${(Math.floor(Math.random() * 9000) + 1000)}`,
-      method: amount > 200000 ? "RTGS" : (amount > 10000 ? "NEFT" : "IMPS"),
-    };
-    withdrawals.push(withdrawal);
-  }
-  return withdrawals.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-};
-
-const mockWithdrawals = generateMockWithdrawals();
+const mockWithdrawals: Withdrawal[] = [
+    { id: "1357924680", amount: 25000, date: "2024-05-22", status: "Completed", bank: "State Bank of India", accountNumber: "xxxx-xxxx-1234", method: "IMPS" },
+    { id: "2468013579", amount: 150000, date: "2024-05-21", status: "Completed", bank: "HDFC Bank", accountNumber: "xxxx-xxxx-5678", method: "NEFT" },
+    { id: "9876543210", amount: 50000, date: "2024-05-20", status: "Failed", bank: "ICICI Bank", accountNumber: "xxxx-xxxx-9012", method: "IMPS" },
+    { id: "1234567890", amount: 250000, date: "2024-05-19", status: "Completed", bank: "Axis Bank", accountNumber: "xxxx-xxxx-3456", method: "RTGS"},
+    { id: "0987654321", amount: 75000, date: "2024-05-18", status: "Completed", bank: "Kotak Mahindra Bank", accountNumber: "xxxx-xxxx-7890", method: "NEFT" },
+];
 
 
 const getStatusVariant = (status: Withdrawal['status']) => {
@@ -65,7 +43,7 @@ export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
             <CardTitle>Withdrawal History</CardTitle>
-            <CardDescription>A record of your past daily withdrawals.</CardDescription>
+            <CardDescription>A record of your past withdrawals.</CardDescription>
         </div>
         <Button variant="outline" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" />Back to Dashboard</Button>
       </CardHeader>

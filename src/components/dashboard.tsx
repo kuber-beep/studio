@@ -32,18 +32,6 @@ export type AccountDetails = {
   cvv?: string;
 };
 
-const AnimatedBackground = () => (
-    <div className="logo-animation-container">
-      {/* Multiple logos at different positions, sizes, and animation delays */}
-      <Wallet className="floating-logo" style={{ top: '10%', left: '15%', width: '120px', height: '120px', animationDelay: '0s' }} />
-      <Wallet className="floating-logo" style={{ top: '25%', left: '70%', width: '80px', height: '80px', animationDelay: '2s' }} />
-      <Wallet className="floating-logo" style={{ top: '70%', left: '20%', width: '150px', height: '150px', animationDelay: '4s' }} />
-      <Wallet className="floating-logo" style={{ top: '80%', left: '85%', width: '100px', height: '100px', animationDelay: '6s' }} />
-      <Wallet className="floating-logo" style={{ top: '50%', left: '45%', width: '60px', height: '60px', animationDelay: '8s' }} />
-      <Wallet className="floating-logo" style={{ top: '5%', left: '90%', width: '70px', height: '70px', animationDelay: '1s' }} />
-    </div>
-  );
-
 export function Dashboard() {
   const [account, setAccount] = useState<AccountDetails | null>(null);
   
@@ -134,10 +122,9 @@ export function Dashboard() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-background relative">
-      <AnimatedBackground />
-      <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
-        <div className="flex items-center gap-2 text-lg font-semibold text-primary">
+    <div className="flex min-h-screen w-full flex-col bg-muted/40">
+      <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background px-4 md:px-6">
+        <div className="flex items-center gap-2 text-lg font-semibold">
           <Wallet className="h-6 w-6" />
           <span>KUBER PANEL</span>
         </div>
@@ -157,17 +144,17 @@ export function Dashboard() {
             />
         </div>
       </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 z-10">
+      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         {activeView === 'history' ? (
           <WithdrawalHistory onBack={() => setActiveView("dashboard")} />
         ) : (
           <>
-            <div className="text-center bg-primary/10 text-primary font-bold py-2 px-4 rounded-lg shadow-inner">
+            <div className="text-center bg-primary/10 text-primary-foreground font-bold py-2 px-4 rounded-lg shadow-inner">
               AGENT ID - 7293531
             </div>
 
             <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
-              <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background/90 to-muted/80 backdrop-blur-sm">
+              <Card className="shadow-md hover:shadow-lg transition-shadow">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-base font-medium">
                     {account ? `${account.accountType} Account Details` : 'Account Details'}
@@ -177,9 +164,9 @@ export function Dashboard() {
                 <CardContent>
                   {account ? (
                     <div className="space-y-4">
-                        <div className="text-3xl font-bold text-primary">{account.bankName}</div>
+                        <div className="text-3xl font-bold">{account.bankName}</div>
                         <Separator />
-                        <ul className="space-y-3 text-sm text-foreground">
+                        <ul className="space-y-3 text-sm text-muted-foreground">
                             <li className="flex items-center gap-3">
                                 <User className="h-4 w-4 text-muted-foreground" />
                                 <span className="font-medium">{account.accountHolderName}</span>
@@ -239,41 +226,41 @@ export function Dashboard() {
 
             </div>
             
-            <Card className="bg-background/80 backdrop-blur-sm">
+            <Card>
               <CardHeader>
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-8 gap-4">
-                  <Button variant="outline" onClick={() => setAddAccountOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-indigo-500 text-white border-0 shadow-lg hover:shadow-xl">
+                  <Button variant="outline" onClick={() => setAddAccountOpen(true)} className="h-24 flex-col gap-2">
                       <PlusCircle className="h-6 w-6" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
-                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl">
+                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="h-24 flex-col gap-2">
                       <Percent className="h-6 w-6" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
-                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-red-500 to-red-700 text-white border-0 shadow-lg hover:shadow-xl">
+                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="h-24 flex-col gap-2">
                       <Gamepad2 className="h-6 w-6" /> <span className="text-xs font-semibold text-center">15% Pure Gaming</span>
                   </Button>
-                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("25% Mixed")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-cyan-500 to-blue-700 text-white border-0 shadow-lg hover:shadow-xl">
+                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("25% Mixed")} className="h-24 flex-col gap-2">
                       <Layers className="h-6 w-6" /> <span className="text-xs font-semibold text-center">25% Mixed</span>
                   </Button>
-                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("30% Stock")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-green-500 to-teal-700 text-white border-0 shadow-lg hover:shadow-xl">
+                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("30% Stock")} className="h-24 flex-col gap-2">
                       <LineChart className="h-6 w-6" /> <span className="text-xs font-semibold text-center">30% Stock</span>
                   </Button>
-                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("30% Political")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-yellow-500 to-amber-700 text-white border-0 shadow-lg hover:shadow-xl">
+                   <Button variant="outline" onClick={() => openFundWithdrawalDialog("30% Political")} className="h-24 flex-col gap-2">
                       <LandmarkIcon className="h-6 w-6" /> <span className="text-xs font-semibold text-center">30% Political</span>
                   </Button>
-                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-cyan-600 text-white border-0 shadow-lg hover:shadow-xl">
+                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="h-24 flex-col gap-2">
                       <Activity className="h-6 w-6" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
                   </Button>
-                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-orange-500 to-red-600 text-white border-0 shadow-lg hover:shadow-xl">
+                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="h-24 flex-col gap-2">
                       <History className="h-6 w-6" /> <span className="text-xs font-semibold text-center">View History</span>
                   </Button>
-                   <Button variant="outline" onClick={() => setActivationDialogOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-teal-500 to-emerald-600 text-white border-0 shadow-lg hover:shadow-xl">
+                   <Button variant="outline" onClick={() => setActivationDialogOpen(true)} className="h-24 flex-col gap-2">
                       <ShieldCheck className="h-6 w-6" />
                       <span className="text-xs font-semibold text-center">{isActivated ? 'Activated' : 'Activate'}</span>
                   </Button>
-                  <Button variant="outline" onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-slate-500 to-slate-700 text-white border-0 shadow-lg hover:shadow-xl">
+                  <Button variant="outline" onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="h-24 flex-col gap-2">
                     <LifeBuoy className="h-6 w-6" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
                   </Button>
