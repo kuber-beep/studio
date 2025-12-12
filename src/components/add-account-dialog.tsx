@@ -338,5 +338,3 @@ export function AddAccountDialog({ open, onOpenChange, onAccountAdd, existingAcc
     </Dialog>
   );
 }
-
-    
