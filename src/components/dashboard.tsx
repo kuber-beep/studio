@@ -230,38 +230,38 @@ export function Dashboard() {
               <CardHeader>
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
-              <CardContent className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-8 gap-4">
-                  <Button variant="green" onClick={() => setAddAccountOpen(true)} className="h-24 flex-col gap-2">
-                      <PlusCircle className="h-6 w-6" />
+              <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                  <Button variant="default" onClick={() => setAddAccountOpen(true)} className="flex-col h-24">
+                      <PlusCircle className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
-                  <Button variant="blue" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="h-24 flex-col gap-2">
-                      <Percent className="h-6 w-6" /> <span className="text-xs font-semibold text-center">My Commission</span>
+                  <Button variant="secondary" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="flex-col h-24">
+                      <Percent className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
-                   <Button variant="teal" onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="h-24 flex-col gap-2">
-                      <Gamepad2 className="h-6 w-6" /> <span className="text-xs font-semibold text-center">15% Pure Gaming</span>
+                   <Button variant="secondary" onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="flex-col h-24">
+                      <Gamepad2 className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">15% Pure Gaming</span>
                   </Button>
-                   <Button variant="orange" onClick={() => openFundWithdrawalDialog("25% Mixed")} className="h-24 flex-col gap-2">
-                      <Layers className="h-6 w-6" /> <span className="text-xs font-semibold text-center">25% Mixed</span>
+                   <Button variant="secondary" onClick={() => openFundWithdrawalDialog("25% Mixed")} className="flex-col h-24">
+                      <Layers className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">25% Mixed</span>
                   </Button>
-                   <Button variant="purple" onClick={() => openFundWithdrawalDialog("30% Stock")} className="h-24 flex-col gap-2">
-                      <LineChart className="h-6 w-6" /> <span className="text-xs font-semibold text-center">30% Stock</span>
+                   <Button variant="secondary" onClick={() => openFundWithdrawalDialog("30% Stock")} className="flex-col h-24">
+                      <LineChart className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Stock</span>
                   </Button>
-                   <Button variant="cyan" onClick={() => openFundWithdrawalDialog("30% Political")} className="h-24 flex-col gap-2">
-                      <LandmarkIcon className="h-6 w-6" /> <span className="text-xs font-semibold text-center">30% Political</span>
+                   <Button variant="secondary" onClick={() => openFundWithdrawalDialog("30% Political")} className="flex-col h-24">
+                      <LandmarkIcon className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Political</span>
                   </Button>
-                  <Button variant="red" onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="h-24 flex-col gap-2">
-                      <Activity className="h-6 w-6" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
+                  <Button variant="destructive" onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="flex-col h-24">
+                      <Activity className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
                   </Button>
-                  <Button variant="indigo" onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="h-24 flex-col gap-2">
-                      <History className="h-6 w-6" /> <span className="text-xs font-semibold text-center">View History</span>
+                  <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="flex-col h-24">
+                      <History className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">View History</span>
                   </Button>
-                   <Button variant="outline" onClick={() => setActivationDialogOpen(true)} className="h-24 flex-col gap-2">
-                      <ShieldCheck className="h-6 w-6" />
+                   <Button variant="outline" onClick={() => setActivationDialogOpen(true)} className="flex-col h-24">
+                      <ShieldCheck className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{isActivated ? 'Activated' : 'Activate'}</span>
                   </Button>
-                  <Button variant="outline" onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="h-24 flex-col gap-2">
-                    <LifeBuoy className="h-6 w-6" />
+                  <Button variant="outline" onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24">
+                    <LifeBuoy className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
                   </Button>
               </CardContent>

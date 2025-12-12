@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -18,14 +18,6 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        blue: "bg-blue-500 text-white hover:bg-blue-500/90",
-        green: "bg-green-500 text-white hover:bg-green-500/90",
-        teal: "bg-teal-500 text-white hover:bg-teal-500/90",
-        orange: "bg-orange-500 text-white hover:bg-orange-500/90",
-        purple: "bg-purple-500 text-white hover:bg-purple-500/90",
-        cyan: "bg-cyan-500 text-white hover:bg-cyan-500/90",
-        red: "bg-red-500 text-white hover:bg-red-500/90",
-        indigo: "bg-indigo-500 text-white hover:bg-indigo-500/90",
       },
       size: {
         default: "h-10 px-4 py-2",
