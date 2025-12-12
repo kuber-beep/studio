@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { useEffect, useState } from "react";
 
 type Withdrawal = {
   id: string;
@@ -17,13 +18,27 @@ type Withdrawal = {
   method: "IMPS" | "NEFT" | "RTGS";
 };
 
-const mockWithdrawals: Withdrawal[] = [
-    { id: "1357924680", amount: 25000, date: "2024-05-22", status: "Completed", bank: "State Bank of India", accountNumber: "xxxx-xxxx-1234", method: "IMPS" },
-    { id: "2468013579", amount: 150000, date: "2024-05-21", status: "Completed", bank: "HDFC Bank", accountNumber: "xxxx-xxxx-5678", method: "NEFT" },
-    { id: "9876543210", amount: 50000, date: "2024-05-20", status: "Failed", bank: "ICICI Bank", accountNumber: "xxxx-xxxx-9012", method: "IMPS" },
-    { id: "1234567890", amount: 250000, date: "2024-05-19", status: "Completed", bank: "Axis Bank", accountNumber: "xxxx-xxxx-3456", method: "RTGS"},
-    { id: "0987654321", amount: 75000, date: "2024-05-18", status: "Completed", bank: "Kotak Mahindra Bank", accountNumber: "xxxx-xxxx-7890", method: "NEFT" },
-];
+const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
+const methods: ("IMPS" | "NEFT" | "RTGS")[] = ["IMPS", "NEFT", "RTGS"];
+
+const generateRandomWithdrawal = (date: Date): Withdrawal => {
+    const randomBank = banks[Math.floor(Math.random() * banks.length)];
+    const randomMethod = methods[Math.floor(Math.random() * methods.length)];
+    const randomStatus: "Completed" | "Failed" = Math.random() > 0.1 ? "Completed" : "Failed";
+    const randomAmount = Math.floor(Math.random() * 9000) + 1000;
+    const accountNumber = `xxxx-xxxx-${Math.floor(Math.random() * 9000) + 1000}`;
+    const transactionId = Math.random().toString(36).substring(2, 12).toUpperCase();
+
+    return {
+        id: transactionId,
+        amount: randomAmount,
+        date: date.toISOString().split('T')[0],
+        status: randomStatus,
+        bank: randomBank,
+        accountNumber: accountNumber,
+        method: randomMethod,
+    };
+};
 
 
 const getStatusVariant = (status: Withdrawal['status']) => {
@@ -38,6 +53,19 @@ type WithdrawalHistoryProps = {
 }
 
 export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
+  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
+
+  useEffect(() => {
+    const today = new Date();
+    const history: Withdrawal[] = [];
+    for (let i = 0; i < 30; i++) { // Generate history for the last 30 days
+        const date = new Date(today);
+        date.setDate(today.getDate() - i);
+        history.push(generateRandomWithdrawal(date));
+    }
+    setWithdrawals(history);
+  }, []);
+
   return (
     <Card className="shadow-md hover:shadow-lg transition-shadow">
       <CardHeader className="flex flex-row items-center justify-between">
@@ -61,7 +89,7 @@ export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {mockWithdrawals.map((withdrawal) => (
+            {withdrawals.map((withdrawal) => (
               <TableRow key={withdrawal.id}>
                 <TableCell className="font-medium">{withdrawal.id}</TableCell>
                 <TableCell>{withdrawal.date}</TableCell>
