@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -19,29 +20,32 @@ type Withdrawal = {
 const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
 const statuses: Withdrawal['status'][] = ["Completed", "Completed", "Failed"];
 const methods: Withdrawal['method'][] = ["IMPS", "NEFT", "RTGS"];
-const months = [9, 10, 11];
 
-const mockWithdrawals: Withdrawal[] = Array.from({ length: 50 }, (_, i) => {
-    const isLargeAmount = Math.random() < 0.4; // 40% chance for a 5-digit amount
-    const amount = isLargeAmount 
-        ? Math.floor(Math.random() * 90000) + 10000 
-        : Math.floor(Math.random() * 9000) + 1000;
-    
-    const day = Math.floor(Math.random() * 28) + 1;
-    const month = months[i % months.length]; // Use modulo to cycle through months
+const generateMockWithdrawals = (): Withdrawal[] => {
+  const withdrawals: Withdrawal[] = [];
+  const today = new Date();
 
-    return {
-        id: `${Math.floor(100000000000 + Math.random() * 900000000000)}`,
-        amount: amount,
-        date: `2025-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`,
-        status: statuses[Math.floor(Math.random() * statuses.length)],
-        bank: banks[Math.floor(Math.random() * banks.length)],
-        accountNumber: `xxxx-xxxx-${(Math.floor(Math.random() * 9000) + 1000)}`,
-        method: isLargeAmount 
-            ? (Math.random() > 0.5 ? "NEFT" : "RTGS") 
-            : "IMPS",
+  for (let i = 0; i < 50; i++) {
+    const date = new Date();
+    date.setDate(today.getDate() - i);
+
+    const amount = Math.floor(Math.random() * 9000) + 1000; // Random 4-digit amount
+
+    const withdrawal: Withdrawal = {
+      id: `${Math.floor(100000000000 + Math.random() * 900000000000)}`,
+      amount: amount,
+      date: date.toISOString().split('T')[0], // Format as YYYY-MM-DD
+      status: statuses[Math.floor(Math.random() * statuses.length)],
+      bank: banks[Math.floor(Math.random() * banks.length)],
+      accountNumber: `xxxx-xxxx-${(Math.floor(Math.random() * 9000) + 1000)}`,
+      method: amount > 200000 ? "RTGS" : (amount > 10000 ? "NEFT" : "IMPS"),
     };
-}).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+    withdrawals.push(withdrawal);
+  }
+  return withdrawals.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+};
+
+const mockWithdrawals = generateMockWithdrawals();
 
 
 const getStatusVariant = (status: Withdrawal['status']) => {
@@ -61,7 +65,7 @@ export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
             <CardTitle>Withdrawal History</CardTitle>
-            <CardDescription>A record of your past withdrawals from 2025.</CardDescription>
+            <CardDescription>A record of your past daily withdrawals.</CardDescription>
         </div>
         <Button variant="outline" onClick={onBack}><ArrowLeft className="mr-2 h-4 w-4" />Back to Dashboard</Button>
       </CardHeader>
