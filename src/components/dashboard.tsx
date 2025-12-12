@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -6,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key, QrCode } from "lucide-react";
 import { Button } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -15,6 +16,8 @@ import { useUser } from "@/firebase";
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { ActivationDialog } from "./activation-dialog";
+import { QrUploadDialog } from "./qr-upload-dialog";
+import Image from "next/image";
 
 
 export type AccountDetails = {
@@ -43,6 +46,8 @@ export function Dashboard() {
   const [selectedFundType, setSelectedFundType] = useState("");
   const [isActivated, setIsActivated] = useState(false);
   const [isActivationDialogOpen, setActivationDialogOpen] = useState(false);
+  const [isQrUploadOpen, setQrUploadOpen] = useState(false);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
 
   const auth = useAuth();
   const { user } = useUser();
@@ -120,6 +125,10 @@ export function Dashboard() {
     }
   };
 
+  const handleQrCodeUpload = (url: string | null) => {
+    setQrCodeUrl(url);
+  };
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/20">
       <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
@@ -152,7 +161,7 @@ export function Dashboard() {
               AGENT ID - 7293531
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-1">
+            <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
               <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background to-muted/50">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-base font-medium">
@@ -222,6 +231,24 @@ export function Dashboard() {
                   )}
                 </CardContent>
               </Card>
+
+              <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background to-muted/50">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-base font-medium">Shared QR Code</CardTitle>
+                  <QrCode className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent className="flex items-center justify-center pt-6">
+                  {qrCodeUrl ? (
+                    <Image src={qrCodeUrl} alt="Uploaded QR Code" width={200} height={200} className="rounded-lg border-2 border-primary/20 shadow-md"/>
+                  ) : (
+                    <div className="text-center py-8">
+                      <p className="text-muted-foreground font-medium">No QR code uploaded yet.</p>
+                      <p className="text-sm text-muted-foreground/80 mt-1">This will be visible to all users.</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
             </div>
             
             <Card>
@@ -232,6 +259,10 @@ export function Dashboard() {
                   <Button variant="outline" onClick={() => setAddAccountOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-blue-500 to-indigo-500 text-white border-0 shadow-lg hover:shadow-xl">
                       <PlusCircle className="h-6 w-6" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
+                  </Button>
+                  <Button variant="outline" onClick={() => setQrUploadOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-green-500 to-emerald-600 text-white border-0 shadow-lg hover:shadow-xl">
+                    <QrCode className="h-6 w-6" />
+                    <span className="text-xs font-semibold text-center">Upload QR</span>
                   </Button>
                   <Button variant="outline" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="h-24 flex-col gap-2 transition-transform duration-300 ease-in-out hover:scale-105 bg-gradient-to-r from-purple-500 to-indigo-600 text-white border-0 shadow-lg hover:shadow-xl">
                       <Percent className="h-6 w-6" /> <span className="text-xs font-semibold text-center">My Commission</span>
@@ -294,6 +325,12 @@ export function Dashboard() {
         open={isActivationDialogOpen}
         onOpenChange={setActivationDialogOpen}
         onActivate={handleActivation}
+      />
+      <QrUploadDialog
+        open={isQrUploadOpen}
+        onOpenChange={setQrUploadOpen}
+        onQrCodeUpload={handleQrCodeUpload}
+        existingQrCodeUrl={qrCodeUrl}
       />
     </div>
   );
