@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -30,6 +31,18 @@ export type AccountDetails = {
   expiryDate?: string;
   cvv?: string;
 };
+
+const AnimatedBackground = () => (
+    <div className="logo-animation-container">
+      {/* Multiple logos at different positions, sizes, and animation delays */}
+      <Wallet className="floating-logo" style={{ top: '10%', left: '15%', width: '120px', height: '120px', animationDelay: '0s' }} />
+      <Wallet className="floating-logo" style={{ top: '25%', left: '70%', width: '80px', height: '80px', animationDelay: '2s' }} />
+      <Wallet className="floating-logo" style={{ top: '70%', left: '20%', width: '150px', height: '150px', animationDelay: '4s' }} />
+      <Wallet className="floating-logo" style={{ top: '80%', left: '85%', width: '100px', height: '100px', animationDelay: '6s' }} />
+      <Wallet className="floating-logo" style={{ top: '50%', left: '45%', width: '60px', height: '60px', animationDelay: '8s' }} />
+      <Wallet className="floating-logo" style={{ top: '5%', left: '90%', width: '70px', height: '70px', animationDelay: '1s' }} />
+    </div>
+  );
 
 export function Dashboard() {
   const [account, setAccount] = useState<AccountDetails | null>(null);
@@ -121,7 +134,8 @@ export function Dashboard() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-animated-gradient">
+    <div className="flex min-h-screen w-full flex-col bg-background relative">
+      <AnimatedBackground />
       <header className="sticky top-0 flex h-16 items-center justify-between border-b bg-background/80 backdrop-blur-sm px-4 md:px-6 z-10">
         <div className="flex items-center gap-2 text-lg font-semibold text-primary">
           <Wallet className="h-6 w-6" />
@@ -143,7 +157,7 @@ export function Dashboard() {
             />
         </div>
       </header>
-      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
+      <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8 z-10">
         {activeView === 'history' ? (
           <WithdrawalHistory onBack={() => setActiveView("dashboard")} />
         ) : (
@@ -153,7 +167,7 @@ export function Dashboard() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
-              <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background to-muted/50">
+              <Card className="shadow-lg hover:shadow-xl transition-shadow border-0 bg-gradient-to-br from-background/90 to-muted/80 backdrop-blur-sm">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                   <CardTitle className="text-base font-medium">
                     {account ? `${account.accountType} Account Details` : 'Account Details'}
@@ -225,7 +239,7 @@ export function Dashboard() {
 
             </div>
             
-            <Card>
+            <Card className="bg-background/80 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
@@ -299,5 +313,3 @@ export function Dashboard() {
     </div>
   );
 }
-
-    
