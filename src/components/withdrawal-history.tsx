@@ -25,7 +25,7 @@ const generateRandomWithdrawal = (date: Date): Withdrawal => {
     const randomBank = banks[Math.floor(Math.random() * banks.length)];
     const randomMethod = methods[Math.floor(Math.random() * methods.length)];
     const randomStatus: "Completed" | "Failed" = Math.random() > 0.1 ? "Completed" : "Failed";
-    const randomAmount = Math.floor(Math.random() * 9000) + 1000;
+    const randomAmount = Math.floor(Math.random() * 9000) + 1000; // Ensure 4-digit amount
     const accountNumber = `xxxx-xxxx-${Math.floor(Math.random() * 9000) + 1000}`;
     const transactionId = Math.random().toString(36).substring(2, 12).toUpperCase();
 
