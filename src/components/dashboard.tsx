@@ -1,14 +1,14 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AddAccountDialog } from "./add-account-dialog";
 import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key } from "lucide-react";
-import { Button } from "./ui/button";
+import { Button, buttonVariants } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
 import { useAuth } from "@/firebase";
@@ -17,7 +17,6 @@ import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { ActivationDialog } from "./activation-dialog";
 import { cn } from "@/lib/utils";
-
 
 export type AccountDetails = {
   accountType: string;
@@ -33,6 +32,19 @@ export type AccountDetails = {
   cvv?: string;
 };
 
+const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = [
+  "success",
+  "warning",
+  "special1",
+  "special2",
+  "special3",
+  "destructive",
+  "info",
+  "default",
+  "special4",
+];
+
+
 export function Dashboard() {
   const [account, setAccount] = useState<AccountDetails | null>(null);
   
@@ -45,10 +57,27 @@ export function Dashboard() {
   const [selectedFundType, setSelectedFundType] = useState("");
   const [isActivated, setIsActivated] = useState(false);
   const [isActivationDialogOpen, setActivationDialogOpen] = useState(false);
+  const [buttonShuffler, setButtonShuffler] = useState(initialButtonVariants);
+
 
   const auth = useAuth();
   const { user } = useUser();
   const { toast } = useToast();
+
+  useEffect(() => {
+    const shuffleInterval = setInterval(() => {
+      setButtonShuffler(shuffler => {
+        const newShuffler = [...shuffler];
+        for (let i = newShuffler.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [newShuffler[i], newShuffler[j]] = [newShuffler[j], newShuffler[i]];
+        }
+        return newShuffler;
+      });
+    }, 2000);
+
+    return () => clearInterval(shuffleInterval);
+  }, []);
 
 
   const handleAccountAdd = (details: AccountDetails) => {
@@ -236,33 +265,33 @@ export function Dashboard() {
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                  <Button variant="success" onClick={() => setAddAccountOpen(true)} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[0]} onClick={() => setAddAccountOpen(true)} className="flex-col h-24 animate-button-glow">
                       <PlusCircle className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
-                  <Button variant="warning" onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[1]} onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="flex-col h-24 animate-button-glow">
                       <Percent className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
-                   <Button variant="special1" onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="flex-col h-24 animate-button-glow">
+                   <Button variant={buttonShuffler[2]} onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="flex-col h-24 animate-button-glow">
                       <Gamepad2 className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">15% Pure Gaming</span>
                   </Button>
-                   <Button variant="special2" onClick={() => openFundWithdrawalDialog("25% Mixed")} className="flex-col h-24 animate-button-glow">
+                   <Button variant={buttonShuffler[3]} onClick={() => openFundWithdrawalDialog("25% Mixed")} className="flex-col h-24 animate-button-glow">
                       <Layers className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">25% Mixed</span>
                   </Button>
-                   <Button variant="special3" onClick={() => openFundWithdrawalDialog("30% Stock")} className="flex-col h-24 animate-button-glow">
+                   <Button variant={buttonShuffler[4]} onClick={() => openFundWithdrawalDialog("30% Stock")} className="flex-col h-24 animate-button-glow">
                       <LineChart className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Stock</span>
                   </Button>
-                  <Button variant="destructive" onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[5]} onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="flex-col h-24 animate-button-glow">
                       <Activity className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
                   </Button>
-                  <Button variant="info" onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[6]} onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="flex-col h-24 animate-button-glow">
                       <History className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">View History</span>
                   </Button>
-                   <Button variant="default" onClick={() => setActivationDialogOpen(true)} className="flex-col h-24 animate-button-glow bg-primary text-primary-foreground">
+                   <Button variant={buttonShuffler[7]} onClick={() => setActivationDialogOpen(true)} className="flex-col h-24 animate-button-glow">
                       <ShieldCheck className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{isActivated ? 'Activated' : 'Activate'}</span>
                   </Button>
-                  <Button variant="special4" onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[8]} onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
                     <LifeBuoy className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
                   </Button>
