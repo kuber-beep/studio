@@ -252,9 +252,6 @@ export function Dashboard() {
                    <Button variant="special3" onClick={() => openFundWithdrawalDialog("30% Stock")} className="flex-col h-24 animate-button-glow">
                       <LineChart className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Stock</span>
                   </Button>
-                   <Button variant="special4" onClick={() => openFundWithdrawalDialog("30% Political")} className="flex-col h-24 animate-button-glow">
-                      <LandmarkIcon className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Political</span>
-                  </Button>
                   <Button variant="destructive" onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="flex-col h-24 animate-button-glow">
                       <Activity className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
                   </Button>
@@ -265,7 +262,7 @@ export function Dashboard() {
                       <ShieldCheck className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{isActivated ? 'Activated' : 'Activate'}</span>
                   </Button>
-                  <Button variant="secondary" onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
+                  <Button variant="special4" onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
                     <LifeBuoy className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
                   </Button>
