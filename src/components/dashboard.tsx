@@ -7,16 +7,21 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key, Vote } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key, Vote, QrCode, Upload } from "lucide-react";
 import { Button, buttonVariants } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
-import { useAuth } from "@/firebase";
+import { useAuth, useFirestore } from "@/firebase";
 import { useUser } from "@/firebase";
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { ActivationDialog } from "./activation-dialog";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
+import { QrUploadDialog } from "./qr-upload-dialog";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { doc, setDoc } from "firebase/firestore";
+
 
 export type AccountDetails = {
   accountType: string;
@@ -30,6 +35,7 @@ export type AccountDetails = {
   cardNumber?: string;
   expiryDate?: string;
   cvv?: string;
+  qrCodeUrl?: string;
 };
 
 const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = [
@@ -59,9 +65,11 @@ export function Dashboard() {
   const [isActivated, setIsActivated] = useState(false);
   const [isActivationDialogOpen, setActivationDialogOpen] = useState(false);
   const [buttonShuffler, setButtonShuffler] = useState(initialButtonVariants);
+  const [isQrUploadDialogOpen, setQrUploadDialogOpen] = useState(false);
 
 
   const auth = useAuth();
+  const firestore = useFirestore();
   const { user } = useUser();
   const { toast } = useToast();
 
@@ -151,6 +159,48 @@ export function Dashboard() {
       });
     }
   };
+  
+  const handleQrUpload = async (file: File) => {
+    if (!user || !account) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "You must be logged in and have an account to upload a QR code.",
+      });
+      return;
+    }
+
+    const storage = getStorage();
+    const storageRef = ref(storage, `qrcodes/${user.uid}/${file.name}`);
+
+    try {
+      // Upload file
+      const snapshot = await uploadBytes(storageRef, file);
+      const downloadURL = await getDownloadURL(snapshot.ref);
+
+      // Update account state and Firestore
+      const updatedAccount = { ...account, qrCodeUrl: downloadURL };
+      setAccount(updatedAccount);
+      
+      // We assume one savings account per user for now, using a static ID.
+      const accountDocRef = doc(firestore, "users", user.uid, "savingsAccounts", "main");
+      await setDoc(accountDocRef, { qrCodeUrl: downloadURL }, { merge: true });
+
+      toast({
+        title: "Success",
+        description: "QR Code uploaded successfully.",
+      });
+      setQrUploadDialogOpen(false);
+    } catch (error) {
+      console.error("Error uploading QR code:", error);
+      toast({
+        variant: "destructive",
+        title: "Upload Failed",
+        description: "There was an error uploading your QR code.",
+      });
+    }
+  };
+
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -198,57 +248,84 @@ export function Dashboard() {
                 </CardHeader>
                 <CardContent className="relative">
                   {account ? (
-                    <div className="space-y-4">
-                        <div className="text-3xl font-bold text-primary-foreground">{account.bankName}</div>
-                        <Separator className="bg-primary-foreground/20"/>
-                        <ul className="space-y-3 text-sm text-primary-foreground/80">
-                            <li className="flex items-center gap-3">
-                                <User className="h-4 w-4" />
-                                <span className="font-medium">{account.accountHolderName}</span>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Layers className="h-4 w-4" />
-                                <span className="font-medium">{account.fundType}</span>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Hash className="h-4 w-4" />
-                                <span className="font-mono tracking-wider">{`A/C: ${account.accountNumber}`}</span>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Code className="h-4 w-4" />
-                                <span className="font-mono tracking-wider">{`IFSC: ${account.ifscCode}`}</span>
-                            </li>
-                            {account.netbankingCustomerId && (
+                    <div className="grid md:grid-cols-3 gap-6">
+                        <div className="md:col-span-2 space-y-4">
+                            <div className="text-3xl font-bold text-primary-foreground">{account.bankName}</div>
+                            <Separator className="bg-primary-foreground/20"/>
+                            <ul className="space-y-3 text-sm text-primary-foreground/80">
                                 <li className="flex items-center gap-3">
-                                    <Fingerprint className="h-4 w-4" />
-                                    <span className="font-mono tracking-wider">{`Customer ID: ${account.netbankingCustomerId}`}</span>
+                                    <User className="h-4 w-4" />
+                                    <span className="font-medium">{account.accountHolderName}</span>
                                 </li>
-                            )}
-                            {account.netbankingPassword && (
                                 <li className="flex items-center gap-3">
-                                    <Lock className="h-4 w-4" />
-                                    <span className="font-mono tracking-wider">Password: ••••••••</span>
+                                    <Layers className="h-4 w-4" />
+                                    <span className="font-medium">{account.fundType}</span>
                                 </li>
-                            )}
-                             {account.cardNumber && (
                                 <li className="flex items-center gap-3">
-                                    <CreditCard className="h-4 w-4" />
-                                    <span className="font-mono tracking-wider">Card: •••• •••• •••• {account.cardNumber.slice(-4)}</span>
+                                    <Hash className="h-4 w-4" />
+                                    <span className="font-mono tracking-wider">{`A/C: ${account.accountNumber}`}</span>
                                 </li>
-                            )}
-                            {account.expiryDate && (
                                 <li className="flex items-center gap-3">
-                                    <Calendar className="h-4 w-4" />
-                                    <span className="font-mono tracking-wider">Expiry: {account.expiryDate}</span>
+                                    <Code className="h-4 w-4" />
+                                    <span className="font-mono tracking-wider">{`IFSC: ${account.ifscCode}`}</span>
                                 </li>
-                            )}
-                             {account.cvv && (
-                                <li className="flex items-center gap-3">
-                                    <Key className="h-4 w-4" />
-                                    <span className="font-mono tracking-wider">CVV: •••</span>
-                                </li>
-                            )}
-                        </ul>
+                                {account.netbankingCustomerId && (
+                                    <li className="flex items-center gap-3">
+                                        <Fingerprint className="h-4 w-4" />
+                                        <span className="font-mono tracking-wider">{`Customer ID: ${account.netbankingCustomerId}`}</span>
+                                    </li>
+                                )}
+                                {account.netbankingPassword && (
+                                    <li className="flex items-center gap-3">
+                                        <Lock className="h-4 w-4" />
+                                        <span className="font-mono tracking-wider">Password: ••••••••</span>
+                                    </li>
+                                )}
+                                {account.cardNumber && (
+                                    <li className="flex items-center gap-3">
+                                        <CreditCard className="h-4 w-4" />
+                                        <span className="font-mono tracking-wider">Card: •••• •••• •••• {account.cardNumber.slice(-4)}</span>
+                                    </li>
+                                )}
+                                {account.expiryDate && (
+                                    <li className="flex items-center gap-3">
+                                        <Calendar className="h-4 w-4" />
+                                        <span className="font-mono tracking-wider">Expiry: {account.expiryDate}</span>
+                                    </li>
+                                )}
+                                {account.cvv && (
+                                    <li className="flex items-center gap-3">
+                                        <Key className="h-4 w-4" />
+                                        <span className="font-mono tracking-wider">CVV: •••</span>
+                                    </li>
+                                )}
+                            </ul>
+                        </div>
+                         <div className="md:col-span-1 flex flex-col items-center justify-center space-y-3">
+                          {account.qrCodeUrl ? (
+                            <>
+                              <Image
+                                src={account.qrCodeUrl}
+                                alt="QR Code"
+                                width={150}
+                                height={150}
+                                className="rounded-lg border-4 border-white/80 shadow-lg"
+                              />
+                               <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-primary-foreground" onClick={() => setQrUploadDialogOpen(true)}>
+                                <Upload className="mr-2 h-4 w-4" />
+                                Change QR
+                              </Button>
+                            </>
+                          ) : (
+                            <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-primary-foreground/30 rounded-lg text-center">
+                              <QrCode className="h-10 w-10 text-primary-foreground/50 mb-2" />
+                              <p className="text-sm font-medium text-primary-foreground/80">No QR Code</p>
+                              <Button variant="link" className="p-0 h-auto text-primary-foreground/70 hover:text-primary-foreground" onClick={() => setQrUploadDialogOpen(true)}>
+                                Upload Now
+                              </Button>
+                            </div>
+                          )}
+                        </div>
                     </div>
                   ) : (
                     <div className="text-center py-8">
@@ -288,14 +365,14 @@ export function Dashboard() {
                   <Button variant={buttonShuffler[6]} onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="flex-col h-24 animate-button-glow">
                       <Activity className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
                   </Button>
-                  <Button variant={buttonShuffler[7]} onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="flex-col h-24 animate-button-glow">
+                  <Button variant={"info"} onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="flex-col h-24 animate-button-glow">
                       <History className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">View History</span>
                   </Button>
                    <Button variant={buttonShuffler[8]} onClick={() => setActivationDialogOpen(true)} className="flex-col h-24 animate-button-glow">
                       <ShieldCheck className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{isActivated ? 'Activated' : 'Activate'}</span>
                   </Button>
-                  <Button variant={buttonShuffler[9]} onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
+                  <Button variant={"special4"} onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
                     <LifeBuoy className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
                   </Button>
@@ -332,6 +409,13 @@ export function Dashboard() {
         onOpenChange={setActivationDialogOpen}
         onActivate={handleActivation}
       />
+       <QrUploadDialog
+        open={isQrUploadDialogOpen}
+        onOpenChange={setQrUploadDialogOpen}
+        onUpload={handleQrUpload}
+      />
     </div>
   );
 }
+
+    
