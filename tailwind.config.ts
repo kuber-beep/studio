@@ -103,9 +103,8 @@ export default {
           },
         },
         'background-pan': {
-          '0%': { backgroundPosition: '0% 50%' },
-          '50%': { backgroundPosition: '100% 50%' },
-          '100%': { backgroundPosition: '0% 50%' },
+          '0%': { backgroundPosition: '0% center' },
+          '100%': { backgroundPosition: '-400% center' },
         },
         'button-glow': {
           '0%': { boxShadow: '0 0 2px hsl(var(--primary) / 0.4)' },
@@ -114,17 +113,17 @@ export default {
         },
         'text-glow': {
             '0%, 100%': {
-                textShadow: '0 0 5px #fff, 0 0 10px #fff, 0 0 15px #0073e6, 0 0 20px #0073e6',
+                textShadow: '0 0 2px hsl(var(--primary-foreground)), 0 0 5px hsl(var(--primary) / 0.5)',
             },
             '50%': {
-                textShadow: '0 0 10px #fff, 0 0 15px #0073e6, 0 0 20px #0073e6, 0 0 25px #0073e6',
+                textShadow: '0 0 5px hsl(var(--primary-foreground)), 0 0 10px hsl(var(--primary) / 0.5)',
             },
         },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'background-pan': 'background-pan 3s ease-in-out infinite',
+        'background-pan': 'background-pan 8s linear infinite',
         'button-glow': 'button-glow 3s ease-in-out infinite',
         'text-glow': 'text-glow 2s ease-in-out infinite',
       },
