@@ -151,7 +151,7 @@ export function Dashboard() {
         ) : (
           <>
             <div className="text-center bg-primary/10 text-primary-foreground font-bold py-2 px-4 rounded-lg shadow-inner">
-              AGENT ID - 7293531
+              <span className="text-rainbow animate-background-pan animate-text-glow">AGENT ID - 7293531</span>
             </div>
 
             <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
