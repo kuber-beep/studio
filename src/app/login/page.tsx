@@ -35,9 +35,9 @@ const formSchema = z.object({
 });
 
 // Admin credentials
-const ADMIN_USER_ID = "8287794";
+const ADMIN_USER_ID = "880073";
 const ADMIN_EMAIL = "admin@kuberpanel.com"; // A dummy email for Firebase auth
-const ADMIN_PASSWORD = "kuberadmin";
+const ADMIN_PASSWORD = "panel7289";
 
 
 export default function LoginPage() {
