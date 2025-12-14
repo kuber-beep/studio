@@ -5,13 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth, initiateEmailSignIn } from '@/firebase';
+import { useAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Fingerprint, Lock, LogIn, Wallet } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 
 const ADMIN_USER_ID = "88828";
 const ADMIN_PASSWORD = "admin@940";
@@ -53,41 +53,49 @@ export default function LoginPage() {
 
     setIsLoading(true);
 
-    if (auth) {
-      try {
-        await initiateEmailSignIn(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-        // The onAuthStateChanged listener in useUser hook will handle redirection
-      } catch (error: any) {
-        // If sign-in fails (e.g., user not found), try to create the user
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-          try {
-            await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-            // The onAuthStateChanged listener will pick up the new user and redirect
-          } catch (creationError: any) {
-             toast({
-              variant: "destructive",
-              title: "Login Error",
-              description: `Could not create account: ${creationError.message}`,
-            });
-             setIsLoading(false);
-          }
-        } else {
-            console.error("Login Error:", error);
-            toast({
-              variant: "destructive",
-              title: "Login Error",
-              description: error.message || "An unexpected error occurred. Please try again.",
-            });
-            setIsLoading(false);
-        }
-      }
-    } else {
+    if (!auth) {
        toast({
           variant: "destructive",
           title: "Initialization Error",
           description: "Authentication service is not ready. Please refresh.",
         });
        setIsLoading(false);
+       return;
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+      // onAuthStateChanged will handle the redirect
+    } catch (signInError: any) {
+      if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
+        // If user doesn't exist or it's the first time, create the user
+        try {
+          await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+          // onAuthStateChanged will handle the redirect after creation
+        } catch (signUpError: any) {
+          toast({
+            variant: 'destructive',
+            title: 'Sign-Up Failed',
+            description: signUpError.message || 'Could not create a new account.',
+          });
+          setIsLoading(false);
+        }
+      } else if (signInError.code === 'auth/too-many-requests') {
+          toast({
+            variant: 'destructive',
+            title: 'Too Many Attempts',
+            description: 'Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later.',
+          });
+          setIsLoading(false);
+      } 
+      else {
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: signInError.message || 'An unexpected error occurred.',
+        });
+        setIsLoading(false);
+      }
     }
   };
   
