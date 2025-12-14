@@ -141,3 +141,59 @@ body {
         text-shadow: 0 0 5px hsl(var(--primary-foreground)), 0 0 10px hsl(var(--primary) / 0.5);
     }
 }
+
+@keyframes door-open {
+  0% {
+    transform: perspective(1200px) rotateY(0deg);
+  }
+  100% {
+    transform: perspective(1200px) rotateY(-45deg);
+  }
+}
+
+@keyframes light-appear {
+  0%, 50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 250px 150px hsl(var(--primary));
+  }
+}
+
+@keyframes clown-appear {
+  0%, 60% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes balloon-throw {
+  0%, 75% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.5);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(-100px) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) scale(0);
+  }
+}
+
+@keyframes logo-appear {
+  0%, 90% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
