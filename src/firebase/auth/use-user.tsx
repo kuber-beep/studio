@@ -4,7 +4,6 @@
 import { useState, useEffect } from 'react';
 import { onAuthStateChanged, User, IdTokenResult, signOut } from 'firebase/auth';
 import { useAuth } from '@/firebase/provider';
-import { initiateEmailSignUp, initiateEmailSignIn } from '@/firebase/non-blocking-login';
 import { useToast } from '@/hooks/use-toast';
 
 // Admin credentials
