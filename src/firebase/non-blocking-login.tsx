@@ -18,6 +18,7 @@ export async function initiateEmailSignIn(authInstance: Auth, email: string, pas
   try {
     // Attempt to sign in first.
     await signInWithEmailAndPassword(authInstance, email, password);
+    // The onAuthStateChanged listener will handle the successful sign-in.
   } catch (signInError: any) {
     // If sign-in fails because the user is not found, create the user.
     if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
