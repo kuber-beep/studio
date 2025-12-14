@@ -11,7 +11,8 @@ import { Fingerprint, Lock, LogIn, Wallet } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from 'firebase/auth';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 const ADMIN_USER_ID = "88828";
 const ADMIN_PASSWORD = "admin@940";
@@ -21,6 +22,7 @@ export default function LoginPage() {
   const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isResetDialogOpen, setResetDialogOpen] = useState(false);
   const auth = useAuth();
   const { toast } = useToast();
   const router = useRouter();
@@ -98,6 +100,32 @@ export default function LoginPage() {
       }
     }
   };
+
+  const handlePasswordReset = async () => {
+    if (!auth) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Authentication service not initialized.",
+      });
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, ADMIN_EMAIL);
+      toast({
+        title: "Password Reset Email Sent",
+        description: `An email has been sent to ${ADMIN_EMAIL} with instructions to reset your password.`,
+      });
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error Sending Reset Email",
+        description: error.message || "An unexpected error occurred.",
+      });
+    } finally {
+        setResetDialogOpen(false);
+    }
+  };
   
   // While loading auth state or if user is logged in, don't render the login form
   if (isUserLoading || user) {
@@ -105,63 +133,84 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background p-4">
-      <div className="absolute top-0 left-0 w-full h-full bg-grid-slate-900/[0.04] bg-[bottom_1px_center] dark:bg-grid-slate-400/[0.05] dark:bg-bottom mask-image:[linear-gradient(to_bottom,transparent,white,transparent)]"></div>
-      <div className="flex flex-col items-center justify-center w-full">
-        <div className="relative flex flex-col items-center justify-center gap-6 mb-8 z-10">
-            <Wallet className="h-20 w-20 text-primary animate-text-glow" />
-            <span className="text-5xl font-bold tracking-tighter text-primary animate-text-glow">KUBER PANEL</span>
+    <>
+      <div className="flex items-center justify-center min-h-screen bg-background p-4">
+        <div className="absolute top-0 left-0 w-full h-full bg-grid-slate-900/[0.04] bg-[bottom_1px_center] dark:bg-grid-slate-400/[0.05] dark:bg-bottom mask-image:[linear-gradient(to_bottom,transparent,white,transparent)]"></div>
+        <div className="flex flex-col items-center justify-center w-full">
+          <div className="relative flex flex-col items-center justify-center gap-6 mb-8 z-10">
+              <Wallet className="h-20 w-20 text-primary animate-text-glow" />
+              <span className="text-5xl font-bold tracking-tighter text-primary animate-text-glow">KUBER PANEL</span>
+          </div>
+          <Card className="w-full max-w-sm z-10 shadow-2xl">
+              <CardHeader>
+              <CardTitle className="text-2xl">Admin Login</CardTitle>
+              <CardDescription>
+                  Enter your credentials to access the panel.
+              </CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-4">
+              <div className="grid gap-2">
+                  <Label htmlFor="user-id">User ID</Label>
+                  <div className="relative">
+                      <Fingerprint className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                          id="user-id"
+                          placeholder="Enter your User ID"
+                          value={userId}
+                          onChange={(e) => setUserId(e.target.value)}
+                          disabled={isLoading}
+                          className="pl-10"
+                      />
+                  </div>
+              </div>
+              <div className="grid gap-2">
+                  <div className="flex items-center">
+                    <Label htmlFor="password">Password</Label>
+                    <button onClick={() => setResetDialogOpen(true)} className="ml-auto inline-block text-sm underline">
+                        Forgot Password?
+                    </button>
+                  </div>
+                  <div className="relative">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                          id="password"
+                          type="password"
+                          placeholder="Enter your password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          disabled={isLoading}
+                          className="pl-10"
+                          onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
+                      />
+                  </div>
+              </div>
+              </CardContent>
+              <CardFooter>
+              <Button className="w-full" onClick={handleLogin} disabled={isLoading}>
+                  {isLoading ? "Signing In..." : (
+                      <>
+                          <LogIn className="mr-2 h-4 w-4" /> Sign In
+                      </>
+                  )}
+              </Button>
+              </CardFooter>
+          </Card>
         </div>
-        <Card className="w-full max-w-sm z-10 shadow-2xl">
-            <CardHeader>
-            <CardTitle className="text-2xl">Admin Login</CardTitle>
-            <CardDescription>
-                Enter your credentials to access the panel.
-            </CardDescription>
-            </CardHeader>
-            <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-                <Label htmlFor="user-id">User ID</Label>
-                <div className="relative">
-                    <Fingerprint className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        id="user-id"
-                        placeholder="Enter your User ID"
-                        value={userId}
-                        onChange={(e) => setUserId(e.target.value)}
-                        disabled={isLoading}
-                        className="pl-10"
-                    />
-                </div>
-            </div>
-            <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        id="password"
-                        type="password"
-                        placeholder="Enter your password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        disabled={isLoading}
-                        className="pl-10"
-                        onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
-                    />
-                </div>
-            </div>
-            </CardContent>
-            <CardFooter>
-            <Button className="w-full" onClick={handleLogin} disabled={isLoading}>
-                {isLoading ? "Signing In..." : (
-                    <>
-                        <LogIn className="mr-2 h-4 w-4" /> Sign In
-                    </>
-                )}
-            </Button>
-            </CardFooter>
-        </Card>
       </div>
-    </div>
+      <AlertDialog open={isResetDialogOpen} onOpenChange={setResetDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset Password?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will send a password reset link to the registered admin email address ({ADMIN_EMAIL}). Are you sure you want to proceed?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={handlePasswordReset}>Continue</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
