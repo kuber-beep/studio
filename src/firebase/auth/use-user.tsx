@@ -14,6 +14,8 @@ export interface UserHookResult {
   idTokenResult: IdTokenResult | null;
 }
 
+const ADMIN_EMAIL = "admin@kuberpanel.com";
+
 export function useUser(): UserHookResult {
   const auth = useAuth();
   const { toast } = useToast();
@@ -33,12 +35,20 @@ export function useUser(): UserHookResult {
       async (firebaseUser) => {
         setIsLoading(true);
         if (firebaseUser) {
-            setUser(firebaseUser);
-            try {
-              const tokenResult = await firebaseUser.getIdTokenResult();
-              setIdTokenResult(tokenResult);
-            } catch (e) {
-              setError(e as Error);
+            // Enforce that only the admin user can stay logged in
+            if (firebaseUser.email === ADMIN_EMAIL) {
+                setUser(firebaseUser);
+                try {
+                const tokenResult = await firebaseUser.getIdTokenResult();
+                setIdTokenResult(tokenResult);
+                } catch (e) {
+                setError(e as Error);
+                }
+            } else {
+                // If another user is somehow signed in, sign them out.
+                auth.signOut();
+                setUser(null);
+                setIdTokenResult(null);
             }
         } else {
           // No user is signed in.
