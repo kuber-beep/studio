@@ -20,20 +20,17 @@ export async function initiateEmailSignIn(authInstance: Auth, email: string, pas
     await signInWithEmailAndPassword(authInstance, email, password);
     // The onAuthStateChanged listener will handle the successful sign-in.
   } catch (signInError: any) {
-    // If sign-in fails because the user is not found, create the user.
-    if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
-      try {
-        await createUserWithEmailAndPassword(authInstance, email, password);
-        // The onAuthStateChanged listener will handle the successful creation.
-      } catch (signUpError: any) {
-        // If creating the user fails (e.g., weak password), we throw the error.
-        console.error("Sign-up after failed sign-in failed:", signUpError);
-        throw signUpError;
-      }
-    } else {
-      // For other sign-in errors (like wrong password), re-throw the error.
-      console.error("Sign-in failed:", signInError);
-      throw signInError;
+    // If sign-in fails, attempt to create the user.
+    // This handles both "user not found" and "wrong password" on a fresh project setup.
+    try {
+      await createUserWithEmailAndPassword(authInstance, email, password);
+      // The onAuthStateChanged listener will handle the successful creation and sign-in.
+    } catch (signUpError: any) {
+      // If sign-up also fails (e.g., email already in use by another account, or weak password),
+      // we log the original sign-in error for context and throw the sign-up error.
+      console.error("Sign-in failed with:", signInError.code);
+      console.error("And subsequent sign-up also failed:", signUpError.code);
+      throw signUpError; // Throw the more specific error from the creation attempt.
     }
   }
 }

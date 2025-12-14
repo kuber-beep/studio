@@ -55,11 +55,8 @@ export default function LoginPage() {
     if (auth) {
       try {
         await initiateEmailSignIn(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-        toast({
-          title: "Login Successful",
-          description: "Welcome back! Redirecting...",
-        });
-        // The useUser hook will handle the redirect
+        // The useUser hook will handle redirection on successful login
+        // We don't need to show a success toast here as the page will navigate away
       } catch (error: any) {
         console.error("Login Error:", error);
         toast({
@@ -67,7 +64,9 @@ export default function LoginPage() {
           title: "Login Error",
           description: "An unexpected error occurred. Please try again.",
         });
-        setIsLoading(false);
+      } finally {
+        // Only set loading to false if login fails, otherwise we are redirecting
+        // This is handled by the useEffect hook watching the user state
       }
     } else {
        toast({
