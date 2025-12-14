@@ -1,3 +1,4 @@
+
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -119,6 +120,14 @@ export default {
                 textShadow: '0 0 5px hsl(var(--primary-foreground)), 0 0 10px hsl(var(--primary) / 0.5)',
             },
         },
+        'ripple-effect': {
+          '0%': { transform: 'scale(0.8)', opacity: '1' },
+          '100%': { transform: 'scale(2.4)', opacity: '0' },
+        },
+        'text-glow-subtle': {
+            '0%, 100%': { opacity: '0.7' },
+            '50%': { opacity: '1' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -126,6 +135,8 @@ export default {
         'background-pan': 'background-pan 8s linear infinite',
         'button-glow': 'button-glow 3s ease-in-out infinite',
         'text-glow': 'text-glow 2s ease-in-out infinite',
+        'ripple-effect': 'ripple-effect 2s cubic-bezier(0, 0, 0.2, 1) infinite',
+        'text-glow-subtle': 'text-glow-subtle 2s ease-in-out infinite',
       },
     },
   },
