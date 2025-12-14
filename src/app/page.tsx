@@ -1,26 +1,28 @@
 "use client";
 
 import { useEffect } from 'react';
-import { useAuth, useUser } from '@/firebase';
+import { useUser } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Dashboard } from '@/components/dashboard';
 import { SplashScreen } from '@/components/splash-screen';
-import { signInAnonymously } from 'firebase/auth';
 
 export default function Home() {
   const { user, isUserLoading } = useUser();
-  const auth = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading && !user && auth) {
-      signInAnonymously(auth).catch((error) => {
-        console.error("Anonymous sign-in failed:", error);
-      });
+    if (!isUserLoading && !user) {
+      router.push('/login');
     }
-  }, [user, isUserLoading, auth]);
+  }, [user, isUserLoading, router]);
 
   if (isUserLoading || !user) {
     return <SplashScreen />;
+  }
+  
+  if (user.isAnonymous) {
+      router.push('/login');
+      return <SplashScreen />;
   }
 
   return <Dashboard />;
