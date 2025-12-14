@@ -11,6 +11,7 @@ import { Fingerprint, Lock, LogIn, Wallet } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
 
 const ADMIN_USER_ID = "88828";
 const ADMIN_PASSWORD = "admin@940";
@@ -55,18 +56,30 @@ export default function LoginPage() {
     if (auth) {
       try {
         await initiateEmailSignIn(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-        // The useUser hook will handle redirection on successful login
-        // We don't need to show a success toast here as the page will navigate away
+        // The onAuthStateChanged listener in useUser hook will handle redirection
       } catch (error: any) {
-        console.error("Login Error:", error);
-        toast({
-          variant: "destructive",
-          title: "Login Error",
-          description: "An unexpected error occurred. Please try again.",
-        });
-      } finally {
-        // Only set loading to false if login fails, otherwise we are redirecting
-        // This is handled by the useEffect hook watching the user state
+        // If sign-in fails (e.g., user not found), try to create the user
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+          try {
+            await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+            // The onAuthStateChanged listener will pick up the new user and redirect
+          } catch (creationError: any) {
+             toast({
+              variant: "destructive",
+              title: "Login Error",
+              description: `Could not create account: ${creationError.message}`,
+            });
+             setIsLoading(false);
+          }
+        } else {
+            console.error("Login Error:", error);
+            toast({
+              variant: "destructive",
+              title: "Login Error",
+              description: error.message || "An unexpected error occurred. Please try again.",
+            });
+            setIsLoading(false);
+        }
       }
     } else {
        toast({
@@ -78,8 +91,9 @@ export default function LoginPage() {
     }
   };
   
+  // While loading auth state or if user is logged in, don't render the login form
   if (isUserLoading || user) {
-    return null; // or a loading spinner
+    return null;
   }
 
   return (
