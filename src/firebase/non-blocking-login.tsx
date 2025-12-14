@@ -24,20 +24,25 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
 
 /** Initiate email/password sign-in (non-blocking). */
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string) {
-  // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
-  signInWithEmailAndPassword(authInstance, email, password)
-    .catch((error) => {
-        // If the user does not exist, create them.
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-            createUserWithEmailAndPassword(authInstance, email, password)
-                .catch((createError) => {
-                    // Handle case where creation also fails (e.g., weak password)
-                    console.error("Failed to create user after sign-in failed:", createError);
-                });
-        } else if (error.code !== 'auth/wrong-password') {
-            // Don't log wrong password attempts as errors in the console
-            console.error("Sign-in error:", error);
-        }
-    });
+  // To handle first-time login where the user doesn't exist, we attempt both
+  // creation and sign-in. If the user exists, creation will fail silently,
+  // and sign-in will succeed. If the user doesn't exist, creation will succeed,
+  // and sign-in will fail, but the user will be logged in via creation.
+  
+  // This call will fail if the user already exists, which is fine.
+  createUserWithEmailAndPassword(authInstance, email, password).catch((error) => {
+    // We can ignore "auth/email-already-in-use" as it's an expected outcome.
+    if (error.code !== 'auth/email-already-in-use') {
+        console.error("User creation attempt failed:", error);
+    }
+  });
+
+  // This call will fail if the user does not exist, but the creation above will handle it.
+  signInWithEmailAndPassword(authInstance, email, password).catch((error) => {
+    // We can ignore "auth/user-not-found" and "auth/invalid-credential" as the creation will handle login.
+    if (error.code !== 'auth/user-not-found' && error.code !== 'auth/invalid-credential' && error.code !== 'auth/wrong-password') {
+        console.error("Sign-in attempt failed:", error);
+    }
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
