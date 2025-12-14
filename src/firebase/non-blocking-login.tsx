@@ -32,6 +32,7 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
       // If the user already exists, this is expected. We can then sign them in.
       if (error.code === 'auth/email-already-in-use') {
         signInWithEmailAndPassword(authInstance, email, password).catch((signInError) => {
+           // We can ignore wrong-password errors during login attempts.
            if (signInError.code !== 'auth/wrong-password') {
              console.error("Sign-in attempt failed:", signInError);
            }
