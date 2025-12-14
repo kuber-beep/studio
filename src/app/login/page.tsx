@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { Fingerprint, Lock, LogIn, Wallet } from 'lucide-react';
+import { Fingerprint, Lock, LogIn, UserPlus, Wallet } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
@@ -23,6 +23,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isResetDialogOpen, setResetDialogOpen] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(false);
   const auth = useAuth();
   const { toast } = useToast();
   const router = useRouter();
@@ -34,7 +35,70 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  const handleLogin = async () => {
+  const handleAuthError = (error: any) => {
+    let title = "Authentication Failed";
+    let description = "An unexpected error occurred.";
+
+    switch (error.code) {
+      case 'auth/user-not-found':
+        title = "User Not Found";
+        description = "No user found with this email. You might need to sign up first.";
+        break;
+      case 'auth/wrong-password':
+      case 'auth/invalid-credential':
+        title = "Invalid Credentials";
+        description = "The user ID or password you entered is incorrect.";
+        break;
+      case 'auth/email-already-in-use':
+        title = "Email Already in Use";
+        description = "An account with this email already exists. Please sign in.";
+        break;
+      case 'auth/weak-password':
+        title = "Weak Password";
+        description = "The password must be at least 6 characters long.";
+        break;
+      case 'auth/too-many-requests':
+        title = "Too Many Attempts";
+        description = "Access has been temporarily disabled. Try resetting your password or wait a bit.";
+        break;
+      default:
+        description = error.message;
+        break;
+    }
+    toast({ variant: "destructive", title, description });
+  };
+
+  const handleSignIn = async () => {
+    setIsLoading(true);
+    if (!auth) return;
+
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+      toast({ title: "Login Successful", description: "Redirecting to dashboard..." });
+      // onAuthStateChanged will handle redirect
+    } catch (error) {
+      handleAuthError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSignUp = async () => {
+    setIsLoading(true);
+    if (!auth) return;
+
+    try {
+      await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
+      toast({ title: "Sign Up Successful", description: "Redirecting to dashboard..." });
+       // onAuthStateChanged will handle redirect
+    } catch (error) {
+      handleAuthError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = () => {
     if (userId !== ADMIN_USER_ID) {
       toast({
         variant: "destructive",
@@ -43,7 +107,6 @@ export default function LoginPage() {
       });
       return;
     }
-
     if (password !== ADMIN_PASSWORD) {
         toast({
             variant: "destructive",
@@ -53,54 +116,13 @@ export default function LoginPage() {
         return;
     }
 
-    setIsLoading(true);
-
-    if (!auth) {
-       toast({
-          variant: "destructive",
-          title: "Initialization Error",
-          description: "Authentication service is not ready. Please refresh.",
-        });
-       setIsLoading(false);
-       return;
-    }
-
-    try {
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-      // onAuthStateChanged in useUser hook will handle the redirect
-    } catch (signInError: any) {
-      if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
-        // If user doesn't exist, this is likely the first login. Create the account.
-        try {
-          await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-          // onAuthStateChanged will handle the redirect after creation
-        } catch (signUpError: any) {
-          // This can happen if the user exists but the password was wrong in the initial sign-in attempt.
-          // Or if there's another issue with creation.
-          toast({
-            variant: 'destructive',
-            title: 'Login Failed',
-            description: 'Please check your credentials and try again. If this is your first time, an account will be created.',
-          });
-        }
-      } else if (signInError.code === 'auth/too-many-requests') {
-          toast({
-            variant: 'destructive',
-            title: 'Too Many Attempts',
-            description: 'Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later.',
-          });
-      } else {
-        // Handle other sign-in errors
-        toast({
-          variant: 'destructive',
-          title: 'Login Failed',
-          description: signInError.message || 'An unexpected error occurred.',
-        });
-      }
-    } finally {
-        setIsLoading(false);
+    if (isSignUp) {
+      handleSignUp();
+    } else {
+      handleSignIn();
     }
   };
+
 
   const handlePasswordReset = async () => {
     if (!auth) {
@@ -128,7 +150,6 @@ export default function LoginPage() {
     }
   };
   
-  // While loading auth state or if user is logged in, don't render the login form
   if (isUserLoading || user) {
     return null;
   }
@@ -144,9 +165,9 @@ export default function LoginPage() {
           </div>
           <Card className="w-full max-w-sm z-10 shadow-2xl">
               <CardHeader>
-              <CardTitle className="text-2xl">Admin Login</CardTitle>
+              <CardTitle className="text-2xl">{isSignUp ? "Admin Sign Up" : "Admin Login"}</CardTitle>
               <CardDescription>
-                  Enter your credentials to access the panel.
+                  Enter your credentials to {isSignUp ? "create an account" : "access the panel"}.
               </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-4">
@@ -181,19 +202,31 @@ export default function LoginPage() {
                           onChange={(e) => setPassword(e.target.value)}
                           disabled={isLoading}
                           className="pl-10"
-                          onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
+                          onKeyPress={(e) => e.key === 'Enter' && handleSubmit()}
                       />
                   </div>
               </div>
               </CardContent>
-              <CardFooter>
-              <Button className="w-full" onClick={handleLogin} disabled={isLoading}>
-                  {isLoading ? "Signing In..." : (
-                      <>
-                          <LogIn className="mr-2 h-4 w-4" /> Sign In
-                      </>
-                  )}
-              </Button>
+              <CardFooter className="flex flex-col gap-4">
+                <Button className="w-full" onClick={handleSubmit} disabled={isLoading}>
+                    {isLoading ? "Processing..." : (
+                        isSignUp ? (
+                            <>
+                                <UserPlus className="mr-2 h-4 w-4" /> Sign Up
+                            </>
+                        ) : (
+                            <>
+                                <LogIn className="mr-2 h-4 w-4" /> Sign In
+                            </>
+                        )
+                    )}
+                </Button>
+                 <p className="text-sm text-muted-foreground">
+                  {isSignUp ? "Already have an account?" : "Don't have an account?"}{' '}
+                  <button onClick={() => setIsSignUp(!isSignUp)} className="underline font-medium">
+                    {isSignUp ? "Sign In" : "Sign Up"}
+                  </button>
+                </p>
               </CardFooter>
           </Card>
         </div>
