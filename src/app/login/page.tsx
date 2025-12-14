@@ -126,6 +126,11 @@ export default function LoginPage() {
             </Button>
         </CardFooter>
       </Card>
+      <p className="mt-8 text-center text-sm font-semibold text-golden-glow">
+        If you are facing a problem while logging in, contact the administrator.
+      </p>
     </div>
   );
 }
+
+    
