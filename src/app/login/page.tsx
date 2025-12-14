@@ -67,20 +67,21 @@ export default function LoginPage() {
 
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
-      // onAuthStateChanged will handle the redirect
+      // onAuthStateChanged in useUser hook will handle the redirect
     } catch (signInError: any) {
       if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
-        // If user doesn't exist or it's the first time, create the user
+        // If user doesn't exist, this is likely the first login. Create the account.
         try {
           await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
           // onAuthStateChanged will handle the redirect after creation
         } catch (signUpError: any) {
+          // This can happen if the user exists but the password was wrong in the initial sign-in attempt.
+          // Or if there's another issue with creation.
           toast({
             variant: 'destructive',
-            title: 'Sign-Up Failed',
-            description: signUpError.message || 'Could not create a new account.',
+            title: 'Login Failed',
+            description: 'Please check your credentials and try again. If this is your first time, an account will be created.',
           });
-          setIsLoading(false);
         }
       } else if (signInError.code === 'auth/too-many-requests') {
           toast({
@@ -88,16 +89,16 @@ export default function LoginPage() {
             title: 'Too Many Attempts',
             description: 'Access to this account has been temporarily disabled due to many failed login attempts. You can immediately restore it by resetting your password or you can try again later.',
           });
-          setIsLoading(false);
-      } 
-      else {
+      } else {
+        // Handle other sign-in errors
         toast({
           variant: 'destructive',
           title: 'Login Failed',
           description: signInError.message || 'An unexpected error occurred.',
         });
-        setIsLoading(false);
       }
+    } finally {
+        setIsLoading(false);
     }
   };
 
