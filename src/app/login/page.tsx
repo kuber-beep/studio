@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from 'react';
@@ -72,6 +73,25 @@ export default function LoginPage() {
     setIsLoading(true);
     if (!auth) return;
 
+    if (userId !== ADMIN_USER_ID) {
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: "The User ID is incorrect.",
+      });
+      setIsLoading(false);
+      return;
+    }
+    if (password !== ADMIN_PASSWORD) {
+        toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: "The password is incorrect.",
+        });
+        setIsLoading(false);
+        return;
+    }
+
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
       toast({ title: "Login Successful", description: "Redirecting to dashboard..." });
@@ -87,6 +107,26 @@ export default function LoginPage() {
     setIsLoading(true);
     if (!auth) return;
 
+    if (userId !== ADMIN_USER_ID) {
+      toast({
+        variant: "destructive",
+        title: "Sign Up Failed",
+        description: "The User ID for the admin account must be " + ADMIN_USER_ID,
+      });
+       setIsLoading(false);
+      return;
+    }
+
+    if (password !== ADMIN_PASSWORD) {
+        toast({
+            variant: "destructive",
+            title: "Sign Up Failed",
+            description: "The admin password must be " + ADMIN_PASSWORD,
+        });
+         setIsLoading(false);
+        return;
+    }
+
     try {
       await createUserWithEmailAndPassword(auth, ADMIN_EMAIL, ADMIN_PASSWORD);
       toast({ title: "Sign Up Successful", description: "Redirecting to dashboard..." });
@@ -99,23 +139,6 @@ export default function LoginPage() {
   };
 
   const handleSubmit = () => {
-    if (userId !== ADMIN_USER_ID) {
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: "The User ID is incorrect.",
-      });
-      return;
-    }
-    if (password !== ADMIN_PASSWORD) {
-        toast({
-            variant: "destructive",
-            title: "Login Failed",
-            description: "The password is incorrect.",
-        });
-        return;
-    }
-
     if (isSignUp) {
       handleSignUp();
     } else {
