@@ -2,12 +2,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { onAuthStateChanged, User, IdTokenResult, signOut } from 'firebase/auth';
+import { onAuthStateChanged, User, IdTokenResult } from 'firebase/auth';
 import { useAuth } from '@/firebase/provider';
 import { useToast } from '@/hooks/use-toast';
 
-// Admin credentials
-const ADMIN_EMAIL = "admin@kuberpanel.com";
 
 export interface UserHookResult {
   user: User | null;
@@ -35,9 +33,6 @@ export function useUser(): UserHookResult {
       async (firebaseUser) => {
         setIsLoading(true);
         if (firebaseUser) {
-          // User is signed in.
-          if (firebaseUser.email === ADMIN_EMAIL) {
-            // Logged in user is the admin, proceed.
             setUser(firebaseUser);
             try {
               const tokenResult = await firebaseUser.getIdTokenResult();
@@ -45,17 +40,6 @@ export function useUser(): UserHookResult {
             } catch (e) {
               setError(e as Error);
             }
-          } else {
-            // Logged in user is NOT the admin. Sign them out.
-            toast({
-                variant: "destructive",
-                title: "Unauthorized Access",
-                description: "You are not authorized to access this panel. Signing out.",
-            });
-            await signOut(auth);
-            setUser(null);
-            setIdTokenResult(null);
-          }
         } else {
           // No user is signed in.
           setUser(null);
