@@ -4,6 +4,7 @@
 import { useState, useEffect } from 'react';
 import { onAuthStateChanged, User, IdTokenResult } from 'firebase/auth';
 import { useAuth } from '@/firebase/provider';
+import { useRouter } from 'next/navigation';
 
 export interface UserHookResult {
   user: User | null;
@@ -14,6 +15,7 @@ export interface UserHookResult {
 
 export function useUser(): UserHookResult {
   const auth = useAuth();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -21,8 +23,6 @@ export function useUser(): UserHookResult {
   
   useEffect(() => {
     if (!auth) {
-      // Auth service might not be available on first render.
-      // Set loading to false so the UI can decide what to do.
       setIsLoading(false);
       return;
     }
@@ -39,7 +39,6 @@ export function useUser(): UserHookResult {
             setError(e as Error);
           }
         } else {
-          // No user is signed in.
           setUser(null);
           setIdTokenResult(null);
         }
@@ -52,7 +51,7 @@ export function useUser(): UserHookResult {
     );
 
     return () => unsubscribe();
-  }, [auth]);
+  }, [auth, router]);
 
   return { user, userError: error, isUserLoading: isLoading, idTokenResult };
 }

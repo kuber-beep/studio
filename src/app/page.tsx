@@ -1,29 +1,23 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useUser } from '@/firebase';
+import { useRouter } from 'next/navigation';
 import { Dashboard } from '@/components/dashboard';
 import { SplashScreen } from '@/components/splash-screen';
-import LoginPage from './login/page';
 
 export default function Home() {
   const { user, isUserLoading } = useUser();
-  const [showSplash, setShowSplash] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-        setShowSplash(false);
-    }, 1500); // Show splash for 1.5 seconds
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (isUserLoading || showSplash) {
+  if (isUserLoading || !user) {
     return <SplashScreen />;
-  }
-
-  if (!user) {
-    return <LoginPage />;
   }
 
   return <Dashboard />;

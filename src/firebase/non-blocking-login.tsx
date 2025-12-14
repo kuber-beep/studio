@@ -33,7 +33,7 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
       if (error.code === 'auth/email-already-in-use') {
         signInWithEmailAndPassword(authInstance, email, password).catch((signInError) => {
            // We can ignore wrong-password errors during login attempts.
-           if (signInError.code !== 'auth/wrong-password') {
+           if (signInError.code !== 'auth/wrong-password' && signInError.code !== 'auth/invalid-credential') {
              console.error("Sign-in attempt failed:", signInError);
            }
         });
