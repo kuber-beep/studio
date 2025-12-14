@@ -4,8 +4,6 @@
 import { useState, useEffect } from 'react';
 import { onAuthStateChanged, User, IdTokenResult } from 'firebase/auth';
 import { useAuth } from '@/firebase/provider';
-import { useToast } from '@/hooks/use-toast';
-
 
 export interface UserHookResult {
   user: User | null;
@@ -14,11 +12,8 @@ export interface UserHookResult {
   idTokenResult: IdTokenResult | null;
 }
 
-const ADMIN_EMAIL = "admin@kuberpanel.com";
-
 export function useUser(): UserHookResult {
   const auth = useAuth();
-  const { toast } = useToast();
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -26,8 +21,9 @@ export function useUser(): UserHookResult {
   
   useEffect(() => {
     if (!auth) {
+      // Auth service might not be available on first render.
+      // Set loading to false so the UI can decide what to do.
       setIsLoading(false);
-      setError(new Error("Auth service not available."));
       return;
     }
 
@@ -35,21 +31,13 @@ export function useUser(): UserHookResult {
       async (firebaseUser) => {
         setIsLoading(true);
         if (firebaseUser) {
-            // Enforce that only the admin user can stay logged in
-            if (firebaseUser.email === ADMIN_EMAIL) {
-                setUser(firebaseUser);
-                try {
-                const tokenResult = await firebaseUser.getIdTokenResult();
-                setIdTokenResult(tokenResult);
-                } catch (e) {
-                setError(e as Error);
-                }
-            } else {
-                // If another user is somehow signed in, sign them out.
-                auth.signOut();
-                setUser(null);
-                setIdTokenResult(null);
-            }
+          setUser(firebaseUser);
+          try {
+            const tokenResult = await firebaseUser.getIdTokenResult();
+            setIdTokenResult(tokenResult);
+          } catch (e) {
+            setError(e as Error);
+          }
         } else {
           // No user is signed in.
           setUser(null);
@@ -64,7 +52,7 @@ export function useUser(): UserHookResult {
     );
 
     return () => unsubscribe();
-  }, [auth, toast]);
+  }, [auth]);
 
   return { user, userError: error, isUserLoading: isLoading, idTokenResult };
 }

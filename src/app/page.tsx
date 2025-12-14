@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useUser, useAuth } from '@/firebase';
+import { useUser } from '@/firebase';
 import { Dashboard } from '@/components/dashboard';
 import { SplashScreen } from '@/components/splash-screen';
 import LoginPage from './login/page';
 
 export default function Home() {
   const { user, isUserLoading } = useUser();
-  const auth = useAuth();
   const [showSplash, setShowSplash] = useState(true);
 
   useEffect(() => {
