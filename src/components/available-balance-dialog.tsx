@@ -15,11 +15,10 @@ import { IndianRupee } from "lucide-react";
 type AvailableBalanceDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  balance: number;
 };
 
-export function AvailableBalanceDialog({ open, onOpenChange }: AvailableBalanceDialogProps) {
-  const balance = 1499721;
-
+export function AvailableBalanceDialog({ open, onOpenChange, balance }: AvailableBalanceDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md bg-background">

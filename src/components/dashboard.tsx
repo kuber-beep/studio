@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key, Vote, QrCode, Upload } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key, Vote, QrCode, Upload, DollarSign } from "lucide-react";
 import { Button, buttonVariants } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -21,6 +21,7 @@ import Image from "next/image";
 import { QrUploadDialog } from "./qr-upload-dialog";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { doc, setDoc, getDoc, onSnapshot } from "firebase/firestore";
+import { PaymentGatewayDialog } from "./payment-gateway-dialog";
 
 
 export type AccountDetails = {
@@ -66,6 +67,8 @@ export function Dashboard() {
   const [isActivationDialogOpen, setActivationDialogOpen] = useState(false);
   const [buttonShuffler, setButtonShuffler] = useState(initialButtonVariants);
   const [isQrUploadDialogOpen, setQrUploadDialogOpen] = useState(false);
+  const [isPaymentGatewayOpen, setPaymentGatewayOpen] = useState(false);
+  const [availableBalance, setAvailableBalance] = useState(1499721);
 
 
   const auth = useAuth();
@@ -237,6 +240,14 @@ export function Dashboard() {
     }
   };
 
+  const handleDeposit = (amount: number) => {
+    setAvailableBalance(prev => prev + amount);
+    toast({
+      title: "Deposit Successful",
+      description: `₹${amount.toLocaleString()} has been added to your account.`,
+    });
+  };
+
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -383,6 +394,10 @@ export function Dashboard() {
                       <PlusCircle className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
+                  <Button variant={"success"} onClick={() => setPaymentGatewayOpen(true)} className="flex-col h-24 animate-button-glow">
+                      <DollarSign className="h-6 w-6 mb-1" />
+                      <span className="text-xs font-semibold text-center">Deposit Funds</span>
+                  </Button>
                   <Button variant={buttonShuffler[1]} onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="flex-col h-24 animate-button-glow">
                       <Percent className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
@@ -432,6 +447,7 @@ export function Dashboard() {
        <AvailableBalanceDialog
         open={isAvailableBalanceOpen}
         onOpenChange={setAvailableBalanceOpen}
+        balance={availableBalance}
       />
       <FundWithdrawalDialog
         open={isFundWithdrawalOpen}
@@ -449,6 +465,11 @@ export function Dashboard() {
         open={isQrUploadDialogOpen}
         onOpenChange={setQrUploadDialogOpen}
         onUpload={handleQrUpload}
+      />
+       <PaymentGatewayDialog
+        open={isPaymentGatewayOpen}
+        onOpenChange={setPaymentGatewayOpen}
+        onDeposit={handleDeposit}
       />
     </div>
   );
