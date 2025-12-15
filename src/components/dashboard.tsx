@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { QrUploadDialog } from "./qr-upload-dialog";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { doc, setDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc, onSnapshot } from "firebase/firestore";
 
 
 export type AccountDetails = {
@@ -73,6 +73,23 @@ export function Dashboard() {
   const { user } = useUser();
   const { toast } = useToast();
 
+   useEffect(() => {
+    if (user && firestore) {
+      // Assuming a single savings account document per user with a static ID 'main'.
+      const accountDocRef = doc(firestore, "users", user.uid, "savingsAccounts", "main");
+      
+      const unsubscribe = onSnapshot(accountDocRef, (docSnap) => {
+        if (docSnap.exists()) {
+          setAccount(docSnap.data() as AccountDetails);
+        } else {
+          setAccount(null);
+        }
+      });
+      
+      return () => unsubscribe();
+    }
+  }, [user, firestore]);
+
   useEffect(() => {
     const shuffleInterval = setInterval(() => {
       setButtonShuffler(shuffler => {
@@ -89,8 +106,28 @@ export function Dashboard() {
   }, []);
 
 
-  const handleAccountAdd = (details: AccountDetails) => {
-    setAccount(details);
+  const handleAccountAdd = async (details: AccountDetails) => {
+     if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "You must be logged in to save account details.",
+      });
+      return;
+    }
+    // We assume a single savings account per user with a static ID 'main'.
+    const accountDocRef = doc(firestore, "users", user.uid, "savingsAccounts", "main");
+    try {
+      await setDoc(accountDocRef, details, { merge: true });
+      // The onSnapshot listener will automatically update the state, so no need to call setAccount here.
+    } catch (error) {
+      console.error("Error saving account details:", error);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "Could not save your account details.",
+      });
+    }
   };
   
   const openFundWithdrawalDialog = (fundType: string) => {
@@ -180,7 +217,6 @@ export function Dashboard() {
 
       // Update account state and Firestore
       const updatedAccount = { ...account, qrCodeUrl: downloadURL };
-      setAccount(updatedAccount);
       
       // We assume one savings account per user for now, using a static ID.
       const accountDocRef = doc(firestore, "users", user.uid, "savingsAccounts", "main");
@@ -416,6 +452,3 @@ export function Dashboard() {
       />
     </div>
   );
-}
-
-    
