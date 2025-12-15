@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -23,14 +23,15 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { CreditCard, Calendar, Key, IndianRupee, Loader2 } from "lucide-react";
+import { IndianRupee, Loader2, Upload, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
 
 const formSchema = z.object({
   amount: z.coerce.number().positive({ message: "Amount must be positive." }).min(100, { message: "Minimum deposit is ₹100." }),
-  cardNumber: z.string().regex(/^\d{16}$/, { message: "Card number must be 16 digits." }),
-  expiryDate: z.string().regex(/^(0[1-9]|1[0-2])\/?([0-9]{2})$/, { message: "Expiry date must be in MM/YY format." }),
-  cvv: z.string().regex(/^\d{3}$/, { message: "CVV must be 3 digits." }),
+  paymentProof: z.any().refine(file => file instanceof File, {
+    message: "A payment proof image is required.",
+  }),
 });
 
 type PaymentGatewayDialogProps = {
@@ -41,17 +42,51 @@ type PaymentGatewayDialogProps = {
 
 export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentGatewayDialogProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       amount: undefined,
-      cardNumber: "",
-      expiryDate: "",
-      cvv: "",
+      paymentProof: undefined,
     },
   });
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+      if (selectedFile.size > 2 * 1024 * 1024) { // 2MB limit
+        form.setError("paymentProof", { type: "manual", message: "File must be smaller than 2MB." });
+        return;
+      }
+      form.setValue("paymentProof", selectedFile);
+      form.clearErrors("paymentProof");
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreview(reader.result as string);
+      };
+      reader.readAsDataURL(selectedFile);
+    }
+  };
+
+  const openFilePicker = () => {
+    fileInputRef.current?.click();
+  };
+
+  const resetDialog = () => {
+    form.reset();
+    setPreview(null);
+    setIsLoading(false);
+  };
+  
+  const handleOpenChangeWithReset = (isOpen: boolean) => {
+    if (!isOpen) {
+        resetDialog();
+    }
+    onOpenChange(isOpen);
+  }
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -60,17 +95,17 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
       setIsLoading(false);
       onDeposit(values.amount);
       onOpenChange(false);
-      form.reset();
+      resetDialog();
     }, 2000);
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChangeWithReset}>
       <DialogContent className="sm:max-w-[425px] bg-background">
         <DialogHeader>
           <DialogTitle>Deposit Funds</DialogTitle>
           <DialogDescription>
-            Enter the amount and your payment details to add funds to your account.
+            Enter the amount and upload a screenshot of your payment.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -91,60 +126,46 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
                 </FormItem>
               )}
             />
-            <FormField
+             <FormField
               control={form.control}
-              name="cardNumber"
+              name="paymentProof"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Card Number</FormLabel>
-                  <div className="relative">
-                    <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <FormControl>
-                      <Input type="password" placeholder="•••• •••• •••• ••••" {...field} className="pl-10" />
+                    <FormLabel>Payment Proof</FormLabel>
+                     <FormControl>
+                        <div
+                            className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                            onClick={openFilePicker}
+                        >
+                            {preview ? (
+                            <Image src={preview} alt="Payment Proof Preview" width={128} height={128} className="object-contain h-full w-full p-2" />
+                            ) : (
+                            <div className="flex flex-col items-center justify-center pt-5 pb-6 text-muted-foreground">
+                                <Upload className="w-8 h-8 mb-4" />
+                                <p className="mb-2 text-sm">
+                                <span className="font-semibold">Click to upload</span>
+                                </p>
+                                <p className="text-xs">PNG, JPG or GIF (MAX. 2MB)</p>
+                            </div>
+                            )}
+                            <Input
+                                id="payment-proof-file"
+                                type="file"
+                                ref={fileInputRef}
+                                className="hidden"
+                                accept="image/png, image/jpeg, image/gif"
+                                onChange={handleFileChange}
+                            />
+                        </div>
                     </FormControl>
-                  </div>
-                  <FormMessage />
+                    <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="expiryDate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Expiry Date</FormLabel>
-                    <div className="relative">
-                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <FormControl>
-                        <Input placeholder="MM/YY" {...field} className="pl-10" />
-                        </FormControl>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="cvv"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>CVV</FormLabel>
-                    <div className="relative">
-                        <Key className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <FormControl>
-                        <Input type="password" placeholder="•••" {...field} className="pl-10" />
-                        </FormControl>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
             <DialogFooter className="pt-4">
               <Button type="submit" variant="success" className="w-full" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isLoading ? "Processing..." : "Pay Now"}
+                {isLoading ? "Processing..." : "Submit Deposit"}
               </Button>
             </DialogFooter>
           </form>
