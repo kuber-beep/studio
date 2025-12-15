@@ -94,8 +94,7 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
     setTimeout(() => {
       setIsLoading(false);
       onDeposit(values.amount);
-      onOpenChange(false);
-      resetDialog();
+      handleOpenChangeWithReset(false);
     }, 2000);
   }
 
