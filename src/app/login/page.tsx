@@ -10,7 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { User as UserIcon, Lock, Wallet, Loader2, Mail, LifeBuoy } from 'lucide-react';
+import { User as UserIcon, Lock, Wallet, Loader2, LifeBuoy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function LoginPage() {
@@ -70,13 +70,13 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleAuthAction} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">User ID</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="Enter your email"
+                  placeholder="Enter your User ID"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -132,5 +132,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    
