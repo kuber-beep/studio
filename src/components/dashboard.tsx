@@ -394,10 +394,6 @@ export function Dashboard() {
                       <PlusCircle className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
-                  <Button variant={"success"} onClick={() => setPaymentGatewayOpen(true)} className="flex-col h-24 animate-button-glow">
-                      <DollarSign className="h-6 w-6 mb-1" />
-                      <span className="text-xs font-semibold text-center">Deposit Funds</span>
-                  </Button>
                   <Button variant={buttonShuffler[1]} onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="flex-col h-24 animate-button-glow">
                       <Percent className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
