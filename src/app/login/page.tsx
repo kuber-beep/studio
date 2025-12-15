@@ -70,13 +70,13 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleAuthAction} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">User ID</Label>
+              <Label htmlFor="email">Email</Label>
               <div className="relative">
                 <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="Enter your User ID"
+                  placeholder="Enter your email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
