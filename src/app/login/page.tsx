@@ -13,9 +13,6 @@ import { useToast } from '@/hooks/use-toast';
 import { User as UserIcon, Lock, Wallet, Loader2, LifeBuoy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-const ADMIN_USER_ID = "admin@kuberpanel.com";
-const ADMIN_PASSWORD = "admin@940";
-
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,7 +32,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await signInWithEmailAndPassword(auth, ADMIN_USER_ID, ADMIN_PASSWORD);
+      await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: 'Login Successful',
         description: 'You will be redirected to the dashboard.',
