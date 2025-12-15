@@ -105,11 +105,22 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
         <DialogHeader>
           <DialogTitle>Deposit Funds</DialogTitle>
           <DialogDescription>
-            Enter the amount and upload a screenshot of your payment.
+            Scan the QR code to pay, then enter the amount and upload a screenshot of your payment.
           </DialogDescription>
         </DialogHeader>
+        
+        <div className="flex justify-center p-4 bg-muted rounded-lg">
+          <Image 
+            src="/payment-qr-code.png" 
+            alt="Payment QR Code"
+            width={250}
+            height={250}
+            className="rounded-md border-2 border-border"
+          />
+        </div>
+
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="amount"
@@ -119,7 +130,7 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
                   <div className="relative">
                     <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <FormControl>
-                      <Input type="number" placeholder="Enter amount to deposit" {...field} className="pl-10" />
+                      <Input type="number" placeholder="Enter amount deposited" {...field} className="pl-10" />
                     </FormControl>
                   </div>
                   <FormMessage />
@@ -143,7 +154,7 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
                             <div className="flex flex-col items-center justify-center pt-5 pb-6 text-muted-foreground">
                                 <Upload className="w-8 h-8 mb-4" />
                                 <p className="mb-2 text-sm">
-                                <span className="font-semibold">Click to upload</span>
+                                <span className="font-semibold">Click to upload screenshot</span>
                                 </p>
                                 <p className="text-xs">PNG, JPG or GIF (MAX. 2MB)</p>
                             </div>
