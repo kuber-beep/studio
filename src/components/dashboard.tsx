@@ -77,21 +77,17 @@ export function Dashboard() {
   const { toast } = useToast();
 
    useEffect(() => {
-    if (user && firestore) {
-      // Assuming a single savings account document per user with a static ID 'main'.
-      const accountDocRef = doc(firestore, "users", user.uid, "savingsAccounts", "main");
-      
-      const unsubscribe = onSnapshot(accountDocRef, (docSnap) => {
-        if (docSnap.exists()) {
-          setAccount(docSnap.data() as AccountDetails);
-        } else {
-          setAccount(null);
-        }
-      });
-      
-      return () => unsubscribe();
+    // Load account details from local storage on component mount
+    try {
+      const savedAccount = localStorage.getItem('accountDetails');
+      if (savedAccount) {
+        const accountDetails: AccountDetails = JSON.parse(savedAccount);
+        setAccount(accountDetails);
+      }
+    } catch (error) {
+      console.error("Failed to parse account details from localStorage", error);
     }
-  }, [user, firestore]);
+  }, []);
 
   useEffect(() => {
     const shuffleInterval = setInterval(() => {
@@ -118,17 +114,21 @@ export function Dashboard() {
       });
       return;
     }
-    // We assume a single savings account per user with a static ID 'main'.
-    const accountDocRef = doc(firestore, "users", user.uid, "savingsAccounts", "main");
+    
     try {
-      await setDoc(accountDocRef, details, { merge: true });
-      // The onSnapshot listener will automatically update the state, so no need to call setAccount here.
+      // Save account details to local storage
+      localStorage.setItem('accountDetails', JSON.stringify(details));
+      setAccount(details);
+      toast({
+        title: "Account Saved",
+        description: "Your account details have been saved on this device.",
+      });
     } catch (error) {
-      console.error("Error saving account details:", error);
+      console.error("Error saving account details to localStorage:", error);
       toast({
         variant: "destructive",
         title: "Save Failed",
-        description: "Could not save your account details.",
+        description: "Could not save your account details locally.",
       });
     }
   };
@@ -210,44 +210,29 @@ export function Dashboard() {
       return;
     }
 
-    const storage = getStorage();
-    const storageRef = ref(storage, `qrcodes/${user.uid}/${file.name}`);
-
-    try {
-      // Upload file
-      const snapshot = await uploadBytes(storageRef, file);
-      const downloadURL = await getDownloadURL(snapshot.ref);
-
-      // Update account state and Firestore
-      const updatedAccount = { ...account, qrCodeUrl: downloadURL };
-      
-      // We assume one savings account per user for now, using a static ID.
-      const accountDocRef = doc(firestore, "users", user.uid, "savingsAccounts", "main");
-      await setDoc(accountDocRef, { qrCodeUrl: downloadURL }, { merge: true });
-
-      toast({
-        title: "Success",
-        description: "QR Code uploaded successfully.",
-      });
-      setQrUploadDialogOpen(false);
-    } catch (error) {
-      console.error("Error uploading QR code:", error);
-      toast({
-        variant: "destructive",
-        title: "Upload Failed",
-        description: "There was an error uploading your QR code.",
-      });
-    }
+    // Since we are using localStorage, we will store the QR code as a data URL.
+    const reader = new FileReader();
+    reader.onloadend = () => {
+        const dataUrl = reader.result as string;
+        const updatedAccount = { ...account, qrCodeUrl: dataUrl };
+        localStorage.setItem('accountDetails', JSON.stringify(updatedAccount));
+        setAccount(updatedAccount);
+        toast({
+            title: "Success",
+            description: "QR Code saved locally.",
+        });
+        setQrUploadDialogOpen(false);
+    };
+    reader.onerror = () => {
+        console.error("Error reading file:", reader.error);
+        toast({
+            variant: "destructive",
+            title: "Upload Failed",
+            description: "There was an error processing your QR code image.",
+        });
+    };
+    reader.readAsDataURL(file);
   };
-
-  const handleDeposit = (amount: number) => {
-    setAvailableBalance(prev => prev + amount);
-    toast({
-      title: "Deposit Successful",
-      description: `₹${amount.toLocaleString()} has been added to your account.`,
-    });
-  };
-
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -462,11 +447,8 @@ export function Dashboard() {
         onOpenChange={setQrUploadDialogOpen}
         onUpload={handleQrUpload}
       />
-       <PaymentGatewayDialog
-        open={isPaymentGatewayOpen}
-        onOpenChange={setPaymentGatewayOpen}
-        onDeposit={handleDeposit}
-      />
     </div>
   );
 }
+
+    
