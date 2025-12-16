@@ -113,11 +113,7 @@ service cloud.firestore {
        * @principle Enforces document ownership for all operations on sensitive, nested data.
        */
       match /savingsAccounts/{savingsAccountId} {
-        allow get: if isOwner(userId);
-        allow list: if isOwner(userId);
-        allow create: if isOwner(userId) && isChildDocumentUserIdConsistentOnCreate(userId);
-        allow update: if isExistingOwner(userId) && isChildDocumentUserIdImmutable();
-        allow delete: if isExistingOwner(userId);
+        allow get, list, create, update, delete: if isOwner(userId);
       }
     }
   }
