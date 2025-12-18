@@ -49,13 +49,13 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
   useEffect(() => {
     if (open && fundType) {
       // Initialize with a random 6-digit balance
-      const initialBalance = Math.floor(100000 + Math.random() * 900000);
-      setBalance(initialBalance);
+      setBalance(0);
       setTransactions([]);
       
       timeoutRef.current = setTimeout(() => {
         const addTransaction = () => {
-          const type = Math.random() > 0.5 ? "Credit" : "Debit";
+          // Favor credit slightly to ensure overall increase
+          const type = Math.random() > 0.4 ? "Credit" : "Debit";
           
           let amount;
           if (fundType === "Gaming Fund") {
@@ -66,8 +66,8 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
 
           setBalance(prevBalance => {
               const newBalance = type === "Credit" ? prevBalance + amount : prevBalance - amount;
-              // Ensure balance doesn't drop too low, can be adjusted
-              return Math.max(50000, newBalance); 
+              // Ensure balance doesn't drop below zero in this animation model
+              return Math.max(0, newBalance); 
           });
           
           setTransactions(prev => {
