@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -37,14 +37,31 @@ export default function LoginPage() {
         title: 'Login Successful',
         description: 'You will be redirected to the dashboard.',
       });
-      // The useUser hook will detect the auth state change and redirect
     } catch (error: any) {
-      console.error('Login Error:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Login Failed',
-        description: error.message || 'An unexpected error occurred.',
-      });
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+        // If user doesn't exist or credential is bad for login, try to sign up
+        try {
+          await createUserWithEmailAndPassword(auth, email, password);
+          toast({
+            title: 'Account Created',
+            description: 'Your new account has been created successfully.',
+          });
+        } catch (signUpError: any) {
+          console.error('Sign Up Error:', signUpError);
+          toast({
+            variant: 'destructive',
+            title: 'Registration Failed',
+            description: signUpError.message || 'An unexpected error occurred during sign-up.',
+          });
+        }
+      } else {
+        console.error('Login Error:', error);
+        toast({
+          variant: 'destructive',
+          title: 'Login Failed',
+          description: error.message || 'An unexpected error occurred.',
+        });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -101,7 +118,7 @@ export default function LoginPage() {
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {isLoading ? 'Processing...' : 'Sign In'}
+              {isLoading ? 'Processing...' : 'Sign In / Sign Up'}
             </Button>
           </form>
         </CardContent>
