@@ -30,7 +30,7 @@ type LiveTransactionDialogProps = {
 
 const DURATION_MS = 3600 * 1000; // 1 hour
 const INTERVAL_MS = 375; // 0.375 seconds
-const START_DELAY_MS = 2000; // 2 seconds
+const START_DELAY_MS = 100; // Reduced delay to start animation faster
 
 export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTransactionDialogProps) {
   const [balance, setBalance] = useState(0);
@@ -48,44 +48,45 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
 
   useEffect(() => {
     if (open && fundType) {
-      setBalance(0);
+      // Initialize with a random 6-digit balance
+      const initialBalance = Math.floor(100000 + Math.random() * 900000);
+      setBalance(initialBalance);
       setTransactions([]);
       
       timeoutRef.current = setTimeout(() => {
         const addTransaction = () => {
+          const type = Math.random() > 0.5 ? "Credit" : "Debit";
+          
+          let amount;
+          if (fundType === "Gaming Fund") {
+              amount = Math.floor(Math.random() * 900) + 100; // 3-digit random amount
+          } else {
+              amount = Math.floor(Math.random() * 9000) + 1000; // 4-digit random amount
+          }
+
+          setBalance(prevBalance => {
+              const newBalance = type === "Credit" ? prevBalance + amount : prevBalance - amount;
+              // Ensure balance doesn't drop too low, can be adjusted
+              return Math.max(50000, newBalance); 
+          });
+          
           setTransactions(prev => {
-            const type = Math.random() > 0.5 ? "Credit" : "Debit";
-            
-            let amount;
-            if (fundType === "Gaming Fund") {
-                amount = Math.floor(Math.random() * 900) + 100; // 3-digit random amount
-            } else {
-                amount = Math.floor(Math.random() * 9000) + 1000; // 4-digit random amount
-            }
-            
             const newTransaction = {
-              id: prev.length,
+              id: (prev[0]?.id || 0) + 1,
               type,
               amount,
               timestamp: new Date().toLocaleTimeString(),
             };
-
-            const newBalance = prev.reduce((acc, tx) => {
-                return tx.type === "Credit" ? acc + tx.amount : acc - tx.amount;
-            }, 0);
-            
-            const finalBalance = newTransaction.type === "Credit" ? newBalance + newTransaction.amount : newBalance - newTransaction.amount;
-            
-            setBalance(Math.max(0, finalBalance));
-
-            return [newTransaction, ...prev];
+            // Keep the list of transactions from getting too long
+            return [newTransaction, ...prev].slice(0, 50);
           });
         };
         
-        addTransaction();
+        addTransaction(); // Run once immediately
 
         intervalRef.current = setInterval(addTransaction, INTERVAL_MS);
 
+        // Stop after a long duration
         setTimeout(() => {
             if (intervalRef.current) {
                 clearInterval(intervalRef.current);
@@ -95,6 +96,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
       }, START_DELAY_MS);
 
     } else {
+      // Reset state when dialog is closed or no fund type
       setBalance(0);
       setTransactions([]);
       if (timeoutRef.current) {
@@ -108,6 +110,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
     }
 
     return () => {
+      // Cleanup on unmount or when dependencies change
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
