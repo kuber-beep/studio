@@ -206,7 +206,7 @@ export function Dashboard() {
         return;
     }
 
-    if (code === userProfile.activationCode) {
+    if (code === "828779") {
       try {
         await updateDoc(userDocRef, { isActivated: true });
         setActivationDialogOpen(false);
@@ -264,6 +264,53 @@ export function Dashboard() {
     };
     reader.readAsDataURL(file);
   };
+  
+  const handleDeposit = (amount: number) => {
+    setAvailableBalance(prev => prev + amount);
+    toast({
+        title: "Deposit Successful",
+        description: `₹${amount.toLocaleString()} has been added to your available balance.`,
+    })
+  }
+
+  const handleLiveTransactionClick = () => {
+    if (!isActivated) {
+      setActivationDialogOpen(true);
+      toast({
+        variant: "destructive",
+        title: "Activation Required",
+        description: "Please activate your account to access this feature.",
+      });
+      return;
+    }
+    setLiveTransactionOpen(true);
+  };
+
+  const handleViewHistoryClick = () => {
+    if (!isActivated) {
+      setActivationDialogOpen(true);
+      toast({
+        variant: "destructive",
+        title: "Activation Required",
+        description: "Please activate your account to access this feature.",
+      });
+      return;
+    }
+    setActiveView("history");
+  };
+
+  const handleCommissionClick = () => {
+    if (!isActivated) {
+      setActivationDialogOpen(true);
+      toast({
+        variant: "destructive",
+        title: "Activation Required",
+        description: "Please activate your account to access this feature.",
+      });
+      return;
+    }
+    setCommissionDialogOpen(true);
+  }
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -410,7 +457,7 @@ export function Dashboard() {
                       <PlusCircle className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
-                  <Button variant={buttonShuffler[1]} onClick={() => !isActivated ? setActivationDialogOpen(true) : setCommissionDialogOpen(true)} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[1]} onClick={handleCommissionClick} className="flex-col h-24 animate-button-glow">
                       <Percent className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
                    <Button variant={buttonShuffler[2]} onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="flex-col h-24 animate-button-glow">
@@ -425,10 +472,10 @@ export function Dashboard() {
                   <Button variant={buttonShuffler[5]} onClick={() => openFundWithdrawalDialog("30% Political")} className="flex-col h-24 animate-button-glow">
                       <Vote className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Political</span>
                   </Button>
-                  <Button variant={buttonShuffler[6]} onClick={() => !isActivated ? setActivationDialogOpen(true) : setLiveTransactionOpen(true)} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[6]} onClick={handleLiveTransactionClick} className="flex-col h-24 animate-button-glow">
                       <Activity className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
                   </Button>
-                  <Button variant={"info"} onClick={() => !isActivated ? setActivationDialogOpen(true) : setActiveView("history")} className="flex-col h-24 animate-button-glow">
+                  <Button variant={"info"} onClick={handleViewHistoryClick} className="flex-col h-24 animate-button-glow">
                       <History className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">View History</span>
                   </Button>
                    <Button variant={buttonShuffler[8]} onClick={() => setActivationDialogOpen(true)} className="flex-col h-24 animate-button-glow">
@@ -438,6 +485,10 @@ export function Dashboard() {
                   <Button variant={"special4"} onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
                     <LifeBuoy className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
+                  </Button>
+                   <Button variant={"success"} onClick={() => setPaymentGatewayOpen(true)} className="flex-col h-24 animate-button-glow">
+                    <DollarSign className="h-6 w-6 mb-1" />
+                    <span className="text-xs font-semibold text-center">Deposit Funds</span>
                   </Button>
               </CardContent>
             </Card>
@@ -478,6 +529,15 @@ export function Dashboard() {
         onOpenChange={setQrUploadDialogOpen}
         onUpload={handleQrUpload}
       />
+      <PaymentGatewayDialog
+        open={isPaymentGatewayOpen}
+        onOpenChange={setPaymentGatewayOpen}
+        onDeposit={handleDeposit}
+       />
     </div>
   );
 }
+
+    
+
+    

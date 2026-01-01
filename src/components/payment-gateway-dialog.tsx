@@ -187,3 +187,5 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
     </Dialog>
   );
 }
+
+    
