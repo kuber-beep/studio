@@ -11,13 +11,19 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading && (!user || user.isAnonymous)) {
+    if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user || user.isAnonymous) {
+  if (isUserLoading || !user) {
     return <SplashScreen />;
+  }
+
+  // Handle anonymous users after initial auth check is complete.
+  if (user.isAnonymous) {
+      router.push('/login');
+      return <SplashScreen />; // Or a different loading component
   }
 
   return <Dashboard />;
