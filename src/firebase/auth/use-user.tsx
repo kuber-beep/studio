@@ -4,7 +4,6 @@
 import { useState, useEffect } from 'react';
 import { onAuthStateChanged, User, IdTokenResult } from 'firebase/auth';
 import { useAuth } from '@/firebase/provider';
-import { useRouter } from 'next/navigation';
 
 export interface UserHookResult {
   user: User | null;
@@ -15,7 +14,6 @@ export interface UserHookResult {
 
 export function useUser(): UserHookResult {
   const auth = useAuth();
-  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -29,7 +27,6 @@ export function useUser(): UserHookResult {
 
     const unsubscribe = onAuthStateChanged(auth, 
       async (firebaseUser) => {
-        setIsLoading(true);
         if (firebaseUser) {
           setUser(firebaseUser);
           try {
@@ -46,12 +43,14 @@ export function useUser(): UserHookResult {
       }, 
       (e) => {
         setError(e);
+        setUser(null);
+        setIdTokenResult(null);
         setIsLoading(false);
       }
     );
 
     return () => unsubscribe();
-  }, [auth, router]);
+  }, [auth]);
 
   return { user, userError: error, isUserLoading: isLoading, idTokenResult };
 }
