@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, type UserCredential } from 'firebase/auth';
@@ -26,13 +26,6 @@ export default function LoginPage() {
   const { toast } = useToast();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-
-  useEffect(() => {
-    // If the user is already logged in, redirect them to the dashboard.
-    if (!isUserLoading && user) {
-      router.push('/');
-    }
-  }, [user, isUserLoading, router]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,7 +68,7 @@ export default function LoginPage() {
           lastName: '',
           registrationDate: new Date().toISOString(),
           isActivated: false,
-          activationCode: ''
+          activationCode: '795385'
       });
 
       toast({
@@ -98,14 +91,9 @@ export default function LoginPage() {
     }
   };
   
-  // Show a splash screen while the auth state is loading to prevent form flash
-  if (isUserLoading) {
-    return <SplashScreen />;
-  }
-
-  // If user is logged in, useEffect will redirect. In the meantime, we can show a splash screen.
-  // This also handles the case where the user is already logged in when they navigate to this page.
-  if (user) {
+  // Show a splash screen while the auth state is loading or if the user is already logged in
+  // to prevent form flash before the main page redirects.
+  if (isUserLoading || user) {
     return <SplashScreen />;
   }
 

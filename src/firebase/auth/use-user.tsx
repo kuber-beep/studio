@@ -14,8 +14,11 @@ export interface UserHookResult {
 
 export function useUser(): UserHookResult {
   const auth = useAuth();
-  const [user, setUser] = useState<User | null>(null);
+  // Initialize state with the currently signed-in user, if available.
+  // This helps prevent race conditions on initial load.
+  const [user, setUser] = useState<User | null>(() => auth.currentUser);
   const [error, setError] = useState<Error | null>(null);
+  // isLoading is true until the first onAuthStateChanged event is received.
   const [isLoading, setIsLoading] = useState(true);
   const [idTokenResult, setIdTokenResult] = useState<IdTokenResult | null>(null);
   
@@ -41,7 +44,8 @@ export function useUser(): UserHookResult {
           setUser(null);
           setIdTokenResult(null);
         }
-        setIsLoading(false); // Set loading to false after all state is updated
+        // State is now definitive, set loading to false.
+        setIsLoading(false);
       }, 
       (e) => {
         setError(e);
@@ -51,6 +55,7 @@ export function useUser(): UserHookResult {
       }
     );
 
+    // Unsubscribe from the listener when the component unmounts.
     return () => unsubscribe();
   }, [auth]);
 
