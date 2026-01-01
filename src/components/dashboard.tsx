@@ -20,12 +20,15 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { QrUploadDialog } from "./qr-upload-dialog";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { doc, setDoc, getDoc, onSnapshot, updateDoc } from "firebase/firestore";
+import { doc, setDoc, getDoc, onSnapshot, updateDoc, collection } from "firebase/firestore";
 import { PaymentGatewayDialog } from "./payment-gateway-dialog";
 import { useDoc } from "@/firebase/firestore/use-doc";
+import { useRouter } from "next/navigation";
+import { useCollection } from "@/firebase/firestore/use-collection";
 
 
 export type AccountDetails = {
+  id?: string;
   accountType: string;
   fundType: string;
   bankName: string;
@@ -80,6 +83,7 @@ export function Dashboard() {
   const firestore = useFirestore();
   const { user } = useUser();
   const { toast } = useToast();
+  const router = useRouter();
 
   const userDocRef = useMemoFirebase(
     () => (user ? doc(firestore, "users", user.uid) : null),
@@ -87,20 +91,22 @@ export function Dashboard() {
   );
   const { data: userProfile, isLoading: isUserDocLoading } = useDoc<UserProfile>(userDocRef);
 
-  const isActivated = userProfile?.isActivated ?? false;
+  const savingsAccountsCollectionRef = useMemoFirebase(
+    () => (user ? collection(firestore, `users/${user.uid}/savingsAccounts`) : null),
+    [firestore, user]
+  );
+  
+  const { data: savingsAccounts, isLoading: areSavingsAccountsLoading } = useCollection<AccountDetails>(savingsAccountsCollectionRef);
 
-   useEffect(() => {
-    // Load account details from local storage on component mount
-    try {
-      const savedAccount = localStorage.getItem('accountDetails');
-      if (savedAccount) {
-        const accountDetails: AccountDetails = JSON.parse(savedAccount);
-        setAccount(accountDetails);
-      }
-    } catch (error) {
-      console.error("Failed to parse account details from localStorage", error);
+  useEffect(() => {
+    if (savingsAccounts && savingsAccounts.length > 0) {
+      setAccount(savingsAccounts[0]);
+    } else {
+      setAccount(null);
     }
-  }, []);
+  }, [savingsAccounts]);
+
+  const isActivated = userProfile?.isActivated ?? false;
 
   useEffect(() => {
     const shuffleInterval = setInterval(() => {
@@ -119,7 +125,7 @@ export function Dashboard() {
 
 
   const handleAccountAdd = async (details: AccountDetails) => {
-     if (!user) {
+     if (!user || !savingsAccountsCollectionRef) {
       toast({
         variant: "destructive",
         title: "Error",
@@ -129,19 +135,21 @@ export function Dashboard() {
     }
     
     try {
-      // Save account details to local storage
-      localStorage.setItem('accountDetails', JSON.stringify(details));
-      setAccount(details);
+      const accountId = account?.id || doc(savingsAccountsCollectionRef).id;
+      const accountRef = doc(firestore, `users/${user.uid}/savingsAccounts`, accountId);
+
+      await setDoc(accountRef, { ...details, id: accountId }, { merge: true });
+      
       toast({
         title: "Account Saved",
-        description: "Your account details have been saved on this device.",
+        description: "Your account details have been saved successfully.",
       });
     } catch (error) {
-      console.error("Error saving account details to localStorage:", error);
+      console.error("Error saving account details to Firestore:", error);
       toast({
         variant: "destructive",
         title: "Save Failed",
-        description: "Could not save your account details locally.",
+        description: "Could not save your account details to the database.",
       });
     }
   };
@@ -232,37 +240,38 @@ export function Dashboard() {
   };
   
   const handleQrUpload = async (file: File) => {
-    if (!user || !account) {
+    if (!user || !account || !account.id) {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "You must be logged in and have an account to upload a QR code.",
+        description: "You must be logged in and have a saved account to upload a QR code.",
       });
       return;
     }
 
-    // Since we are using localStorage, we will store the QR code as a data URL.
-    const reader = new FileReader();
-    reader.onloadend = () => {
-        const dataUrl = reader.result as string;
-        const updatedAccount = { ...account, qrCodeUrl: dataUrl };
-        localStorage.setItem('accountDetails', JSON.stringify(updatedAccount));
-        setAccount(updatedAccount);
-        toast({
-            title: "Success",
-            description: "QR Code saved locally.",
-        });
-        setQrUploadDialogOpen(false);
-    };
-    reader.onerror = () => {
-        console.error("Error reading file:", reader.error);
+    const storage = getStorage();
+    const storageRef = ref(storage, `qrcodes/${user.uid}/${file.name}`);
+
+    try {
+      const snapshot = await uploadBytes(storageRef, file);
+      const downloadURL = await getDownloadURL(snapshot.ref);
+
+      const accountRef = doc(firestore, `users/${user.uid}/savingsAccounts`, account.id);
+      await updateDoc(accountRef, { qrCodeUrl: downloadURL });
+      
+      toast({
+        title: "Success",
+        description: "QR Code uploaded and saved.",
+      });
+      setQrUploadDialogOpen(false);
+    } catch(e) {
+        console.error("Error uploading QR code:", e);
         toast({
             variant: "destructive",
             title: "Upload Failed",
-            description: "There was an error processing your QR code image.",
+            description: "There was an error uploading your QR code image.",
         });
-    };
-    reader.readAsDataURL(file);
+    }
   };
   
   const handleDeposit = (amount: number) => {
@@ -357,7 +366,9 @@ export function Dashboard() {
                   <Landmark className={cn("h-4 w-4", account ? "text-primary-foreground/70" : "text-muted-foreground")} />
                 </CardHeader>
                 <CardContent className="relative">
-                  {account ? (
+                  {areSavingsAccountsLoading ? (
+                     <div className="text-center py-8 text-muted-foreground">Loading account details...</div>
+                  ) : account ? (
                     <div className="grid md:grid-cols-3 gap-6">
                         <div className="md:col-span-2 space-y-4">
                             <div className="text-3xl font-bold text-primary-foreground">{account.bankName}</div>
@@ -536,8 +547,5 @@ export function Dashboard() {
        />
     </div>
   );
-}
-
-    
 
     
