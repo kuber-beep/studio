@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -12,15 +11,16 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { User as UserIcon, Lock, Wallet, Loader2, LifeBuoy } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Separator } from '@/components/ui/separator';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
+  const { toast } = useToast();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-  const { toast } = useToast();
 
   useEffect(() => {
     // If the user is already logged in (and not anonymous), redirect them to the dashboard.
@@ -52,9 +52,9 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
-  
+
   // If user state is loading, or if the user is logged in, show a blank screen or a loader
-  // to prevent the login form from flashing.
+  // to prevent the login form from flashing while the redirect happens.
   if (isUserLoading || (user && !user.isAnonymous)) {
     return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
@@ -114,14 +114,15 @@ export default function LoginPage() {
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {isLoading ? 'Signing In...' : 'Sign In'}
+              Sign In
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 pt-4">
+             <Separator />
              <Button
-                variant="special1"
-                className="w-full animate-button-glow"
+                variant="outline"
+                className="w-full"
                 onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')}
             >
                 <LifeBuoy className="mr-2 h-4 w-4" />

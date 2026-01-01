@@ -18,11 +18,16 @@ export default function Home() {
     }
   }, [user, isUserLoading, router]);
 
-  // Show a splash screen while loading or if we are about to redirect.
-  if (isUserLoading || !user || user.isAnonymous) {
+  // Show a splash screen while loading.
+  if (isUserLoading) {
     return <SplashScreen />;
   }
+  
+  // If we are authenticated, show the dashboard.
+  if (user && !user.isAnonymous) {
+    return <Dashboard />;
+  }
 
-  // If we've passed all checks, show the dashboard.
-  return <Dashboard />;
+  // Fallback to a loader while redirecting or if in an intermediate state.
+  return <SplashScreen />;
 }
