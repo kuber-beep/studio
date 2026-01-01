@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { User as UserIcon, Lock, Wallet, Loader2, LifeBuoy, UserPlus } from 'lucide-react';
+import { User as UserIcon, Lock, Wallet, Loader2, LifeBuoy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import { SplashScreen } from '@/components/splash-screen';
@@ -20,7 +20,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
   const auth = useAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
@@ -51,46 +50,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleCreateAccount = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-
-    try {
-      const userCredential: UserCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-
-      // Create a user document in Firestore
-      await setDoc(doc(firestore, "users", user.uid), {
-          id: user.uid,
-          username: email,
-          email: email,
-          firstName: '',
-          lastName: '',
-          registrationDate: new Date().toISOString(),
-          isActivated: false,
-          activationCode: '795385'
-      });
-
-      toast({
-        title: 'Account Created',
-        description: 'Your account has been created successfully. Please sign in.',
-      });
-      setIsSignUp(false); // Switch back to sign-in view
-      setEmail('');
-      setPassword('');
-
-    } catch (error: any) {
-      console.error("Account creation failed:", error);
-      toast({
-        variant: 'destructive',
-        title: 'Account Creation Failed',
-        description: error.message || 'An error occurred during sign up.',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-  
   // Show a splash screen while the auth state is loading or if the user is already logged in
   // to prevent form flash before the main page redirects.
   if (isUserLoading || user) {
@@ -107,15 +66,15 @@ export default function LoginPage() {
             KUBER PANEL
           </h1>
         </div>
-        <p className="text-muted-foreground">{isSignUp ? "Create a new account to get started." : "Welcome. Please sign in to continue."}</p>
+        <p className="text-muted-foreground">Welcome. Please sign in to continue.</p>
       </div>
       <Card className="w-full max-w-sm shadow-xl">
         <CardHeader>
-          <CardTitle className="text-2xl">{isSignUp ? "Create Account" : "Admin Access"}</CardTitle>
-          <CardDescription>{isSignUp ? "Enter your details to create a new account." : "Enter your credentials to sign in to the panel."}</CardDescription>
+          <CardTitle className="text-2xl">Admin Access</CardTitle>
+          <CardDescription>Enter your credentials to sign in to the panel.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={isSignUp ? handleCreateAccount : handleSignIn} className="space-y-4">
+          <form onSubmit={handleSignIn} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">User ID (Email)</Label>
               <div className="relative">
@@ -148,23 +107,11 @@ export default function LoginPage() {
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {isSignUp ? "Create Account" : "Sign In"}
+              Sign In
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col gap-4 pt-4">
-            <div className="relative w-full">
-              <Separator />
-              <span className="absolute left-1/2 -translate-x-1/2 -top-3 bg-card px-2 text-xs text-muted-foreground">OR</span>
-            </div>
-             <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => setIsSignUp(!isSignUp)}
-            >
-                <UserPlus className="mr-2 h-4 w-4" />
-                {isSignUp ? "Already have an account? Sign In" : "Create a new account"}
-            </Button>
              <Button
                 variant="ghost"
                 className="w-full text-muted-foreground hover:text-primary"
