@@ -12,23 +12,24 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    // If the authentication state is no longer loading and there's no real user (or they are anonymous),
-    // redirect to the login page. This consolidates the check.
-    if (!isUserLoading && (!user || user.isAnonymous)) {
+    // If the authentication state is no longer loading and there's no real user,
+    // redirect to the login page.
+    if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
 
-  // Show a splash screen while loading.
+  // Show a splash screen while loading the user state.
   if (isUserLoading) {
     return <SplashScreen />;
   }
   
   // If we are authenticated, show the dashboard.
-  if (user && !user.isAnonymous) {
+  if (user) {
     return <Dashboard />;
   }
 
-  // Fallback to a loader while redirecting or if in an intermediate state.
+  // If not loading and no user, the useEffect will trigger a redirect.
+  // In the meantime, show a splash screen to prevent any content flash.
   return <SplashScreen />;
 }

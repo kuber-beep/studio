@@ -20,26 +20,28 @@ export function useUser(): UserHookResult {
   const [idTokenResult, setIdTokenResult] = useState<IdTokenResult | null>(null);
   
   useEffect(() => {
-    if (!auth) {
-      setIsLoading(false);
+    // This hook should only run on the client, where window is defined.
+    if (typeof window === 'undefined') {
       return;
     }
-
+    
     const unsubscribe = onAuthStateChanged(auth, 
       async (firebaseUser) => {
         if (firebaseUser) {
-          setUser(firebaseUser);
           try {
             const tokenResult = await firebaseUser.getIdTokenResult();
+            setUser(firebaseUser); // Set user first
             setIdTokenResult(tokenResult);
           } catch (e) {
             setError(e as Error);
+            setUser(null);
+            setIdTokenResult(null);
           }
         } else {
           setUser(null);
           setIdTokenResult(null);
         }
-        setIsLoading(false);
+        setIsLoading(false); // Set loading to false after all state is updated
       }, 
       (e) => {
         setError(e);

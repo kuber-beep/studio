@@ -27,11 +27,12 @@ export default function LoginPage() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
-  // If the user is already logged in, the main page will handle redirecting to the dashboard.
-  // We just show a splash screen here to avoid flashing the login form.
-  if (isUserLoading || user) {
-    return <SplashScreen />;
-  }
+  useEffect(() => {
+    // If the user is already logged in, redirect them to the dashboard.
+    if (!isUserLoading && user) {
+      router.push('/');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,6 +97,18 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+  
+  // Show a splash screen while the auth state is loading to prevent form flash
+  if (isUserLoading) {
+    return <SplashScreen />;
+  }
+
+  // If user is logged in, useEffect will redirect. In the meantime, we can show a splash screen.
+  // This also handles the case where the user is already logged in when they navigate to this page.
+  if (user) {
+    return <SplashScreen />;
+  }
+
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
