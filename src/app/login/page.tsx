@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,8 +18,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
+  const { user, isUserLoading } = useUser();
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    // If the user is already logged in (and not anonymous), redirect them to the dashboard.
+    if (!isUserLoading && user && !user.isAnonymous) {
+      router.push('/');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,6 +52,16 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+  
+  // If user state is loading, or if the user is logged in, show a blank screen or a loader
+  // to prevent the login form from flashing.
+  if (isUserLoading || (user && !user.isAnonymous)) {
+    return (
+        <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-4">

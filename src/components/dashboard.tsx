@@ -214,7 +214,7 @@ export function Dashboard() {
         return;
     }
 
-    if (code === "828779") {
+    if (code === "964338") {
       try {
         await updateDoc(userDocRef, { isActivated: true });
         setActivationDialogOpen(false);
@@ -547,5 +547,6 @@ export function Dashboard() {
        />
     </div>
   );
+}
 
     
