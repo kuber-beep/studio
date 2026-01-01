@@ -31,6 +31,14 @@
           "type": "string",
           "description": "The date and time the user registered.",
           "format": "date-time"
+        },
+        "isActivated": {
+            "type": "boolean",
+            "description": "Indicates if the user's account has been activated."
+        },
+        "activationCode": {
+            "type": "string",
+            "description": "The unique code required to activate the user's account."
         }
       },
       "required": [
@@ -39,7 +47,9 @@
         "email",
         "firstName",
         "lastName",
-        "registrationDate"
+        "registrationDate",
+        "isActivated",
+        "activationCode"
       ]
     },
     "SavingsAccount": {

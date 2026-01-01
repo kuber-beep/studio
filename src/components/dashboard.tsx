@@ -11,7 +11,7 @@ import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianR
 import { Button, buttonVariants } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
-import { useAuth, useFirestore } from "@/firebase";
+import { useAuth, useFirestore, useMemoFirebase } from "@/firebase";
 import { useUser } from "@/firebase";
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -20,8 +20,9 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { QrUploadDialog } from "./qr-upload-dialog";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { doc, setDoc, getDoc, onSnapshot } from "firebase/firestore";
+import { doc, setDoc, getDoc, onSnapshot, updateDoc } from "firebase/firestore";
 import { PaymentGatewayDialog } from "./payment-gateway-dialog";
+import { useDoc } from "@/firebase/firestore/use-doc";
 
 
 export type AccountDetails = {
@@ -37,6 +38,11 @@ export type AccountDetails = {
   expiryDate?: string;
   cvv?: string;
   qrCodeUrl?: string;
+};
+
+type UserProfile = {
+    isActivated: boolean;
+    activationCode: string;
 };
 
 const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = [
@@ -63,7 +69,6 @@ export function Dashboard() {
   const [activeView, setActiveView] = useState<"dashboard" | "history">("dashboard");
   const [isFundWithdrawalOpen, setFundWithdrawalOpen] = useState(false);
   const [selectedFundType, setSelectedFundType] = useState("");
-  const [isActivated, setIsActivated] = useState(false);
   const [isActivationDialogOpen, setActivationDialogOpen] = useState(false);
   const [buttonShuffler, setButtonShuffler] = useState(initialButtonVariants);
   const [isQrUploadDialogOpen, setQrUploadDialogOpen] = useState(false);
@@ -75,6 +80,14 @@ export function Dashboard() {
   const firestore = useFirestore();
   const { user } = useUser();
   const { toast } = useToast();
+
+  const userDocRef = useMemoFirebase(
+    () => (user ? doc(firestore, "users", user.uid) : null),
+    [firestore, user]
+  );
+  const { data: userProfile, isLoading: isUserDocLoading } = useDoc<UserProfile>(userDocRef);
+
+  const isActivated = userProfile?.isActivated ?? false;
 
    useEffect(() => {
     // Load account details from local storage on component mount
@@ -183,14 +196,32 @@ export function Dashboard() {
     }
   };
   
-  const handleActivation = (code: string) => {
-    if (code === "828779") {
-      setIsActivated(true);
-      setActivationDialogOpen(false);
-      toast({
-        title: "Activation Successful",
-        description: "All features have been unlocked.",
-      });
+  const handleActivation = async (code: string) => {
+    if (!userDocRef || !userProfile) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "User data not loaded yet. Please try again in a moment.",
+        });
+        return;
+    }
+
+    if (code === userProfile.activationCode) {
+      try {
+        await updateDoc(userDocRef, { isActivated: true });
+        setActivationDialogOpen(false);
+        toast({
+          title: "Activation Successful",
+          description: "All features have been unlocked.",
+        });
+      } catch (error) {
+        console.error("Activation update failed:", error);
+        toast({
+            variant: "destructive",
+            title: "Activation Failed",
+            description: "Could not update your activation status. Please try again.",
+        });
+      }
     } else {
       toast({
         variant: "destructive",

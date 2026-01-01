@@ -12,12 +12,15 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { User as UserIcon, Lock, Wallet, Loader2, LifeBuoy } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useUser();
@@ -32,18 +35,56 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      // First, try to sign in
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: 'Login Successful',
         description: 'You will be redirected to the dashboard.',
       });
+      
     } catch (error: any) {
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+        // If user doesn't exist, create a new account
+        try {
+          const newUserCredential = await createUserWithEmailAndPassword(auth, email, password);
+          const newUser = newUserCredential.user;
+
+          // Create a corresponding user document in Firestore
+          const userDocRef = doc(firestore, "users", newUser.uid);
+          
+          await setDoc(userDocRef, {
+            id: newUser.uid,
+            email: newUser.email,
+            username: newUser.email, // Default username to email
+            firstName: '',
+            lastName: '',
+            registrationDate: new Date().toISOString(),
+            isActivated: false,
+            activationCode: Math.random().toString(36).substring(2, 8).toUpperCase(), // Random 6-char code
+          });
+
+          toast({
+            title: 'Account Created',
+            description: 'Your new account has been successfully created.',
+          });
+
+        } catch (signUpError: any) {
+            console.error('Sign-up Error:', signUpError);
+            toast({
+              variant: 'destructive',
+              title: 'Registration Failed',
+              description: signUpError.message || 'Could not create your account.',
+            });
+        }
+      } else {
+        // Handle other login errors
         console.error('Login Error:', error);
         toast({
           variant: 'destructive',
           title: 'Login Failed',
           description: error.message || 'An unexpected error occurred.',
         });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -59,23 +100,23 @@ export default function LoginPage() {
             KUBER PANEL
           </h1>
         </div>
-        <p className="text-muted-foreground">Welcome. Please sign in to continue.</p>
+        <p className="text-muted-foreground">Welcome. Please sign in or create an account to continue.</p>
       </div>
       <Card className="w-full max-w-sm shadow-xl">
         <CardHeader>
-          <CardTitle className="text-2xl">Sign In</CardTitle>
+          <CardTitle className="text-2xl">Sign In / Sign Up</CardTitle>
           <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleAuthAction} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">User ID</Label>
+              <Label htmlFor="email">User ID (Email)</Label>
               <div className="relative">
                 <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
-                  placeholder="Enter your User ID"
+                  placeholder="Enter your email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -100,7 +141,7 @@ export default function LoginPage() {
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {isLoading ? 'Processing...' : 'Sign In'}
+              {isLoading ? 'Processing...' : 'Sign In / Sign Up'}
             </Button>
           </form>
         </CardContent>

@@ -16,7 +16,7 @@
  *   user's UID against the '{userId}' wildcard in the document path.
  *
  * Denormalization for Authorization: The data model is designed to avoid costly 'get()' calls
- * in rules. By nesting user-specific data, we can rely entirely on the path for authorization
+ * in rules. By nesting user-specific data, we can rely on the path for authorization
  * checks, which is highly efficient. Furthermore, documents like 'SavingsAccount' contain a
  * denormalized 'userId' field to enforce relational integrity during create and update operations.
  *
@@ -70,6 +70,25 @@ service cloud.firestore {
     }
 
     /**
+     * Ensures that the activationCode is a string and isActivated is a boolean.
+     */
+    function hasValidActivationFields() {
+      let data = request.resource.data;
+      return data.activationCode is string && data.isActivated is bool;
+    }
+
+    /**
+     * Allows a user to update their own activation status, but not the code itself
+     * once it's set.
+     */
+    function isActivationUpdateValid() {
+        let incomingData = request.resource.data;
+        let existingData = resource.data;
+        // The activation code cannot be changed once set.
+        return incomingData.activationCode == existingData.activationCode;
+    }
+
+    /**
      * Ensures the incoming 'userId' foreign key matches the path on creation.
      */
     function isChildDocumentUserIdConsistentOnCreate(userId) {
@@ -99,8 +118,8 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false; // CRITICAL: Prevents scraping all users.
-      allow create: if isOwner(userId) && isUserDocumentIdConsistentOnCreate(userId);
-      allow update: if isExistingOwner(userId) && isUserDocumentIdImmutable();
+      allow create: if isOwner(userId) && isUserDocumentIdConsistentOnCreate(userId) && hasValidActivationFields();
+      allow update: if isExistingOwner(userId) && isUserDocumentIdImmutable() && hasValidActivationFields() && isActivationUpdateValid();
       allow delete: if isExistingOwner(userId);
 
       /**
