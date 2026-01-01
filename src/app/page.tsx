@@ -11,18 +11,13 @@ export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    if (!isUserLoading && (!user || user.isAnonymous)) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user) {
+  if (isUserLoading || !user || user.isAnonymous) {
     return <SplashScreen />;
-  }
-  
-  if (user.isAnonymous) {
-      router.push('/login');
-      return <SplashScreen />;
   }
 
   return <Dashboard />;

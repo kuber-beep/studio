@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { User as UserIcon, Lock, Wallet, Loader2, LifeBuoy } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 
 export default function LoginPage() {
@@ -36,15 +36,16 @@ export default function LoginPage() {
 
     try {
       // First, try to sign in
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: 'Login Successful',
         description: 'You will be redirected to the dashboard.',
       });
+      router.push('/');
       
     } catch (error: any) {
       if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-        // If user doesn't exist, create a new account
+        // If user doesn't exist or credentials are for a new user, create a new account
         try {
           const newUserCredential = await createUserWithEmailAndPassword(auth, email, password);
           const newUser = newUserCredential.user;
@@ -67,6 +68,7 @@ export default function LoginPage() {
             title: 'Account Created',
             description: 'Your new account has been successfully created.',
           });
+          router.push('/');
 
         } catch (signUpError: any) {
             console.error('Sign-up Error:', signUpError);
