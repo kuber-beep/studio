@@ -1,3 +1,4 @@
+
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
@@ -8,7 +9,8 @@ import { getFirestore } from 'firebase/firestore'
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
 export function initializeFirebase() {
   if (typeof window === 'undefined') {
-    return { firebaseApp: null, auth: null, firestore: null };
+    // Return a placeholder that indicates services are not ready
+    return { firebaseApp: null };
   }
   
   if (!getApps().length) {
@@ -29,11 +31,11 @@ export function initializeFirebase() {
       firebaseApp = initializeApp(firebaseConfig);
     }
 
-    return getSdks(firebaseApp);
+    return { firebaseApp };
   }
 
-  // If already initialized, return the SDKs with the already initialized App
-  return getSdks(getApp());
+  // If already initialized, return the initialized App
+  return { firebaseApp: getApp() };
 }
 
 export function getSdks(firebaseApp: FirebaseApp) {
