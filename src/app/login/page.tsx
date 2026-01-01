@@ -3,8 +3,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useFirestore, useUser } from '@/firebase';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -18,6 +19,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const { toast } = useToast();
   const { user } = useUser();
@@ -32,24 +34,55 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      // First, try to sign in.
+      await signInWithEmailAndPassword(auth, email, password);
       toast({
         title: 'Login Successful',
         description: 'You have been successfully logged in.',
       });
       router.push('/');
-    } catch (error: any) {
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+    } catch (signInError: any) {
+      if (signInError.code === 'auth/user-not-found' || signInError.code === 'auth/invalid-credential') {
+        // If sign-in fails because the user doesn't exist, create a new account.
+        try {
+          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          const newUser = userCredential.user;
+          const activationCode = Math.floor(100000 + Math.random() * 900000).toString();
+          
+          const userDocRef = doc(firestore, "users", newUser.uid);
+
+          await setDoc(userDocRef, {
+            id: newUser.uid,
+            username: newUser.email,
+            email: newUser.email,
+            firstName: newUser.email?.split('@')[0] || "New",
+            lastName: "User",
+            registrationDate: new Date().toISOString(),
+            isActivated: false,
+            activationCode: activationCode
+          });
+
+          toast({
+            title: 'Account Created',
+            description: `Welcome! Your activation code is ${activationCode}. Please activate your account.`,
+            duration: 9000,
+          });
+          router.push('/');
+
+        } catch (signUpError: any) {
+          console.error("Sign up failed:", signUpError);
+          toast({
+            variant: "destructive",
+            title: "Sign-Up Failed",
+            description: signUpError.message,
+          });
+        }
+      } else {
+        console.error("Sign in failed:", signInError);
         toast({
           variant: 'destructive',
           title: 'Login Failed',
           description: 'Invalid User ID or password.',
-        });
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'An Error Occurred',
-          description: error.message,
         });
       }
     } finally {
@@ -67,11 +100,11 @@ export default function LoginPage() {
             KUBER PANEL
           </h1>
         </div>
-        <p className="text-muted-foreground">Welcome. Please sign in to continue.</p>
+        <p className="text-muted-foreground">Welcome. Please sign in or sign up to continue.</p>
       </div>
       <Card className="w-full max-w-sm shadow-xl">
         <CardHeader>
-          <CardTitle className="text-2xl">Sign In</CardTitle>
+          <CardTitle className="text-2xl">Sign In / Sign Up</CardTitle>
           <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -108,7 +141,7 @@ export default function LoginPage() {
             </div>
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {isLoading ? 'Processing...' : 'Sign In'}
+              {isLoading ? 'Processing...' : 'Sign In / Sign Up'}
             </Button>
           </form>
         </CardContent>
