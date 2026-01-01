@@ -184,7 +184,7 @@ export function Dashboard() {
   };
   
   const handleActivation = (code: string) => {
-    if (code === "272903") {
+    if (code === "828779") {
       setIsActivated(true);
       setActivationDialogOpen(false);
       toast({
@@ -450,5 +450,3 @@ export function Dashboard() {
     </div>
   );
 }
-
-    
