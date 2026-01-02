@@ -76,19 +76,6 @@ service cloud.firestore {
       let data = request.resource.data;
       return data.activationCode is string && data.isActivated is bool;
     }
-
-    /**
-     * Allows a user to update their own activation status, but not the code itself
-     * once it's set.
-     */
-    function isActivationUpdateValid() {
-        let incomingData = request.resource.data;
-        let existingData = resource.data;
-        // The activation code cannot be changed once set.
-        // The isActivated status is allowed to change.
-        return incomingData.activationCode == existingData.activationCode
-                && incomingData.isActivated != existingData.isActivated;
-    }
     
     /**
      * Allows a user to update their profile, but enforces immutability of key fields
@@ -134,7 +121,7 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false; // CRITICAL: Prevents scraping all users.
       allow create: if isOwner(userId) && isUserDocumentIdConsistentOnCreate(userId) && hasValidActivationFields();
-      allow update: if isExistingOwner(userId) && isUserDocumentIdImmutable() && hasValidActivationFields() && isProfileUpdateValid();
+      allow update: if isExistingOwner(userId) && isUserDocumentIdImmutable() && isProfileUpdateValid();
       allow delete: if isExistingOwner(userId);
 
       /**
