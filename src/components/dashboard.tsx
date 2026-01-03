@@ -25,6 +25,7 @@ import { useRouter } from "next/navigation";
 import { useCollection } from "@/firebase/firestore/use-collection";
 import { ActivationDialog } from "./activation-dialog";
 import { useDoc } from "@/firebase/firestore/use-doc";
+import { verifyActivationCode } from "@/ai/flows/verify-activation-code";
 
 
 export type AccountDetails = {
@@ -123,12 +124,13 @@ export function Dashboard() {
   }, []);
 
   const isActivated = userProfile?.isActivated ?? false;
-  const correctActivationCode = "273569";
 
   const handleActivation = async (code: string) => {
     if (!userDocRef) return;
 
-    if (code === correctActivationCode) {
+    const isValid = await verifyActivationCode(code);
+
+    if (isValid) {
       try {
         await updateDoc(userDocRef, { isActivated: true });
         toast({
