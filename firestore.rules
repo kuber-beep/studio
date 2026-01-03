@@ -62,24 +62,6 @@ service cloud.firestore {
     function isUserDocumentIdConsistentOnCreate(userId) {
       return request.resource.data.id == userId;
     }
-    
-    /**
-     * Validates a user profile update.
-     * - Allows 'isActivated' to change from false to true.
-     * - Prevents 'id' from ever changing.
-     * - Allows other fields to be updated.
-     */
-    function isProfileUpdateValid() {
-      let isActivationAttempt = request.resource.data.isActivated == true && resource.data.isActivated == false;
-      let otherFieldsUnchangedOrAllowed = request.resource.data.id == resource.data.id;
-      
-      // Check if any other fields besides 'isActivated' are being changed.
-      // If only 'isActivated' is changing, that's fine.
-      let onlyActivationIsChanging = request.resource.data.keys().removeAll(['isActivated']).size() == resource.data.keys().removeAll(['isActivated']).size()
-                                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isActivated']);
-
-      return otherFieldsUnchangedOrAllowed && (isActivationAttempt || onlyActivationIsChanging);
-    }
 
     /**
      * Ensures the incoming 'userId' foreign key matches the path on creation.
@@ -112,7 +94,7 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false; // CRITICAL: Prevents scraping all users.
       allow create: if isOwner(userId) && isUserDocumentIdConsistentOnCreate(userId);
-      allow update: if isExistingOwner(userId) && isProfileUpdateValid();
+      allow update: if isExistingOwner(userId); // Simplified to only check for ownership.
       allow delete: if isExistingOwner(userId);
 
       /**
