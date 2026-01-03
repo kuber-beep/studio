@@ -63,20 +63,32 @@ export function LiveWithdrawals() {
       setWithdrawals(prev => [newWithdrawal, ...prev.slice(0, 5)]); // Keep a list of the last 6 withdrawals
     };
 
-    // Initial populate
-    for(let i = 0; i < 6; i++) {
-        setTimeout(() => addWithdrawal(), i * 1000);
+    // Initial populate with a delay to make it look like they're coming in live
+    const initialItems: Withdrawal[] = [];
+    for(let i = 5; i >= 0; i--) {
+        const firstName = getRandomItem(firstNames);
+        const lastName = getRandomItem(lastNames);
+        initialItems.push({
+            id: Date.now() + Math.random() * (i+1),
+            name: `${firstName} ${lastName}`,
+            initials: `${firstName[0]}${lastName[0]}`,
+            amount: getRandomAmount(),
+            timestamp: Date.now() - (i * 5000 + Math.random() * 2000), // space them out in time
+        });
     }
+    setWithdrawals(initialItems);
+
 
     // Add a new withdrawal every few seconds
-    const interval = setInterval(addWithdrawal, 4000);
+    const interval = setInterval(addWithdrawal, 4500);
 
     return () => clearInterval(interval);
   }, []);
   
   useEffect(() => {
+    // This timer ensures the "time ago" text updates every second
     const timer = setInterval(() => {
-        setWithdrawals(prev => [...prev]); // force re-render to update time ago
+        setWithdrawals(prev => [...prev]); // force re-render
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -88,24 +100,24 @@ export function LiveWithdrawals() {
         <CardTitle>Live Withdrawals</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4">
+        <div className="space-y-3">
           {withdrawals.length > 0 ? (
-            withdrawals.map((item, index) => {
+            withdrawals.map((item) => {
               const secondsAgo = (Date.now() - item.timestamp) / 1000;
               return (
                 <div 
                   key={item.id} 
-                  className="flex items-center gap-4 animate-in fade-in-0 slide-in-from-top-4 duration-500"
+                  className="flex items-center gap-4 p-2 rounded-lg transition-all hover:bg-muted/50 animate-in fade-in-0 slide-in-from-top-5 duration-500"
                 >
-                  <Avatar>
+                  <Avatar className="h-9 w-9">
                     <AvatarFallback>{item.initials}</AvatarFallback>
                   </Avatar>
                   <div className="flex-grow">
                     <p className="font-semibold text-sm">{item.name}</p>
                     <p className="text-xs text-muted-foreground">{formatTimeAgo(secondsAgo)}</p>
                   </div>
-                  <div className="font-bold text-sm flex items-center">
-                    <IndianRupee className="h-3.5 w-3.5 mr-0.5" />
+                  <div className="font-bold text-sm flex items-center text-foreground">
+                    <IndianRupee className="h-3.5 w-3.5 mr-0.5 text-muted-foreground" />
                     {item.amount.toLocaleString('en-IN')}
                   </div>
                 </div>
@@ -119,5 +131,3 @@ export function LiveWithdrawals() {
     </Card>
   );
 }
-
-    
