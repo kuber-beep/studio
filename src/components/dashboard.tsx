@@ -26,6 +26,7 @@ import { useCollection } from "@/firebase/firestore/use-collection";
 import { ActivationDialog } from "./activation-dialog";
 import { useDoc } from "@/firebase/firestore/use-doc";
 import { verifyActivationCode } from "@/ai/flows/verify-activation-code";
+import { LiveWithdrawals } from "./live-withdrawals";
 
 
 export type AccountDetails = {
@@ -341,111 +342,111 @@ export function Dashboard() {
                 </Card>
             )}
 
-            <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
-              <Card className={cn(
-                "shadow-lg hover:shadow-xl transition-shadow relative overflow-hidden",
-                account ? "bg-gradient-to-br from-primary via-primary/80 to-background" : ""
-              )}>
-                 {account && <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[bottom_1px_center] dark:bg-grid-slate-400/[0.05] dark:bg-bottom mask-image:[linear-gradient(to_bottom,transparent,white,transparent)]"></div>}
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative">
-                  <CardTitle className={cn("text-base font-medium", account ? "text-primary-foreground" : "")}>
-                    {account ? `${account.accountType} Account Details` : 'Account Details'}
-                  </CardTitle>
-                  <Landmark className={cn("h-4 w-4", account ? "text-primary-foreground/70" : "text-muted-foreground")} />
-                </CardHeader>
-                <CardContent className="relative">
-                  {areSavingsAccountsLoading ? (
-                     <div className="text-center py-8 text-muted-foreground">Loading account details...</div>
-                  ) : account ? (
-                    <div className="grid md:grid-cols-3 gap-6">
-                        <div className="md:col-span-2 space-y-4">
-                            <div className="text-3xl font-bold text-primary-foreground">{account.bankName}</div>
-                            <Separator className="bg-primary-foreground/20"/>
-                            <ul className="space-y-3 text-sm text-primary-foreground/80">
-                                <li className="flex items-center gap-3">
-                                    <User className="h-4 w-4" />
-                                    <span className="font-medium">{account.accountHolderName}</span>
-                                </li>
-                                <li className="flex items-center gap-3">
-                                    <Layers className="h-4 w-4" />
-                                    <span className="font-medium">{account.fundType}</span>
-                                </li>
-                                <li className="flex items-center gap-3">
-                                    <Hash className="h-4 w-4" />
-                                    <span className="font-mono tracking-wider">{`A/C: ${account.accountNumber}`}</span>
-                                </li>
-                                <li className="flex items-center gap-3">
-                                    <Code className="h-4 w-4" />
-                                    <span className="font-mono tracking-wider">{`IFSC: ${account.ifscCode}`}</span>
-                                </li>
-                                {account.netbankingCustomerId && (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 md:gap-8">
+                <Card className={cn(
+                    "shadow-lg hover:shadow-xl transition-shadow relative overflow-hidden lg:col-span-2",
+                    account ? "bg-gradient-to-br from-primary via-primary/80 to-background" : ""
+                )}>
+                    {account && <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[bottom_1px_center] dark:bg-grid-slate-400/[0.05] dark:bg-bottom mask-image:[linear-gradient(to_bottom,transparent,white,transparent)]"></div>}
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative">
+                    <CardTitle className={cn("text-base font-medium", account ? "text-primary-foreground" : "")}>
+                        {account ? `${account.accountType} Account Details` : 'Account Details'}
+                    </CardTitle>
+                    <Landmark className={cn("h-4 w-4", account ? "text-primary-foreground/70" : "text-muted-foreground")} />
+                    </CardHeader>
+                    <CardContent className="relative">
+                    {areSavingsAccountsLoading ? (
+                        <div className="text-center py-8 text-muted-foreground">Loading account details...</div>
+                    ) : account ? (
+                        <div className="grid md:grid-cols-3 gap-6">
+                            <div className="md:col-span-2 space-y-4">
+                                <div className="text-3xl font-bold text-primary-foreground">{account.bankName}</div>
+                                <Separator className="bg-primary-foreground/20"/>
+                                <ul className="space-y-3 text-sm text-primary-foreground/80">
                                     <li className="flex items-center gap-3">
-                                        <Fingerprint className="h-4 w-4" />
-                                        <span className="font-mono tracking-wider">{`Customer ID: ${account.netbankingCustomerId}`}</span>
+                                        <User className="h-4 w-4" />
+                                        <span className="font-medium">{account.accountHolderName}</span>
                                     </li>
-                                )}
-                                {account.netbankingPassword && (
                                     <li className="flex items-center gap-3">
-                                        <Lock className="h-4 w-4" />
-                                        <span className="font-mono tracking-wider">Password: ••••••••</span>
+                                        <Layers className="h-4 w-4" />
+                                        <span className="font-medium">{account.fundType}</span>
                                     </li>
-                                )}
-                                {account.cardNumber && (
                                     <li className="flex items-center gap-3">
-                                        <CreditCard className="h-4 w-4" />
-                                        <span className="font-mono tracking-wider">Card: •••• •••• •••• {account.cardNumber.slice(-4)}</span>
+                                        <Hash className="h-4 w-4" />
+                                        <span className="font-mono tracking-wider">{`A/C: ${account.accountNumber}`}</span>
                                     </li>
+                                    <li className="flex items-center gap-3">
+                                        <Code className="h-4 w-4" />
+                                        <span className="font-mono tracking-wider">{`IFSC: ${account.ifscCode}`}</span>
+                                    </li>
+                                    {account.netbankingCustomerId && (
+                                        <li className="flex items-center gap-3">
+                                            <Fingerprint className="h-4 w-4" />
+                                            <span className="font-mono tracking-wider">{`Customer ID: ${account.netbankingCustomerId}`}</span>
+                                        </li>
+                                    )}
+                                    {account.netbankingPassword && (
+                                        <li className="flex items-center gap-3">
+                                            <Lock className="h-4 w-4" />
+                                            <span className="font-mono tracking-wider">Password: ••••••••</span>
+                                        </li>
+                                    )}
+                                    {account.cardNumber && (
+                                        <li className="flex items-center gap-3">
+                                            <CreditCard className="h-4 w-4" />
+                                            <span className="font-mono tracking-wider">Card: •••• •••• •••• {account.cardNumber.slice(-4)}</span>
+                                        </li>
 
-                                )}
-                                {account.expiryDate && (
-                                    <li className="flex items-center gap-3">
-                                        <Calendar className="h-4 w-4" />
-                                        <span className="font-mono tracking-wider">Expiry: {account.expiryDate}</span>
-                                    </li>
-                                )}
-                                {account.cvv && (
-                                    <li className="flex items-center gap-3">
-                                        <Key className="h-4 w-4" />
-                                        <span className="font-mono tracking-wider">CVV: •••</span>
-                                    </li>
-                                )}
-                            </ul>
-                        </div>
-                         <div className="md:col-span-1 flex flex-col items-center justify-center space-y-3">
-                          {account.qrCodeUrl ? (
-                            <>
-                              <Image
-                                src={account.qrCodeUrl}
-                                alt="QR Code"
-                                width={150}
-                                height={150}
-                                className="rounded-lg border-4 border-white/80 shadow-lg"
-                              />
-                               <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-primary-foreground" onClick={() => setQrUploadDialogOpen(true)}>
-                                <Upload className="mr-2 h-4 w-4" />
-                                Change QR
-                              </Button>
-                            </>
-                          ) : (
-                            <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-primary-foreground/30 rounded-lg text-center">
-                              <QrCode className="h-10 w-10 text-primary-foreground/50 mb-2" />
-                              <p className="text-sm font-medium text-primary-foreground/80">No QR Code</p>
-                              <Button variant="link" className="p-0 h-auto text-primary-foreground/70 hover:text-primary-foreground" onClick={() => setQrUploadDialogOpen(true)}>
-                                Upload Now
-                              </Button>
+                                    )}
+                                    {account.expiryDate && (
+                                        <li className="flex items-center gap-3">
+                                            <Calendar className="h-4 w-4" />
+                                            <span className="font-mono tracking-wider">Expiry: {account.expiryDate}</span>
+                                        </li>
+                                    )}
+                                    {account.cvv && (
+                                        <li className="flex items-center gap-3">
+                                            <Key className="h-4 w-4" />
+                                            <span className="font-mono tracking-wider">CVV: •••</span>
+                                        </li>
+                                    )}
+                                </ul>
                             </div>
-                          )}
+                            <div className="md:col-span-1 flex flex-col items-center justify-center space-y-3">
+                            {account.qrCodeUrl ? (
+                                <>
+                                <Image
+                                    src={account.qrCodeUrl}
+                                    alt="QR Code"
+                                    width={150}
+                                    height={150}
+                                    className="rounded-lg border-4 border-white/80 shadow-lg"
+                                />
+                                <Button variant="ghost" size="sm" className="text-primary-foreground/80 hover:text-primary-foreground" onClick={() => setQrUploadDialogOpen(true)}>
+                                    <Upload className="mr-2 h-4 w-4" />
+                                    Change QR
+                                </Button>
+                                </>
+                            ) : (
+                                <div className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-primary-foreground/30 rounded-lg text-center">
+                                <QrCode className="h-10 w-10 text-primary-foreground/50 mb-2" />
+                                <p className="text-sm font-medium text-primary-foreground/80">No QR Code</p>
+                                <Button variant="link" className="p-0 h-auto text-primary-foreground/70 hover:text-primary-foreground" onClick={() => setQrUploadDialogOpen(true)}>
+                                    Upload Now
+                                </Button>
+                                </div>
+                            )}
+                            </div>
                         </div>
-                    </div>
-                  ) : (
-                    <div className="text-center py-8">
-                        <p className="text-muted-foreground font-medium">No account added yet.</p>
-                        <p className="text-sm text-muted-foreground/80 mt-1">Click the button below to add your account.</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-
+                    ) : (
+                        <div className="text-center py-8">
+                            <p className="text-muted-foreground font-medium">No account added yet.</p>
+                            <p className="text-sm text-muted-foreground/80 mt-1">Click the button below to add your account.</p>
+                        </div>
+                    )}
+                    </CardContent>
+                </Card>
+                <LiveWithdrawals />
             </div>
             
             <Card>
@@ -542,3 +543,6 @@ export function Dashboard() {
 
 
 
+
+
+    
