@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser, useFirestore } from '@/firebase';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { doc, setDoc } from "firebase/firestore"; 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,46 +39,12 @@ export default function LoginPage() {
       // Force a full-page reload to ensure auth state is properly propagated
       window.location.href = '/';
     } catch (error: any) {
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-        // If user not found, try to create a new account
-        try {
-          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-          const newUser = userCredential.user;
-
-          // Create user document in Firestore
-          await setDoc(doc(firestore, "users", newUser.uid), {
-            id: newUser.uid,
-            email: newUser.email,
-            username: newUser.email, // Default username to email
-            firstName: '', // Default empty
-            lastName: '', // Default empty
-            registrationDate: new Date().toISOString(),
-            isActivated: false,
-          });
-          
-          toast({
-            title: 'Account Created',
-            description: 'Your account has been created. Please log in.',
-          });
-          // Force a full-page reload to ensure auth state is properly propagated
-          window.location.href = '/';
-
-        } catch (createError: any) {
-          console.error("Account creation failed:", createError);
-          toast({
-            variant: 'destructive',
-            title: 'Sign-up Failed',
-            description: createError.message || 'Could not create a new account.',
-          });
-        }
-      } else {
-        console.error("Sign in failed:", error);
-        toast({
-          variant: 'destructive',
-          title: 'Login Failed',
-          description: 'Invalid User ID or password. Please check your credentials and try again.',
-        });
-      }
+      console.error("Sign in failed:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: 'Invalid User ID or password. Please check your credentials and try again.',
+      });
     } finally {
       setIsLoading(false);
     }
