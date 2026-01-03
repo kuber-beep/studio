@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef } from "react";
@@ -26,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { IndianRupee, Loader2, Upload, QrCode, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
+import { MASTER_DEPOSIT_QR_CODE_URL } from "@/lib/app-config";
 
 const formSchema = z.object({
   amount: z.coerce.number().positive({ message: "Amount must be positive." }).min(100, { message: "Minimum deposit is ₹100." }),
@@ -38,10 +38,9 @@ type PaymentGatewayDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDeposit: (amount: number) => void;
-  qrCodeUrl: string | null;
 };
 
-export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl }: PaymentGatewayDialogProps) {
+export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentGatewayDialogProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -109,11 +108,11 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl 
           </DialogDescription>
         </DialogHeader>
         
-        {qrCodeUrl ? (
+        {MASTER_DEPOSIT_QR_CODE_URL ? (
           <>
             <div className="flex justify-center p-4 bg-muted rounded-lg">
               <Image 
-                src={qrCodeUrl} 
+                src={MASTER_DEPOSIT_QR_CODE_URL}
                 alt="Payment QR Code"
                 width={250}
                 height={250}
@@ -188,7 +187,7 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl 
             <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
                 <Info className="h-10 w-10 mb-4" />
                 <p className="font-semibold">QR Code Not Available</p>
-                <p className="text-sm">Please add a bank account and upload a QR code in the dashboard to enable deposits.</p>
+                <p className="text-sm">The deposit QR code has not been configured by the administrator.</p>
                  <DialogFooter className="pt-6">
                     <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
                 </DialogFooter>
