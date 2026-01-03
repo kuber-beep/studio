@@ -112,13 +112,13 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
         <ScrollArea className="-mx-6 px-6">
           {MASTER_DEPOSIT_QR_CODE_URL ? (
             <>
-              <div className="flex justify-center p-4 bg-muted rounded-lg">
+              <div className="relative flex justify-center p-2 bg-gradient-to-br from-primary/10 via-background to-background rounded-lg animate-button-glow">
                 <Image 
                   src={MASTER_DEPOSIT_QR_CODE_URL}
                   alt="Payment QR Code"
                   width={250}
                   height={250}
-                  className="rounded-md border-2 border-border"
+                  className="rounded-md border-4 border-white/10 shadow-lg"
                 />
               </div>
 
