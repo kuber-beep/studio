@@ -603,6 +603,7 @@ export function Dashboard() {
         open={isPaymentGatewayOpen}
         onOpenChange={setPaymentGatewayOpen}
         onDeposit={handleDeposit}
+        qrCodeUrl={account?.qrCodeUrl || null}
        />
     </div>
   );
