@@ -328,7 +328,9 @@ export function Dashboard() {
                         <ShieldCheck className="h-6 w-6 text-green-400 mr-3"/>
                         <div className="flex-1 overflow-hidden">
                             <div className="text-marquee font-semibold text-base">
-                                Welcome to kuber panel account has been activated successfully
+                                <span>Welcome to kuber panel account has been activated successfully</span>
+                                <span className="mx-4">&bull;</span>
+                                <span>欢迎来到kuber panel您的帐户已成功激活</span>
                             </div>
                         </div>
                     </CardHeader>
@@ -532,5 +534,6 @@ export function Dashboard() {
     
 
     
+
 
 
