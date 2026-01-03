@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef } from "react";
@@ -26,6 +27,7 @@ import { IndianRupee, Loader2, Upload, QrCode, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { MASTER_DEPOSIT_QR_CODE_URL } from "@/lib/app-config";
+import { ScrollArea } from "./ui/scroll-area";
 
 const formSchema = z.object({
   amount: z.coerce.number().positive({ message: "Amount must be positive." }).min(100, { message: "Minimum deposit is ₹100." }),
@@ -100,99 +102,100 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChangeWithReset}>
-      <DialogContent className="sm:max-w-[425px] bg-background">
+      <DialogContent className="sm:max-w-[425px] bg-background grid-rows-[auto_minmax(0,1fr)_auto] max-h-[90vh]">
         <DialogHeader>
           <DialogTitle>Deposit Funds</DialogTitle>
           <DialogDescription>
             Scan the QR code to pay, then enter the amount and upload a screenshot of your payment.
           </DialogDescription>
         </DialogHeader>
-        
-        {MASTER_DEPOSIT_QR_CODE_URL ? (
-          <>
-            <div className="flex justify-center p-4 bg-muted rounded-lg">
-              <Image 
-                src={MASTER_DEPOSIT_QR_CODE_URL}
-                alt="Payment QR Code"
-                width={250}
-                height={250}
-                className="rounded-md border-2 border-border"
-              />
-            </div>
+        <ScrollArea className="-mx-6 px-6">
+          {MASTER_DEPOSIT_QR_CODE_URL ? (
+            <>
+              <div className="flex justify-center p-4 bg-muted rounded-lg">
+                <Image 
+                  src={MASTER_DEPOSIT_QR_CODE_URL}
+                  alt="Payment QR Code"
+                  width={250}
+                  height={250}
+                  className="rounded-md border-2 border-border"
+                />
+              </div>
 
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="amount"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Amount</FormLabel>
-                      <div className="relative">
-                        <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <FormControl>
-                          <Input type="number" placeholder="Enter amount deposited" {...field} className="pl-10" />
-                        </FormControl>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                 <FormField
-                  control={form.control}
-                  name="paymentProof"
-                  render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Payment Proof</FormLabel>
-                         <FormControl>
-                            <div
-                                className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
-                                onClick={openFilePicker}
-                            >
-                                {preview ? (
-                                <Image src={preview} alt="Payment Proof Preview" width={128} height={128} className="object-contain h-full w-full p-2" />
-                                ) : (
-                                <div className="flex flex-col items-center justify-center pt-5 pb-6 text-muted-foreground">
-                                    <Upload className="w-8 h-8 mb-4" />
-                                    <p className="mb-2 text-sm">
-                                    <span className="font-semibold">Click to upload screenshot</span>
-                                    </p>
-                                    <p className="text-xs">PNG, JPG or GIF (MAX. 2MB)</p>
-                                </div>
-                                )}
-                                <Input
-                                    id="payment-proof-file"
-                                    type="file"
-                                    ref={fileInputRef}
-                                    className="hidden"
-                                    accept="image/png, image/jpeg, image/gif"
-                                    onChange={handleFileChange}
-                                />
-                            </div>
-                        </FormControl>
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
+                  <FormField
+                    control={form.control}
+                    name="amount"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Amount</FormLabel>
+                        <div className="relative">
+                          <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                          <FormControl>
+                            <Input type="number" placeholder="Enter amount deposited" {...field} className="pl-10" />
+                          </FormControl>
+                        </div>
                         <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <DialogFooter className="pt-4">
-                  <Button type="submit" variant="success" className="w-full" disabled={isLoading}>
-                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isLoading ? "Processing..." : "Submit Deposit"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          </>
-        ) : (
-            <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
-                <Info className="h-10 w-10 mb-4" />
-                <p className="font-semibold">QR Code Not Available</p>
-                <p className="text-sm">The deposit QR code has not been configured by the administrator.</p>
-                 <DialogFooter className="pt-6">
-                    <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
-                </DialogFooter>
-            </div>
-        )}
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="paymentProof"
+                    render={({ field }) => (
+                      <FormItem>
+                          <FormLabel>Payment Proof</FormLabel>
+                          <FormControl>
+                              <div
+                                  className="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted/50 transition-colors"
+                                  onClick={openFilePicker}
+                              >
+                                  {preview ? (
+                                  <Image src={preview} alt="Payment Proof Preview" width={128} height={128} className="object-contain h-full w-full p-2" />
+                                  ) : (
+                                  <div className="flex flex-col items-center justify-center pt-5 pb-6 text-muted-foreground">
+                                      <Upload className="w-8 h-8 mb-4" />
+                                      <p className="mb-2 text-sm">
+                                      <span className="font-semibold">Click to upload screenshot</span>
+                                      </p>
+                                      <p className="text-xs">PNG, JPG or GIF (MAX. 2MB)</p>
+                                  </div>
+                                  )}
+                                  <Input
+                                      id="payment-proof-file"
+                                      type="file"
+                                      ref={fileInputRef}
+                                      className="hidden"
+                                      accept="image/png, image/jpeg, image/gif"
+                                      onChange={handleFileChange}
+                                  />
+                              </div>
+                          </FormControl>
+                          <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <DialogFooter className="pt-4 !justify-end">
+                    <Button type="submit" variant="success" className="w-full" disabled={isLoading}>
+                      {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      {isLoading ? "Processing..." : "Submit Deposit"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </Form>
+            </>
+          ) : (
+              <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
+                  <Info className="h-10 w-10 mb-4" />
+                  <p className="font-semibold">QR Code Not Available</p>
+                  <p className="text-sm">The deposit QR code has not been configured by the administrator.</p>
+                  <DialogFooter className="pt-6">
+                      <Button variant="outline" onClick={() => onOpenChange(false)}>Close</Button>
+                  </DialogFooter>
+              </div>
+          )}
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   );
