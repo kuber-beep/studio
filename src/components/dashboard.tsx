@@ -270,11 +270,6 @@ export function Dashboard() {
 
   const handleActionClick = (action: () => void) => {
     if (!isActivated) {
-      toast({
-        variant: "destructive",
-        title: "Account Not Activated",
-        description: "Please activate your account to use this feature.",
-      });
       setActivationDialogOpen(true);
     } else {
       action();
@@ -381,6 +376,7 @@ export function Dashboard() {
                                         <CreditCard className="h-4 w-4" />
                                         <span className="font-mono tracking-wider">Card: •••• •••• •••• {account.cardNumber.slice(-4)}</span>
                                     </li>
+
                                 )}
                                 {account.expiryDate && (
                                     <li className="flex items-center gap-3">
