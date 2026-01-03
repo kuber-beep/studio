@@ -153,7 +153,7 @@ export function Dashboard() {
 
 
     // Add a new withdrawal every few seconds
-    const interval = setInterval(addSimulatedWithdrawal, 4500);
+    const interval = setInterval(addSimulatedWithdrawal, 4000);
 
     return () => clearInterval(interval);
   }, []);
