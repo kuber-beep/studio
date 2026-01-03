@@ -33,10 +33,6 @@
           "description": "The date and time the user registered.",
           "format": "date-time"
         },
-        "activationCode": {
-          "type": "string",
-          "description": "A code required for the user to activate their account."
-        },
         "isActivated": {
           "type": "boolean",
           "description": "Indicates whether the user has activated their account."
@@ -49,7 +45,6 @@
         "firstName",
         "lastName",
         "registrationDate",
-        "activationCode",
         "isActivated"
       ]
     },

@@ -64,12 +64,11 @@ service cloud.firestore {
     }
     
     /**
-     * Ensures the 'id' and 'activationCode' fields of a User document are immutable on update.
-     * Allows other fields, including 'isActivated', to be changed.
+     * Ensures the 'id' field of a User document is immutable on update, but allows
+     * other fields, like 'isActivated', to be changed.
      */
     function isProfileUpdateValid() {
-      return request.resource.data.id == resource.data.id
-          && request.resource.data.activationCode == resource.data.activationCode;
+      return request.resource.data.id == resource.data.id;
     }
 
     /**

@@ -54,7 +54,6 @@ export default function LoginPage() {
             lastName: '', // Default empty
             registrationDate: new Date().toISOString(),
             isActivated: false,
-            activationCode: "273569"
           });
           
           toast({

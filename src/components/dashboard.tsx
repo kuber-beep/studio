@@ -47,7 +47,6 @@ type UserProfile = {
   id: string;
   email: string;
   isActivated: boolean;
-  activationCode: string;
 };
 
 const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = [
