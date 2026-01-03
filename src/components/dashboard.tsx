@@ -15,14 +15,12 @@ import { useAuth, useFirestore, useMemoFirebase } from "@/firebase";
 import { useUser } from "@/firebase";
 import { FundWithdrawalDialog } from "./fund-withdrawal-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { ActivationDialog } from "./activation-dialog";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { QrUploadDialog } from "./qr-upload-dialog";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { doc, setDoc, getDoc, onSnapshot, updateDoc, collection } from "firebase/firestore";
 import { PaymentGatewayDialog } from "./payment-gateway-dialog";
-import { useDoc } from "@/firebase/firestore/use-doc";
 import { useRouter } from "next/navigation";
 import { useCollection } from "@/firebase/firestore/use-collection";
 
@@ -41,11 +39,6 @@ export type AccountDetails = {
   expiryDate?: string;
   cvv?: string;
   qrCodeUrl?: string;
-};
-
-type UserProfile = {
-    isActivated: boolean;
-    activationCode: string;
 };
 
 const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = [
@@ -72,7 +65,6 @@ export function Dashboard() {
   const [activeView, setActiveView] = useState<"dashboard" | "history">("dashboard");
   const [isFundWithdrawalOpen, setFundWithdrawalOpen] = useState(false);
   const [selectedFundType, setSelectedFundType] = useState("");
-  const [isActivationDialogOpen, setActivationDialogOpen] = useState(false);
   const [buttonShuffler, setButtonShuffler] = useState(initialButtonVariants);
   const [isQrUploadDialogOpen, setQrUploadDialogOpen] = useState(false);
   const [isPaymentGatewayOpen, setPaymentGatewayOpen] = useState(false);
@@ -84,12 +76,6 @@ export function Dashboard() {
   const { user } = useUser();
   const { toast } = useToast();
   const router = useRouter();
-
-  const userDocRef = useMemoFirebase(
-    () => (user ? doc(firestore, "users", user.uid) : null),
-    [firestore, user]
-  );
-  const { data: userProfile, isLoading: isUserDocLoading } = useDoc<UserProfile>(userDocRef);
 
   const savingsAccountsCollectionRef = useMemoFirebase(
     () => (user ? collection(firestore, `users/${user.uid}/savingsAccounts`) : null),
@@ -105,8 +91,6 @@ export function Dashboard() {
       setAccount(null);
     }
   }, [savingsAccounts]);
-
-  const isActivated = userProfile?.isActivated ?? false;
 
   useEffect(() => {
     const shuffleInterval = setInterval(() => {
@@ -163,15 +147,6 @@ export function Dashboard() {
       });
       return;
     }
-    if (!isActivated) {
-      toast({
-        variant: "destructive",
-        title: "Activation Required",
-        description: "Please activate your account to access this feature.",
-      });
-      setActivationDialogOpen(true);
-      return;
-    }
     setSelectedFundType(fundType);
     setFundWithdrawalOpen(true);
   };
@@ -201,41 +176,6 @@ export function Dashboard() {
   const handleSignOut = () => {
     if (auth) {
       auth.signOut();
-    }
-  };
-  
-  const handleActivation = async (code: string) => {
-    if (!userDocRef || !userProfile) {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "User data not loaded yet. Please try again in a moment.",
-        });
-        return;
-    }
-
-    if (code === "828774") {
-      try {
-        await updateDoc(userDocRef, { isActivated: true });
-        setActivationDialogOpen(false);
-        toast({
-          title: "Activation Successful",
-          description: "All features have been unlocked.",
-        });
-      } catch (error) {
-        console.error("Activation update failed:", error);
-        toast({
-            variant: "destructive",
-            title: "Activation Failed",
-            description: "Could not update your activation status. Please try again.",
-        });
-      }
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Activation Failed",
-        description: "The activation code is incorrect.",
-      });
     }
   };
   
@@ -283,41 +223,14 @@ export function Dashboard() {
   }
 
   const handleLiveTransactionClick = () => {
-    if (!isActivated) {
-      setActivationDialogOpen(true);
-      toast({
-        variant: "destructive",
-        title: "Activation Required",
-        description: "Please activate your account to access this feature.",
-      });
-      return;
-    }
     setLiveTransactionOpen(true);
   };
 
   const handleViewHistoryClick = () => {
-    if (!isActivated) {
-      setActivationDialogOpen(true);
-      toast({
-        variant: "destructive",
-        title: "Activation Required",
-        description: "Please activate your account to access this feature.",
-      });
-      return;
-    }
     setActiveView("history");
   };
 
   const handleCommissionClick = () => {
-    if (!isActivated) {
-      setActivationDialogOpen(true);
-      toast({
-        variant: "destructive",
-        title: "Activation Required",
-        description: "Please activate your account to access this feature.",
-      });
-      return;
-    }
     setCommissionDialogOpen(true);
   }
 
@@ -489,10 +402,6 @@ export function Dashboard() {
                   <Button variant={"info"} onClick={handleViewHistoryClick} className="flex-col h-24 animate-button-glow">
                       <History className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">View History</span>
                   </Button>
-                   <Button variant={buttonShuffler[8]} onClick={() => setActivationDialogOpen(true)} className="flex-col h-24 animate-button-glow">
-                      <ShieldCheck className="h-6 w-6 mb-1" />
-                      <span className="text-xs font-semibold text-center">{isActivated ? 'Activated' : 'Activate'}</span>
-                  </Button>
                   <Button variant={"special4"} onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
                     <LifeBuoy className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
@@ -529,11 +438,6 @@ export function Dashboard() {
         fundType={selectedFundType}
         onWithdraw={handleWithdrawal}
         account={account}
-      />
-      <ActivationDialog
-        open={isActivationDialogOpen}
-        onOpenChange={setActivationDialogOpen}
-        onActivate={handleActivation}
       />
        <QrUploadDialog
         open={isQrUploadDialogOpen}

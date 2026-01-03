@@ -68,26 +68,12 @@ service cloud.firestore {
     function isUserDocumentIdImmutable() {
       return request.resource.data.id == resource.data.id;
     }
-
-    /**
-     * Ensures that the activationCode is a string and isActivated is a boolean.
-     */
-    function hasValidActivationFields() {
-      let data = request.resource.data;
-      return data.activationCode is string && data.isActivated is bool;
-    }
     
     /**
-     * Allows a user to update their profile, but enforces immutability of key fields
-     * like id and activationCode.
+     * Allows a user to update their profile, but enforces immutability of the id field.
      */
     function isProfileUpdateValid() {
-        let incomingData = request.resource.data;
-        let existingData = resource.data;
-        
-        // The user ID and activation code must not be changed.
-        return incomingData.id == existingData.id &&
-               incomingData.activationCode == existingData.activationCode;
+        return request.resource.data.id == resource.data.id;
     }
 
     /**
@@ -120,8 +106,8 @@ service cloud.firestore {
     match /users/{userId} {
       allow get: if isOwner(userId);
       allow list: if false; // CRITICAL: Prevents scraping all users.
-      allow create: if isOwner(userId) && isUserDocumentIdConsistentOnCreate(userId) && hasValidActivationFields();
-      allow update: if isExistingOwner(userId) && isUserDocumentIdImmutable() && isProfileUpdateValid();
+      allow create: if isOwner(userId) && isUserDocumentIdConsistentOnCreate(userId);
+      allow update: if isExistingOwner(userId) && isProfileUpdateValid();
       allow delete: if isExistingOwner(userId);
 
       /**

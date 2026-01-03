@@ -53,8 +53,6 @@ export default function LoginPage() {
             firstName: '', // Default empty
             lastName: '', // Default empty
             registrationDate: new Date().toISOString(),
-            isActivated: false,
-            activationCode: "828774", // Hardcoded activation code
           });
           
           toast({
