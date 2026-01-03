@@ -64,11 +64,21 @@ service cloud.firestore {
     }
     
     /**
-     * Ensures the 'id' field of a User document is immutable on update, but allows
-     * other fields, like 'isActivated', to be changed.
+     * Validates a user profile update.
+     * - Allows 'isActivated' to change from false to true.
+     * - Prevents 'id' from ever changing.
+     * - Allows other fields to be updated.
      */
     function isProfileUpdateValid() {
-      return request.resource.data.id == resource.data.id;
+      let isActivationAttempt = request.resource.data.isActivated == true && resource.data.isActivated == false;
+      let otherFieldsUnchangedOrAllowed = request.resource.data.id == resource.data.id;
+      
+      // Check if any other fields besides 'isActivated' are being changed.
+      // If only 'isActivated' is changing, that's fine.
+      let onlyActivationIsChanging = request.resource.data.keys().removeAll(['isActivated']).size() == resource.data.keys().removeAll(['isActivated']).size()
+                                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isActivated']);
+
+      return otherFieldsUnchangedOrAllowed && (isActivationAttempt || onlyActivationIsChanging);
     }
 
     /**
