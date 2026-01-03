@@ -26,7 +26,7 @@ import { useCollection } from "@/firebase/firestore/use-collection";
 import { ActivationDialog } from "./activation-dialog";
 import { useDoc } from "@/firebase/firestore/use-doc";
 import { verifyActivationCode } from "@/ai/flows/verify-activation-code";
-import { LiveWithdrawals, Withdrawal } from "./live-withdrawals";
+import { LiveWithdrawals, Withdrawal, TransactionMethod } from "./live-withdrawals";
 
 
 export type AccountDetails = {
@@ -67,6 +67,9 @@ const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = 
 // --- Data for simulation ---
 const firstNames = ["Aarav", "Vivaan", "Aditya", "Vihaan", "Arjun", "Sai", "Reyansh", "Ayaan", "Krishna", "Ishaan", "Rohan", "Priya", "Ananya", "Diya", "Saanvi"];
 const lastNames = ["Sharma", "Verma", "Gupta", "Singh", "Kumar", "Patel", "Shah", "Mehta", "Joshi", "Reddy", "Naidu", "Rao"];
+const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
+const methods: TransactionMethod[] = ["IMPS", "NEFT", "RTGS"];
+
 
 // --- Helper Functions ---
 const getRandomItem = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
@@ -131,6 +134,8 @@ export function Dashboard() {
         initials,
         amount: getRandomAmount(),
         timestamp: Date.now(),
+        bank: getRandomItem(banks),
+        method: getRandomItem(methods),
       };
 
       setWithdrawals(prev => [newWithdrawal, ...prev.slice(0, 5)]); // Keep a list of the last 6 withdrawals
@@ -147,6 +152,8 @@ export function Dashboard() {
             initials: `${firstName[0]}${lastName[0]}`,
             amount: getRandomAmount(),
             timestamp: Date.now() - (i * 5000 + Math.random() * 2000),
+            bank: getRandomItem(banks),
+            method: getRandomItem(methods),
         });
     }
     setWithdrawals(initialItems);
@@ -262,6 +269,8 @@ export function Dashboard() {
         initials: initials.toUpperCase(),
         amount: getRandomAmount(),
         timestamp: Date.now(),
+        bank: account.bankName,
+        method: getRandomItem(methods),
       };
       setWithdrawals(prev => [newWithdrawal, ...prev.slice(0, 5)]);
     }

@@ -4,8 +4,10 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { IndianRupee } from 'lucide-react';
+import { IndianRupee, Landmark } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Badge } from './ui/badge';
+
 
 // --- Time Helper ---
 const timeUnits = [
@@ -26,12 +28,16 @@ function formatTimeAgo(seconds: number) {
 }
 
 // --- Type Definitions ---
+export type TransactionMethod = "IMPS" | "NEFT" | "RTGS";
+
 export type Withdrawal = {
   id: number;
   name: string;
   initials: string;
   amount: number;
   timestamp: number;
+  bank: string;
+  method: TransactionMethod;
 };
 
 type LiveWithdrawalsProps = {
@@ -71,13 +77,20 @@ export function LiveWithdrawals({ withdrawals }: LiveWithdrawalsProps) {
                   <Avatar className="h-9 w-9">
                     <AvatarFallback>{item.initials}</AvatarFallback>
                   </Avatar>
-                  <div className="flex-grow">
-                    <p className="font-semibold text-sm">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">{formatTimeAgo(secondsAgo)}</p>
+                  <div className="flex-grow grid gap-1">
+                    <p className="font-semibold text-sm leading-tight">{item.name}</p>
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <Landmark className="h-3 w-3" />
+                        <span>{item.bank}</span>
+                        <Badge variant="outline" className="text-xs">{item.method}</Badge>
+                    </div>
                   </div>
-                  <div className="font-bold text-sm flex items-center text-foreground">
-                    <IndianRupee className="h-3.5 w-3.5 mr-0.5 text-muted-foreground" />
-                    {item.amount.toLocaleString('en-IN')}
+                  <div className="flex flex-col items-end">
+                    <div className="font-bold text-sm flex items-center text-foreground">
+                        <IndianRupee className="h-3.5 w-3.5 mr-0.5 text-muted-foreground" />
+                        {item.amount.toLocaleString('en-IN')}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{formatTimeAgo(secondsAgo)}</p>
                   </div>
                 </div>
               )
