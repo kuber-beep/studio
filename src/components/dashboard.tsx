@@ -307,7 +307,7 @@ export function Dashboard() {
           <WithdrawalHistory onBack={() => setActiveView("dashboard")} />
         ) : (
           <>
-            {!isActivated && (
+            {!isActivated ? (
                 <Card className="bg-yellow-500/10 border-yellow-500/50">
                     <CardHeader className="pb-4">
                         <div className="flex items-center gap-3">
@@ -321,6 +321,15 @@ export function Dashboard() {
                             Activate Now
                         </Button>
                     </CardContent>
+                </Card>
+            ) : (
+                <Card className="bg-green-500/10 border-green-500/50">
+                    <CardHeader>
+                         <div className="flex items-center gap-3">
+                            <ShieldCheck className="h-6 w-6 text-green-400"/>
+                            <CardTitle className="text-golden-glow">Account is Activated</CardTitle>
+                        </div>
+                    </CardHeader>
                 </Card>
             )}
 
@@ -521,3 +530,4 @@ export function Dashboard() {
     
 
     
+
