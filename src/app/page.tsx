@@ -2,25 +2,28 @@
 "use client";
 
 import { useEffect } from 'react';
-import { useUser } from '@/firebase';
+import { useUser, useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Dashboard } from '@/components/dashboard';
 import { SplashScreen } from '@/components/splash-screen';
 
 export default function Home() {
+  const { areServicesAvailable } = useFirebase();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
   useEffect(() => {
-    // If the authentication state is no longer loading and there's no real user,
-    // redirect to the login page.
-    if (!isUserLoading && !user) {
-      router.push('/login');
+    // Wait until Firebase services are ready and auth state is no longer loading.
+    if (areServicesAvailable && !isUserLoading) {
+      // If there's no real user, redirect to the login page.
+      if (!user) {
+        router.push('/login');
+      }
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, areServicesAvailable]);
 
-  // Show a splash screen while loading the user state.
-  if (isUserLoading) {
+  // Show a splash screen while loading services or the user state.
+  if (!areServicesAvailable || isUserLoading) {
     return <SplashScreen />;
   }
   

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { DependencyList, createContext, useContext, ReactNode, useMemo, useState, useEffect } from 'react';
@@ -66,18 +67,27 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
  * Hook to access core Firebase services.
  * Throws error if core services are not available or used outside provider.
  */
-export const useFirebase = (): FirebaseServices => {
+export const useFirebase = (): FirebaseContextState & FirebaseServices => {
   const context = useContext(FirebaseContext);
 
   if (context === undefined) {
     throw new Error('useFirebase must be used within a FirebaseProvider.');
   }
-
+  
   if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth) {
-    throw new Error('Firebase core services not available. Check FirebaseProvider props.');
+    // This state is now valid during initialization, so we return the context as is
+    // without throwing an error. Components should check `areServicesAvailable`.
+    return { 
+      ...context,
+      // Provide non-null fallbacks for destructuring, but they won't be valid
+      firebaseApp: context.firebaseApp!, 
+      firestore: context.firestore!, 
+      auth: context.auth! 
+    };
   }
 
   return {
+    ...context,
     firebaseApp: context.firebaseApp,
     firestore: context.firestore,
     auth: context.auth,
@@ -86,19 +96,28 @@ export const useFirebase = (): FirebaseServices => {
 
 /** Hook to access Firebase Auth instance. */
 export const useAuth = (): Auth => {
-  const { auth } = useFirebase();
+  const { auth, areServicesAvailable } = useFirebase();
+  if (!areServicesAvailable) {
+    throw new Error('Firebase Auth service not available. Check FirebaseProvider setup.');
+  }
   return auth;
 };
 
 /** Hook to access Firestore instance. */
 export const useFirestore = (): Firestore => {
-  const { firestore } = useFirebase();
+  const { firestore, areServicesAvailable } = useFirebase();
+  if (!areServicesAvailable) {
+    throw new Error('Firebase Firestore service not available. Check FirebaseProvider setup.');
+  }
   return firestore;
 };
 
 /** Hook to access Firebase App instance. */
 export const useFirebaseApp = (): FirebaseApp => {
-  const { firebaseApp } = useFirebase();
+  const { firebaseApp, areServicesAvailable } = useFirebase();
+  if (!areServicesAvailable) {
+    throw new Error('Firebase App instance not available. Check FirebaseProvider setup.');
+  }
   return firebaseApp;
 };
 
