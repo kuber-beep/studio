@@ -114,6 +114,13 @@ body {
         color: #FFD700;
         animation: golden-glow 1.5s ease-in-out infinite alternate;
     }
+    .text-marquee {
+        color: #FFD700; /* Golden color without glow */
+        white-space: nowrap;
+        overflow: hidden;
+        display: inline-block;
+        animation: marquee 15s linear infinite;
+    }
 }
 
 @keyframes background-pan {
@@ -174,5 +181,14 @@ body {
         opacity: 1;
     }
 }
-
     
+@keyframes marquee {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+    
+

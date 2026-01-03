@@ -323,11 +323,13 @@ export function Dashboard() {
                     </CardContent>
                 </Card>
             ) : (
-                <Card className="bg-green-500/10 border-green-500/50">
-                    <CardHeader>
-                         <div className="flex items-center gap-3">
-                            <ShieldCheck className="h-6 w-6 text-green-400"/>
-                            <CardTitle className="text-golden-glow">Account is Activated</CardTitle>
+                <Card className="bg-green-500/10 border-green-500/50 overflow-hidden">
+                    <CardHeader className="flex flex-row items-center space-y-0 p-4">
+                        <ShieldCheck className="h-6 w-6 text-green-400 mr-3"/>
+                        <div className="flex-1 overflow-hidden">
+                            <div className="text-marquee font-semibold text-base">
+                                Welcome to kuber panel account has been activated successfully
+                            </div>
                         </div>
                     </CardHeader>
                 </Card>
@@ -530,4 +532,5 @@ export function Dashboard() {
     
 
     
+
 
