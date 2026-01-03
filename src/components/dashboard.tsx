@@ -26,7 +26,7 @@ import { useCollection } from "@/firebase/firestore/use-collection";
 import { ActivationDialog } from "./activation-dialog";
 import { useDoc } from "@/firebase/firestore/use-doc";
 import { verifyActivationCode } from "@/ai/flows/verify-activation-code";
-import { LiveWithdrawals } from "./live-withdrawals";
+import { LiveWithdrawals, Withdrawal } from "./live-withdrawals";
 
 
 export type AccountDetails = {
@@ -64,9 +64,17 @@ const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = 
   "secondary",
 ];
 
+// --- Data for simulation ---
+const firstNames = ["Aarav", "Vivaan", "Aditya", "Vihaan", "Arjun", "Sai", "Reyansh", "Ayaan", "Krishna", "Ishaan", "Rohan", "Priya", "Ananya", "Diya", "Saanvi"];
+const lastNames = ["Sharma", "Verma", "Gupta", "Singh", "Kumar", "Patel", "Shah", "Mehta", "Joshi", "Reddy", "Naidu", "Rao"];
+
+// --- Helper Functions ---
+const getRandomItem = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
+const getRandomAmount = () => Math.floor(Math.random() * 9000) + 1000; // 4-digit amount
 
 export function Dashboard() {
   const [account, setAccount] = useState<AccountDetails | null>(null);
+  const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   
   const [isAddAccountOpen, setAddAccountOpen] = useState(false);
   const [isCommissionDialogOpen, setCommissionDialogOpen] = useState(false);
@@ -108,6 +116,48 @@ export function Dashboard() {
       setAccount(null);
     }
   }, [savingsAccounts]);
+
+  useEffect(() => {
+    // Function to add a new withdrawal
+    const addSimulatedWithdrawal = () => {
+      const firstName = getRandomItem(firstNames);
+      const lastName = getRandomItem(lastNames);
+      const name = `${firstName} ${lastName}`;
+      const initials = `${firstName[0]}${lastName[0]}`;
+
+      const newWithdrawal: Withdrawal = {
+        id: Date.now() + Math.random(),
+        name,
+        initials,
+        amount: getRandomAmount(),
+        timestamp: Date.now(),
+      };
+
+      setWithdrawals(prev => [newWithdrawal, ...prev.slice(0, 5)]); // Keep a list of the last 6 withdrawals
+    };
+
+    // Initial populate
+    const initialItems: Withdrawal[] = [];
+    for(let i = 5; i >= 0; i--) {
+        const firstName = getRandomItem(firstNames);
+        const lastName = getRandomItem(lastNames);
+        initialItems.push({
+            id: Date.now() + Math.random() * (i+1),
+            name: `${firstName} ${lastName}`,
+            initials: `${firstName[0]}${lastName[0]}`,
+            amount: getRandomAmount(),
+            timestamp: Date.now() - (i * 5000 + Math.random() * 2000),
+        });
+    }
+    setWithdrawals(initialItems);
+
+
+    // Add a new withdrawal every few seconds
+    const interval = setInterval(addSimulatedWithdrawal, 4500);
+
+    return () => clearInterval(interval);
+  }, []);
+
 
   useEffect(() => {
     const shuffleInterval = setInterval(() => {
@@ -202,7 +252,20 @@ export function Dashboard() {
 
 
   const handleWithdrawal = (details: { fundType: string, accountNumber: string, ifscCode: string }) => {
-    console.log("Withdrawal Details:", details);
+    if (account?.accountHolderName) {
+      const nameParts = account.accountHolderName.split(' ');
+      const initials = (nameParts[0]?.[0] || '') + (nameParts[1]?.[0] || '');
+
+      const newWithdrawal: Withdrawal = {
+        id: Date.now(),
+        name: account.accountHolderName,
+        initials: initials.toUpperCase(),
+        amount: getRandomAmount(),
+        timestamp: Date.now(),
+      };
+      setWithdrawals(prev => [newWithdrawal, ...prev.slice(0, 5)]);
+    }
+    
     toast({
         title: "Withdrawal Submitted",
         description: `Your withdrawal request for ${details.fundType} has been submitted.`,
@@ -446,7 +509,7 @@ export function Dashboard() {
                     )}
                     </CardContent>
                 </Card>
-                <LiveWithdrawals />
+                <LiveWithdrawals withdrawals={withdrawals} />
             </div>
             
             <Card>
@@ -535,14 +598,3 @@ export function Dashboard() {
     </div>
   );
 }
-
-    
-
-    
-
-
-
-
-
-
-    
