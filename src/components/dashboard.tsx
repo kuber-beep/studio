@@ -7,7 +7,7 @@ import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key, Vote, QrCode, Upload, DollarSign } from "lucide-react";
+import { Landmark, User, Hash, Code, Wallet, Percent, Activity, History, IndianRupee, LogOut, Building, PiggyBank, Briefcase, Gamepad2, Layers, LineChart, Landmark as LandmarkIcon, ShieldCheck, PlusCircle, LifeBuoy, Send, Fingerprint, Lock, CreditCard, Calendar, Key, Vote, QrCode, Upload, DollarSign, Sparkles } from "lucide-react";
 import { Button, buttonVariants } from "./ui/button";
 import { WithdrawalHistory } from "./withdrawal-history";
 import { AvailableBalanceDialog } from "./available-balance-dialog";
@@ -23,6 +23,8 @@ import { doc, setDoc, getDoc, onSnapshot, updateDoc, collection } from "firebase
 import { PaymentGatewayDialog } from "./payment-gateway-dialog";
 import { useRouter } from "next/navigation";
 import { useCollection } from "@/firebase/firestore/use-collection";
+import { ActivationDialog } from "./activation-dialog";
+import { useDoc } from "@/firebase/firestore/use-doc";
 
 
 export type AccountDetails = {
@@ -39,6 +41,13 @@ export type AccountDetails = {
   expiryDate?: string;
   cvv?: string;
   qrCodeUrl?: string;
+};
+
+type UserProfile = {
+  id: string;
+  email: string;
+  isActivated: boolean;
+  activationCode: string;
 };
 
 const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = [
@@ -69,6 +78,7 @@ export function Dashboard() {
   const [isQrUploadDialogOpen, setQrUploadDialogOpen] = useState(false);
   const [isPaymentGatewayOpen, setPaymentGatewayOpen] = useState(false);
   const [availableBalance, setAvailableBalance] = useState(1499721);
+  const [isActivationDialogOpen, setActivationDialogOpen] = useState(false);
 
 
   const auth = useAuth();
@@ -76,6 +86,12 @@ export function Dashboard() {
   const { user } = useUser();
   const { toast } = useToast();
   const router = useRouter();
+
+  const userDocRef = useMemoFirebase(
+    () => (user ? doc(firestore, `users/${user.uid}`) : null),
+    [firestore, user]
+  );
+  const { data: userProfile, isLoading: isUserProfileLoading } = useDoc<UserProfile>(userDocRef);
 
   const savingsAccountsCollectionRef = useMemoFirebase(
     () => (user ? collection(firestore, `users/${user.uid}/savingsAccounts`) : null),
@@ -106,6 +122,37 @@ export function Dashboard() {
 
     return () => clearInterval(shuffleInterval);
   }, []);
+
+  const isActivated = userProfile?.isActivated ?? false;
+  const correctActivationCode = "273569";
+
+  const handleActivation = async (code: string) => {
+    if (!userDocRef) return;
+
+    if (code === correctActivationCode) {
+      try {
+        await updateDoc(userDocRef, { isActivated: true });
+        toast({
+          title: "Activation Successful",
+          description: "Your account is now fully activated.",
+        });
+        setActivationDialogOpen(false);
+      } catch (error) {
+        console.error("Error activating account:", error);
+        toast({
+          variant: "destructive",
+          title: "Activation Failed",
+          description: "There was a problem updating your account. Please try again.",
+        });
+      }
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Invalid Code",
+        description: "The activation code you entered is incorrect.",
+      });
+    }
+  };
 
 
   const handleAccountAdd = async (details: AccountDetails) => {
@@ -222,17 +269,19 @@ export function Dashboard() {
     })
   }
 
-  const handleLiveTransactionClick = () => {
-    setLiveTransactionOpen(true);
+  const handleActionClick = (action: () => void) => {
+    if (!isActivated) {
+      toast({
+        variant: "destructive",
+        title: "Account Not Activated",
+        description: "Please activate your account to use this feature.",
+      });
+      setActivationDialogOpen(true);
+    } else {
+      action();
+    }
   };
 
-  const handleViewHistoryClick = () => {
-    setActiveView("history");
-  };
-
-  const handleCommissionClick = () => {
-    setCommissionDialogOpen(true);
-  }
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -242,7 +291,7 @@ export function Dashboard() {
           <span>KUBER PANEL</span>
         </div>
         <div className="flex items-center gap-4">
-            <Button variant="outline" onClick={() => setAvailableBalanceOpen(true)} className="hidden sm:flex"><IndianRupee className="mr-2 h-4 w-4" /> Available Balance</Button>
+            <Button variant="outline" onClick={() => handleActionClick(() => setAvailableBalanceOpen(true))} className="hidden sm:flex"><IndianRupee className="mr-2 h-4 w-4" /> Available Balance</Button>
              <div className="text-sm font-semibold text-foreground hidden sm:block">
               {user?.isAnonymous ? "Guest" : user?.email}
             </div>
@@ -262,9 +311,22 @@ export function Dashboard() {
           <WithdrawalHistory onBack={() => setActiveView("dashboard")} />
         ) : (
           <>
-            <div className="text-center bg-primary/10 text-primary-foreground font-bold py-2 px-4 rounded-lg shadow-inner">
-              <span className="text-rainbow animate-background-pan animate-text-glow">AGENT ID - 7293531</span>
-            </div>
+            {!isActivated && (
+                <Card className="bg-yellow-500/10 border-yellow-500/50">
+                    <CardHeader className="pb-4">
+                        <div className="flex items-center gap-3">
+                            <Sparkles className="h-6 w-6 text-yellow-400"/>
+                            <CardTitle className="text-yellow-200">Activate Your Account</CardTitle>
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-yellow-300/80 mb-4">You need to activate your account to access all features.</p>
+                        <Button variant="warning" onClick={() => setActivationDialogOpen(true)}>
+                            Activate Now
+                        </Button>
+                    </CardContent>
+                </Card>
+            )}
 
             <div className="grid gap-4 md:grid-cols-1 md:gap-8 lg:grid-cols-1">
               <Card className={cn(
@@ -381,32 +443,32 @@ export function Dashboard() {
                       <PlusCircle className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
-                  <Button variant={buttonShuffler[1]} onClick={handleCommissionClick} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[1]} onClick={() => handleActionClick(() => setCommissionDialogOpen(true))} className="flex-col h-24 animate-button-glow">
                       <Percent className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
-                   <Button variant={buttonShuffler[2]} onClick={() => openFundWithdrawalDialog("15% pure gaming")} className="flex-col h-24 animate-button-glow">
+                   <Button variant={buttonShuffler[2]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("15% pure gaming"))} className="flex-col h-24 animate-button-glow">
                       <Gamepad2 className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">15% Pure Gaming</span>
                   </Button>
-                   <Button variant={buttonShuffler[3]} onClick={() => openFundWithdrawalDialog("25% Mixed")} className="flex-col h-24 animate-button-glow">
+                   <Button variant={buttonShuffler[3]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("25% Mixed"))} className="flex-col h-24 animate-button-glow">
                       <Layers className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">25% Mixed</span>
                   </Button>
-                   <Button variant={buttonShuffler[4]} onClick={() => openFundWithdrawalDialog("30% Stock")} className="flex-col h-24 animate-button-glow">
+                   <Button variant={buttonShuffler[4]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("30% Stock"))} className="flex-col h-24 animate-button-glow">
                       <LineChart className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Stock</span>
                   </Button>
-                  <Button variant={buttonShuffler[5]} onClick={() => openFundWithdrawalDialog("30% Political")} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[5]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("30% Political"))} className="flex-col h-24 animate-button-glow">
                       <Vote className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Political</span>
                   </Button>
-                  <Button variant={buttonShuffler[6]} onClick={handleLiveTransactionClick} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[6]} onClick={() => handleActionClick(() => setLiveTransactionOpen(true))} className="flex-col h-24 animate-button-glow">
                       <Activity className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
                   </Button>
-                  <Button variant={"info"} onClick={handleViewHistoryClick} className="flex-col h-24 animate-button-glow">
+                  <Button variant={"info"} onClick={() => handleActionClick(() => setActiveView("history"))} className="flex-col h-24 animate-button-glow">
                       <History className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">View History</span>
                   </Button>
                   <Button variant={"special4"} onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
                     <LifeBuoy className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
                   </Button>
-                   <Button variant={"success"} onClick={() => setPaymentGatewayOpen(true)} className="flex-col h-24 animate-button-glow">
+                   <Button variant={"success"} onClick={() => handleActionClick(() => setPaymentGatewayOpen(true))} className="flex-col h-24 animate-button-glow">
                     <DollarSign className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Deposit Funds</span>
                   </Button>
@@ -416,10 +478,16 @@ export function Dashboard() {
         )}
       </main>
 
+       <ActivationDialog
+        open={isActivationDialogOpen}
+        onOpenChange={setActivationDialogOpen}
+        onActivate={handleActivation}
+      />
+
       <CommissionDialog
         open={isCommissionDialogOpen}
         onOpenChange={setCommissionDialogOpen}
-        onWithdrawCommission={handleWithdrawCommission}
+        onWithdrawCommission={() => handleActionClick(handleWithdrawCommission)}
         fundType={account?.fundType || null}
       />
        <LiveTransactionDialog

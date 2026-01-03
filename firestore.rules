@@ -1,3 +1,4 @@
+
 /**
  * Core Philosophy: This ruleset enforces a strict user-ownership model. All user-related
  * data is considered private and is only accessible by the authenticated user who owns it.
@@ -63,17 +64,12 @@ service cloud.firestore {
     }
     
     /**
-     * Ensures the 'id' field of a User document is immutable on update.
-     */
-    function isUserDocumentIdImmutable() {
-      return request.resource.data.id == resource.data.id;
-    }
-    
-    /**
-     * Allows a user to update their profile, but enforces immutability of the id field.
+     * Ensures the 'id' and 'activationCode' fields of a User document are immutable on update.
+     * Allows other fields, including 'isActivated', to be changed.
      */
     function isProfileUpdateValid() {
-        return request.resource.data.id == resource.data.id;
+      return request.resource.data.id == resource.data.id
+          && request.resource.data.activationCode == resource.data.activationCode;
     }
 
     /**
