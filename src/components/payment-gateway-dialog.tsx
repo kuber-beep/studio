@@ -28,6 +28,7 @@ import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { MASTER_DEPOSIT_QR_CODE_URL } from "@/lib/app-config";
 import { ScrollArea } from "./ui/scroll-area";
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   amount: z.coerce.number().positive({ message: "Amount must be positive." }).min(100, { message: "Minimum deposit is ₹100." }),
@@ -40,9 +41,10 @@ type PaymentGatewayDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onDeposit: (amount: number) => void;
+  qrCodeUrl?: string | null;
 };
 
-export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentGatewayDialogProps) {
+export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl }: PaymentGatewayDialogProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -112,13 +114,17 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit }: PaymentG
         <ScrollArea className="-mx-6 px-6">
           {MASTER_DEPOSIT_QR_CODE_URL ? (
             <>
-              <div className="relative flex justify-center p-2 bg-gradient-to-br from-primary/10 via-background to-background rounded-lg animate-button-glow">
+              <div className={cn(
+                "relative flex justify-center p-1 rounded-lg",
+                "bg-gradient-to-r from-red-500 via-yellow-500 to-green-500",
+                "animate-background-pan"
+              )}>
                 <Image 
                   src={MASTER_DEPOSIT_QR_CODE_URL}
                   alt="Payment QR Code"
                   width={250}
                   height={250}
-                  className="rounded-md border-4 border-white/10 shadow-lg"
+                  className="rounded-md"
                 />
               </div>
 
