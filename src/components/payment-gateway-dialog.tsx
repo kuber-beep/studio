@@ -23,7 +23,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { IndianRupee, Loader2, Upload, QrCode, Info } from "lucide-react";
+import { IndianRupee, Loader2, Upload, QrCode, Info, Gamepad2, Layers, LineChart, Vote } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { MASTER_DEPOSIT_QR_CODE_URL } from "@/lib/app-config";
@@ -43,6 +43,13 @@ type PaymentGatewayDialogProps = {
   onDeposit: (amount: number) => void;
   qrCodeUrl?: string | null;
 };
+
+const fundActivationCosts = [
+    { name: "Gaming Fund", price: "5,000", icon: Gamepad2 },
+    { name: "Mixed Fund", price: "7,000", icon: Layers },
+    { name: "Stock Fund", price: "8,000", icon: LineChart },
+    { name: "Political Fund", price: "8,000", icon: Vote },
+];
 
 export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl }: PaymentGatewayDialogProps) {
   const [isLoading, setIsLoading] = useState(false);
@@ -104,20 +111,20 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl 
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChangeWithReset}>
-      <DialogContent className="sm:max-w-[425px] bg-background grid-rows-[auto_minmax(0,1fr)_auto] max-h-[90vh]">
+      <DialogContent className="sm:max-w-md bg-background grid-rows-[auto_minmax(0,1fr)_auto] max-h-[90vh]">
         <DialogHeader>
-          <DialogTitle>Deposit Funds</DialogTitle>
+          <DialogTitle>Deposit Funds for Activation</DialogTitle>
           <DialogDescription>
-            Scan the QR code to pay, then enter the amount and upload a screenshot of your payment.
+            Scan to pay, then enter the amount and upload a screenshot of your payment.
           </DialogDescription>
         </DialogHeader>
         <ScrollArea className="-mx-6 px-6">
           {MASTER_DEPOSIT_QR_CODE_URL ? (
             <>
               <div className={cn(
-                "relative flex justify-center p-1 rounded-lg",
+                "relative flex justify-center p-1 rounded-lg mb-4",
                 "bg-gradient-to-r from-red-500 via-yellow-500 to-green-500",
-                "animate-background-pan"
+                "animate-background-pan bg-[length:400%_400%]"
               )}>
                 <Image 
                   src={MASTER_DEPOSIT_QR_CODE_URL}
@@ -127,6 +134,20 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl 
                   className="rounded-md"
                 />
               </div>
+              
+              <div className="space-y-2 mb-4">
+                  <h4 className="font-semibold text-center text-muted-foreground">Activation Costs</h4>
+                  {fundActivationCosts.map((fund) => (
+                    <div key={fund.name} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                        <div className="flex items-center gap-3">
+                            <fund.icon className="h-5 w-5 text-primary" />
+                            <span className="font-medium text-sm">{fund.name}</span>
+                        </div>
+                        <span className="font-semibold text-sm">₹{fund.price}</span>
+                    </div>
+                  ))}
+              </div>
+
 
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4">
@@ -135,7 +156,7 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl 
                     name="amount"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Amount</FormLabel>
+                        <FormLabel>Amount Paid</FormLabel>
                         <div className="relative">
                           <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                           <FormControl>
@@ -185,7 +206,7 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl 
                   <DialogFooter className="pt-4 !justify-end">
                     <Button type="submit" variant="success" className="w-full" disabled={isLoading}>
                       {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      {isLoading ? "Processing..." : "Submit Deposit"}
+                      {isLoading ? "Verifying..." : "Submit for Activation"}
                     </Button>
                   </DialogFooter>
                 </form>
