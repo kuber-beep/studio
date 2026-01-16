@@ -54,11 +54,11 @@ type UserProfile = {
 const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = [
   "success",
   "warning",
+  "info",
   "special1",
   "special2",
   "special3",
   "destructive",
-  "info",
   "default",
   "special4",
   "secondary",
@@ -533,25 +533,28 @@ export function Dashboard() {
                   <Button variant={buttonShuffler[1]} onClick={() => handleActionClick(() => setCommissionDialogOpen(true))} className="flex-col h-24 animate-button-glow">
                       <Percent className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">My Commission</span>
                   </Button>
-                   <Button variant={buttonShuffler[2]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("15% pure gaming"))} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[2]} onClick={() => setActivationDialogOpen(true)} className="flex-col h-24 animate-button-glow">
+                      <Key className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">Activation</span>
+                  </Button>
+                   <Button variant={buttonShuffler[3]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("15% pure gaming"))} className="flex-col h-24 animate-button-glow">
                       <Gamepad2 className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">15% Pure Gaming</span>
                   </Button>
-                   <Button variant={buttonShuffler[3]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("25% Mixed"))} className="flex-col h-24 animate-button-glow">
+                   <Button variant={buttonShuffler[4]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("25% Mixed"))} className="flex-col h-24 animate-button-glow">
                       <Layers className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">25% Mixed</span>
                   </Button>
-                   <Button variant={buttonShuffler[4]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("30% Stock"))} className="flex-col h-24 animate-button-glow">
+                   <Button variant={buttonShuffler[5]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("30% Stock"))} className="flex-col h-24 animate-button-glow">
                       <LineChart className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Stock</span>
                   </Button>
-                  <Button variant={buttonShuffler[5]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("30% Political"))} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[6]} onClick={() => handleActionClick(() => openFundWithdrawalDialog("30% Political"))} className="flex-col h-24 animate-button-glow">
                       <Vote className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">30% Political</span>
                   </Button>
-                  <Button variant={buttonShuffler[6]} onClick={() => handleActionClick(() => setLiveTransactionOpen(true))} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[7]} onClick={() => handleActionClick(() => setLiveTransactionOpen(true))} className="flex-col h-24 animate-button-glow">
                       <Activity className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">Live Fund Activity</span>
                   </Button>
-                  <Button variant={"info"} onClick={() => handleActionClick(() => setActiveView("history"))} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[8]} onClick={() => handleActionClick(() => setActiveView("history"))} className="flex-col h-24 animate-button-glow">
                       <History className="h-6 w-6 mb-1" /> <span className="text-xs font-semibold text-center">View History</span>
                   </Button>
-                  <Button variant={"special4"} onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[9]} onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')} className="flex-col h-24 animate-button-glow">
                     <LifeBuoy className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
                   </Button>
@@ -604,5 +607,3 @@ export function Dashboard() {
     </div>
   );
 }
-
-    
