@@ -555,10 +555,6 @@ export function Dashboard() {
                     <LifeBuoy className="h-6 w-6 mb-1" />
                     <span className="text-xs font-semibold text-center">Contact Support</span>
                   </Button>
-                   <Button variant={"success"} disabled className="flex-col h-24 animate-button-glow">
-                    <DollarSign className="h-6 w-6 mb-1" />
-                    <span className="text-xs font-semibold text-center">Deposit Funds</span>
-                  </Button>
               </CardContent>
             </Card>
           </>
@@ -608,3 +604,5 @@ export function Dashboard() {
     </div>
   );
 }
+
+    
