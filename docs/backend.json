@@ -36,6 +36,11 @@
         "isActivated": {
           "type": "boolean",
           "description": "Indicates whether the user has activated their account."
+        },
+        "activationTimestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The date and time the user activated their account."
         }
       },
       "required": [

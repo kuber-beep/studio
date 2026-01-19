@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { ArrowUpCircle, ArrowDownCircle, IndianRupee, Info } from "lucide-react";
+import { ArrowUpCircle, ArrowDownCircle, IndianRupee, Info, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Transaction = {
@@ -26,13 +26,14 @@ type LiveTransactionDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   fundType: string | null;
+  isVerified: boolean;
 };
 
 const DURATION_MS = 3600 * 1000; // 1 hour
 const INTERVAL_MS = 375; // 0.375 seconds
 const START_DELAY_MS = 100; // Reduced delay to start animation faster
 
-export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTransactionDialogProps) {
+export function LiveTransactionDialog({ open, onOpenChange, fundType, isVerified }: LiveTransactionDialogProps) {
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -47,7 +48,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
   };
 
   useEffect(() => {
-    if (open && fundType) {
+    if (open && fundType && isVerified) {
       // Initialize with a random 6-digit balance
       setBalance(0);
       setTransactions([]);
@@ -120,7 +121,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
         intervalRef.current = null;
       }
     };
-  }, [open, fundType]);
+  }, [open, fundType, isVerified]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -130,10 +131,10 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
             <DialogTitle>Live Fund Activity</DialogTitle>
              <div className="flex items-center gap-2">
                 <span className="relative flex h-3 w-3">
-                  <span className={cn("absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75", open && fundType ? "animate-ping" : "")}></span>
-                  <span className={cn("relative inline-flex rounded-full h-3 w-3", open && fundType ? "bg-green-500" : "bg-gray-400")}></span>
+                  <span className={cn("absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75", open && fundType && isVerified ? "animate-ping" : "")}></span>
+                  <span className={cn("relative inline-flex rounded-full h-3 w-3", open && fundType && isVerified ? "bg-green-500" : "bg-gray-400")}></span>
                 </span>
-                <span className="text-sm font-medium text-muted-foreground">Status: {open && fundType ? 'Active' : 'Inactive'}</span>
+                <span className="text-sm font-medium text-muted-foreground">Status: {open && fundType && isVerified ? 'Active' : 'Inactive'}</span>
               </div>
           </div>
           <DialogDescription>
@@ -146,6 +147,12 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType }: LiveTran
                     <Info className="h-10 w-10 mb-4" />
                     <p className="font-semibold">No Account Added</p>
                     <p className="text-sm">Please add a bank account to view live fund activity.</p>
+                </div>
+            ) : !isVerified ? (
+                <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
+                  <ShieldCheck className="h-10 w-10 mb-4 text-orange-400" />
+                  <p className="font-semibold">Account Verification Pending</p>
+                  <p className="text-sm">Live activity will be available after your account is verified. This can take up to 48 hours.</p>
                 </div>
             ) : (
                 <>

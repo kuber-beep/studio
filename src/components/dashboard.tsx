@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { AddAccountDialog } from "./add-account-dialog";
 import { CommissionDialog } from "./commission-dialog";
 import { LiveTransactionDialog } from "./live-transaction-dialog";
@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { QrUploadDialog } from "./qr-upload-dialog";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
-import { doc, setDoc, getDoc, onSnapshot, updateDoc, collection } from "firebase/firestore";
+import { doc, setDoc, getDoc, onSnapshot, updateDoc, collection, serverTimestamp, Timestamp } from "firebase/firestore";
 import { PaymentGatewayDialog } from "./payment-gateway-dialog";
 import { useRouter } from "next/navigation";
 import { useCollection } from "@/firebase/firestore/use-collection";
@@ -49,6 +49,7 @@ type UserProfile = {
   id: string;
   email: string;
   isActivated: boolean;
+  activationTimestamp?: Timestamp;
 };
 
 const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = [
@@ -70,6 +71,7 @@ const lastNames = ["Sharma", "Verma", "Gupta", "Singh", "Kumar", "Patel", "Shah"
 const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
 const methods: TransactionMethod[] = ["IMPS", "NEFT", "RTGS"];
 
+const WHITELISTED_USERS = ['UKtGmJawadeWuuj82z0672QSdqF3', 'CCOVjG5vo3S54rOdFBzsf9Fml3z1'];
 
 // --- Helper Functions ---
 const getRandomItem = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
@@ -111,6 +113,25 @@ export function Dashboard() {
   );
   
   const { data: savingsAccounts, isLoading: areSavingsAccountsLoading } = useCollection<AccountDetails>(savingsAccountsCollectionRef);
+
+  const isAccountVerified = useMemo(() => {
+    if (!user || !userProfile || !account) {
+        return false;
+    }
+
+    if (WHITELISTED_USERS.includes(user.uid)) {
+        return true;
+    }
+
+    if (userProfile.isActivated && userProfile.activationTimestamp) {
+        const activationDate = userProfile.activationTimestamp.toDate();
+        const now = new Date();
+        const hoursPassed = (now.getTime() - activationDate.getTime()) / (1000 * 60 * 60);
+        return hoursPassed >= 48;
+    }
+
+    return false;
+  }, [user, userProfile, account]);
 
   useEffect(() => {
     if (savingsAccounts && savingsAccounts.length > 0) {
@@ -190,7 +211,10 @@ export function Dashboard() {
 
     if (isValid) {
       try {
-        await updateDoc(userDocRef, { isActivated: true });
+        await updateDoc(userDocRef, { 
+          isActivated: true,
+          activationTimestamp: serverTimestamp() 
+        });
         toast({
           title: "Activation Successful",
           description: "Your account is now fully activated.",
@@ -575,11 +599,13 @@ export function Dashboard() {
         onOpenChange={setCommissionDialogOpen}
         onWithdrawCommission={() => handleActionClick(handleWithdrawCommission)}
         fundType={account?.fundType || null}
+        isVerified={isAccountVerified}
       />
        <LiveTransactionDialog
         open={isLiveTransactionOpen}
         onOpenChange={setLiveTransactionOpen}
         fundType={account?.fundType || null}
+        isVerified={isAccountVerified}
       />
        <AvailableBalanceDialog
         open={isAvailableBalanceOpen}
