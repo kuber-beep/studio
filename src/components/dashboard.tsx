@@ -550,7 +550,7 @@ export function Dashboard() {
                 <CardTitle>Actions</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                  <Button variant={buttonShuffler[0]} onClick={() => setAddAccountOpen(true)} className="flex-col h-24 animate-button-glow">
+                  <Button variant={buttonShuffler[0]} onClick={() => handleActionClick(() => setAddAccountOpen(true))} className="flex-col h-24 animate-button-glow">
                       <PlusCircle className="h-6 w-6 mb-1" />
                       <span className="text-xs font-semibold text-center">{account ? "Edit Account" : "Add Account"}</span>
                   </Button>
@@ -633,3 +633,5 @@ export function Dashboard() {
     </div>
   );
 }
+
+    
