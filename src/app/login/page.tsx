@@ -50,7 +50,7 @@ export default function LoginPage() {
   };
 
   const handleInvitationCodeSubmit = (code: string) => {
-    if (code === '819035') {
+    if (code === '872903') {
       toast({
         title: 'Access Granted',
         description: 'Redirecting to the sign-up page...',
