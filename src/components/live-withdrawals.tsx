@@ -1,11 +1,9 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { IndianRupee, Landmark } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { Badge } from './ui/badge';
 
 
@@ -17,6 +15,7 @@ const timeUnits = [
 ] as const;
 
 function formatTimeAgo(seconds: number) {
+  if (seconds < 2) return `just now`;
   for (let i = 0; i < timeUnits.length; i++) {
     const unitInfo = timeUnits[i];
     if (seconds < unitInfo.limit) {
@@ -47,14 +46,17 @@ type LiveWithdrawalsProps = {
 
 // --- Component ---
 export function LiveWithdrawals({ withdrawals }: LiveWithdrawalsProps) {
-  // We need a state to force re-renders for the time ago text
-  const [, setTimer] = useState(Date.now());
+  const [currentTime, setCurrentTime] = useState<number | null>(null);
 
   useEffect(() => {
-    // This timer ensures the "time ago" text updates every second
+    // Set the initial time on the client to avoid hydration mismatch.
+    setCurrentTime(Date.now());
+    
+    // This timer ensures the "time ago" text updates every second.
     const interval = setInterval(() => {
-        setTimer(Date.now());
+        setCurrentTime(Date.now());
     }, 1000);
+
     return () => clearInterval(interval);
   }, []);
 
@@ -74,7 +76,8 @@ export function LiveWithdrawals({ withdrawals }: LiveWithdrawalsProps) {
         <div className="space-y-3">
           {withdrawals.length > 0 ? (
             withdrawals.map((item) => {
-              const secondsAgo = (Date.now() - item.timestamp) / 1000;
+              // Only calculate and render time-sensitive info after client-side hydration.
+              const secondsAgo = currentTime !== null ? (currentTime - item.timestamp) / 1000 : 0;
               return (
                 <div 
                   key={item.id} 
@@ -96,7 +99,12 @@ export function LiveWithdrawals({ withdrawals }: LiveWithdrawalsProps) {
                         <IndianRupee className="h-3.5 w-3.5 mr-0.5 text-muted-foreground" />
                         {item.amount.toLocaleString('en-IN')}
                     </div>
-                    <p className="text-xs text-muted-foreground">{formatTimeAgo(secondsAgo)}</p>
+                    {currentTime !== null ? (
+                       <p className="text-xs text-muted-foreground">{formatTimeAgo(secondsAgo)}</p>
+                    ) : (
+                       // Render a placeholder during SSR and initial client render to prevent mismatch.
+                       <p className="text-xs text-muted-foreground">...</p>
+                    )}
                   </div>
                 </div>
               )
