@@ -9,7 +9,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const CORRECT_ACTIVATION_CODE = "937104";
+const CORRECT_ACTIVATION_CODE = "271236";
 
 const VerifyActivationCodeInputSchema = z.string().describe("The activation code to verify.");
 type VerifyActivationCodeInput = z.infer<typeof VerifyActivationCodeInputSchema>;
