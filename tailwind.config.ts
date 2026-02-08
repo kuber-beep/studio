@@ -132,6 +132,16 @@ export default {
             '0%': { transform: 'translateX(0%)' },
             '100%': { transform: 'translateX(-100%)' },
         },
+        'contact-admin-glow': {
+          '0%, 100%': {
+            boxShadow: '0 0 8px hsl(var(--primary)), 0 0 12px hsl(var(--primary) / 0.7), 0 0 16px hsl(var(--primary) / 0.5)',
+            transform: 'scale(1.0)',
+          },
+          '50%': {
+            boxShadow: '0 0 16px hsl(var(--primary)), 0 0 24px hsl(var(--primary) / 0.7), 0 0 32px hsl(var(--primary) / 0.5)',
+            transform: 'scale(1.05)',
+          },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -142,6 +152,7 @@ export default {
         'ripple-effect': 'ripple-effect 2s cubic-bezier(0, 0, 0.2, 1) infinite',
         'text-glow-subtle': 'text-glow-subtle 2s ease-in-out infinite',
         'marquee': 'marquee 15s linear infinite',
+        'contact-admin-glow': 'contact-admin-glow 1.5s infinite ease-in-out',
       },
     },
   },

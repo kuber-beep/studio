@@ -137,8 +137,8 @@ export default function LoginPage() {
               </div>
               <Separator className="my-2" />
               <Button
-                  variant="ghost"
-                  className="w-full text-muted-foreground hover:text-primary"
+                  variant="outline"
+                  className="w-full text-foreground hover:text-primary animate-contact-admin-glow"
                   onClick={() => window.open('https://t.me/+Z4JPfmqT6AoyOTE9', '_blank')}
               >
                   <LifeBuoy className="mr-2 h-4 w-4" />
