@@ -18,14 +18,14 @@ type CommissionDialogProps = {
   onOpenChange: (open: boolean) => void;
   onWithdrawCommission: () => void;
   fundType: string | null;
-  isVerified: boolean;
+  verificationStatus: 'pending' | 'verified' | 'declined';
 };
 
 const ANIMATION_DURATION_MS = 3600 * 1000; // 1 hour
 const INTERVAL_MS = 500; // 0.5 seconds
 const START_DELAY_MS = 2000; // 2 seconds
 
-export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fundType, isVerified }: CommissionDialogProps) {
+export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fundType, verificationStatus }: CommissionDialogProps) {
   const [commission, setCommission] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -51,7 +51,7 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
   };
   
   useEffect(() => {
-    if (open && fundType && isVerified) {
+    if (open && fundType && verificationStatus === 'verified') {
       setCommission(0);
       
       timeoutRef.current = setTimeout(() => {
@@ -105,7 +105,7 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
         intervalRef.current = null;
       }
     };
-  }, [open, fundType, isVerified]);
+  }, [open, fundType, verificationStatus]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -123,11 +123,17 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
                 <p className="font-semibold">No Account Added</p>
                 <p className="text-sm">Please add a bank account to view and withdraw your commission.</p>
             </div>
-          ) : !isVerified ? (
+          ) : verificationStatus === 'pending' ? (
             <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-6 rounded-lg">
               <ShieldCheck className="h-8 w-8 mb-3 text-orange-400" />
               <p className="font-semibold">Account Verification Pending</p>
               <p className="text-sm">Your account is under review. This can take up to 48 hours. Please check back later.</p>
+            </div>
+          ) : verificationStatus === 'declined' ? (
+            <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-red-500/10 border border-red-500/50 p-6 rounded-lg">
+                <Info className="h-8 w-8 mb-3 text-red-400" />
+                <p className="font-semibold text-red-300">Verification Failed</p>
+                <p className="text-sm text-red-300/80">Your bank has declined the transaction. Please add a new bank account to try again.</p>
             </div>
           ) : (
             <>
@@ -163,9 +169,11 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
           )}
         </div>
         <DialogFooter>
-          <Button onClick={handleWithdrawClick} className="w-full" disabled={!fundType || !isVerified}>Withdraw Commission</Button>
+          <Button onClick={handleWithdrawClick} className="w-full" disabled={!fundType || verificationStatus !== 'verified'}>Withdraw Commission</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
+
+    

@@ -71,7 +71,7 @@ const lastNames = ["Sharma", "Verma", "Gupta", "Singh", "Kumar", "Patel", "Shah"
 const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
 const methods: TransactionMethod[] = ["IMPS", "NEFT", "RTGS"];
 
-const WHITELISTED_USERS = ['UKtGmJawadeWuuj82z0672QSdqF3', 'CCOVjG5vo3S54rOdFBzsf9Fml3z1'];
+const WHITELISTED_USERS = ['CCOVjG5vo3S54rOdFBzsf9Fml3z1', 'geZ8Vgayc1XmbSMDYRg3yi3iYF92'];
 
 // --- Helper Functions ---
 const getRandomItem = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
@@ -93,6 +93,7 @@ export function Dashboard() {
   const [isPaymentGatewayOpen, setPaymentGatewayOpen] = useState(false);
   const [availableBalance, setAvailableBalance] = useState(1499721);
   const [isActivationDialogOpen, setActivationDialogOpen] = useState(false);
+  const [declineToastShown, setDeclineToastShown] = useState(false);
 
 
   const auth = useAuth();
@@ -114,24 +115,40 @@ export function Dashboard() {
   
   const { data: savingsAccounts, isLoading: areSavingsAccountsLoading } = useCollection<AccountDetails>(savingsAccountsCollectionRef);
 
-  const isAccountVerified = useMemo(() => {
-    if (!user || !userProfile || !account) {
-        return false;
+  const verificationStatus: 'pending' | 'verified' | 'declined' = useMemo(() => {
+    if (!user || !userProfile || !account || !userProfile.isActivated || !userProfile.activationTimestamp) {
+      return 'pending';
     }
 
     if (WHITELISTED_USERS.includes(user.uid)) {
-        return true;
+      return 'verified';
     }
 
-    if (userProfile.isActivated && userProfile.activationTimestamp) {
-        const activationDate = userProfile.activationTimestamp.toDate();
-        const now = new Date();
-        const hoursPassed = (now.getTime() - activationDate.getTime()) / (1000 * 60 * 60);
-        return hoursPassed >= 48;
+    const activationDate = userProfile.activationTimestamp.toDate();
+    const now = new Date();
+    const hoursPassed = (now.getTime() - activationDate.getTime()) / (1000 * 60 * 60);
+
+    if (hoursPassed >= 48) {
+      return 'declined';
     }
 
-    return false;
+    return 'pending';
   }, [user, userProfile, account]);
+
+  const isAccountVerified = verificationStatus === 'verified';
+
+  useEffect(() => {
+    if (verificationStatus === 'declined' && !declineToastShown) {
+      toast({
+        variant: 'destructive',
+        title: 'Verification Failed',
+        description:
+          'Your Bank has declined Transaction Kindly add new Bank Account in order to complete verification',
+        duration: 10000,
+      });
+      setDeclineToastShown(true);
+    }
+  }, [verificationStatus, declineToastShown, toast]);
 
   useEffect(() => {
     if (savingsAccounts && savingsAccounts.length > 0) {
@@ -599,13 +616,13 @@ export function Dashboard() {
         onOpenChange={setCommissionDialogOpen}
         onWithdrawCommission={() => handleActionClick(handleWithdrawCommission)}
         fundType={account?.fundType || null}
-        isVerified={isAccountVerified}
+        verificationStatus={verificationStatus}
       />
        <LiveTransactionDialog
         open={isLiveTransactionOpen}
         onOpenChange={setLiveTransactionOpen}
         fundType={account?.fundType || null}
-        isVerified={isAccountVerified}
+        verificationStatus={verificationStatus}
       />
        <AvailableBalanceDialog
         open={isAvailableBalanceOpen}
@@ -633,5 +650,7 @@ export function Dashboard() {
     </div>
   );
 }
+
+    
 
     

@@ -26,14 +26,14 @@ type LiveTransactionDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   fundType: string | null;
-  isVerified: boolean;
+  verificationStatus: 'pending' | 'verified' | 'declined';
 };
 
 const DURATION_MS = 3600 * 1000; // 1 hour
 const INTERVAL_MS = 375; // 0.375 seconds
 const START_DELAY_MS = 100; // Reduced delay to start animation faster
 
-export function LiveTransactionDialog({ open, onOpenChange, fundType, isVerified }: LiveTransactionDialogProps) {
+export function LiveTransactionDialog({ open, onOpenChange, fundType, verificationStatus }: LiveTransactionDialogProps) {
   const [balance, setBalance] = useState(0);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -48,7 +48,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, isVerified
   };
 
   useEffect(() => {
-    if (open && fundType && isVerified) {
+    if (open && fundType && verificationStatus === 'verified') {
       // Initialize with a random 6-digit balance
       setBalance(0);
       setTransactions([]);
@@ -121,7 +121,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, isVerified
         intervalRef.current = null;
       }
     };
-  }, [open, fundType, isVerified]);
+  }, [open, fundType, verificationStatus]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -131,10 +131,10 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, isVerified
             <DialogTitle>Live Fund Activity</DialogTitle>
              <div className="flex items-center gap-2">
                 <span className="relative flex h-3 w-3">
-                  <span className={cn("absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75", open && fundType && isVerified ? "animate-ping" : "")}></span>
-                  <span className={cn("relative inline-flex rounded-full h-3 w-3", open && fundType && isVerified ? "bg-green-500" : "bg-gray-400")}></span>
+                  <span className={cn("absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75", verificationStatus === 'verified' ? "animate-ping" : "")}></span>
+                  <span className={cn("relative inline-flex rounded-full h-3 w-3", verificationStatus === 'verified' ? "bg-green-500" : "bg-gray-400")}></span>
                 </span>
-                <span className="text-sm font-medium text-muted-foreground">Status: {open && fundType && isVerified ? 'Active' : 'Inactive'}</span>
+                <span className="text-sm font-medium text-muted-foreground">Status: {verificationStatus === 'verified' ? 'Active' : 'Inactive'}</span>
               </div>
           </div>
           <DialogDescription>
@@ -148,11 +148,17 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, isVerified
                     <p className="font-semibold">No Account Added</p>
                     <p className="text-sm">Please add a bank account to view live fund activity.</p>
                 </div>
-            ) : !isVerified ? (
+            ) : verificationStatus === 'pending' ? (
                 <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
                   <ShieldCheck className="h-10 w-10 mb-4 text-orange-400" />
                   <p className="font-semibold">Account Verification Pending</p>
                   <p className="text-sm">Live activity will be available after your account is verified. This can take up to 48 hours.</p>
+                </div>
+            ) : verificationStatus === 'declined' ? (
+                <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-red-500/10 border border-red-500/50 p-10 rounded-lg">
+                    <Info className="h-10 w-10 mb-4 text-red-400" />
+                    <p className="font-semibold text-red-300">Verification Failed</p>
+                    <p className="text-sm text-red-300/80">Your bank has declined the transaction. Live activity is unavailable.</p>
                 </div>
             ) : (
                 <>
@@ -204,3 +210,5 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, isVerified
     </Dialog>
   );
 }
+
+    
