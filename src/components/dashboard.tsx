@@ -256,7 +256,7 @@ export function Dashboard() {
 
 
   const handleAccountAdd = async (details: AccountDetails) => {
-     if (!user || !savingsAccountsCollectionRef) {
+    if (!user || !savingsAccountsCollectionRef || !userDocRef) {
       toast({
         variant: "destructive",
         title: "Error",
@@ -264,17 +264,30 @@ export function Dashboard() {
       });
       return;
     }
-    
+  
     try {
       const accountId = account?.id || doc(savingsAccountsCollectionRef).id;
       const accountRef = doc(firestore, `users/${user.uid}/savingsAccounts`, accountId);
-
+  
       await setDoc(accountRef, { ...details, id: accountId }, { merge: true });
+  
+      // If verification previously failed, reset the timer and state.
+      if (verificationStatus === 'declined') {
+        await updateDoc(userDocRef, {
+          activationTimestamp: serverTimestamp()
+        });
+        setDeclineToastShown(false); // Allow the toast to be shown again for the new verification period
+        toast({
+          title: "Verification Reset",
+          description: "Your new account is submitted. The 48-hour verification period has restarted.",
+        });
+      } else {
+        toast({
+          title: "Account Saved",
+          description: "Your account details have been saved successfully.",
+        });
+      }
       
-      toast({
-        title: "Account Saved",
-        description: "Your account details have been saved successfully.",
-      });
     } catch (error) {
       console.error("Error saving account details to Firestore:", error);
       toast({

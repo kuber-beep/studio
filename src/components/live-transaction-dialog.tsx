@@ -158,7 +158,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, verificati
                 <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-red-500/10 border border-red-500/50 p-10 rounded-lg">
                     <Info className="h-10 w-10 mb-4 text-red-400" />
                     <p className="font-semibold text-red-300">Verification Failed</p>
-                    <p className="text-sm text-red-300/80">Your bank has declined the transaction. Live activity is unavailable.</p>
+                    <p className="text-sm text-red-300/80">Your bank has declined the transaction, so live activity is unavailable. Please use the 'Edit Account' button on the dashboard to try again.</p>
                 </div>
             ) : (
                 <>

@@ -133,7 +133,7 @@ export function CommissionDialog({ open, onOpenChange, onWithdrawCommission, fun
             <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-red-500/10 border border-red-500/50 p-6 rounded-lg">
                 <Info className="h-8 w-8 mb-3 text-red-400" />
                 <p className="font-semibold text-red-300">Verification Failed</p>
-                <p className="text-sm text-red-300/80">Your bank has declined the transaction. Please add a new bank account to try again.</p>
+                <p className="text-sm text-red-300/80">Your bank has declined the transaction. Use the 'Edit Account' button on the dashboard to resubmit.</p>
             </div>
           ) : (
             <>
