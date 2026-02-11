@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -50,7 +51,7 @@ export default function LoginPage() {
   };
 
   const handleInvitationCodeSubmit = (code: string) => {
-    if (code === '820316') {
+    if (code === '712940') {
       toast({
         title: 'Access Granted',
         description: 'Redirecting to the sign-up page...',
