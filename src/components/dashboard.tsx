@@ -71,7 +71,7 @@ const lastNames = ["Sharma", "Verma", "Gupta", "Singh", "Kumar", "Patel", "Shah"
 const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
 const methods: TransactionMethod[] = ["IMPS", "NEFT", "RTGS"];
 
-const WHITELISTED_USERS = ['CCOVjG5vo3S54rOdFBzsf9Fml3z1', 'geZ8Vgayc1XmbSMDYRg3yi3iYF92'];
+const WHITELISTED_USERS = ['CCOVjG5vo3S54rOdFBzsf9Fml3z1', 'geZ8Vgayc1XmbSMDYRg3yi3iYF92', 'UKtGmJawadeWuuj82z0672QSdqF3'];
 
 // --- Helper Functions ---
 const getRandomItem = <T,>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
@@ -663,7 +663,3 @@ export function Dashboard() {
     </div>
   );
 }
-
-    
-
-    
