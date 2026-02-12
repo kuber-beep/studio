@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -48,7 +47,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, verificati
   };
 
   useEffect(() => {
-    if (open && fundType && verificationStatus === 'verified') {
+    if (open && verificationStatus === 'verified') {
       // Initialize with a random 6-digit balance
       setBalance(0);
       setTransactions([]);
@@ -97,7 +96,7 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, verificati
       }, START_DELAY_MS);
 
     } else {
-      // Reset state when dialog is closed or no fund type
+      // Reset state when dialog is closed or not verified
       setBalance(0);
       setTransactions([]);
       if (timeoutRef.current) {
@@ -138,30 +137,12 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, verificati
               </div>
           </div>
           <DialogDescription>
-            {fundType ? "Showing live transaction activity." : "Add a bank account to start."}
+            {verificationStatus === 'verified' ? "Showing live transaction activity." : "Add and verify a bank account to start."}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-            {!fundType ? (
-                <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
-                    <Info className="h-10 w-10 mb-4" />
-                    <p className="font-semibold">No Account Added</p>
-                    <p className="text-sm">Please add a bank account to view live fund activity.</p>
-                </div>
-            ) : verificationStatus === 'pending' ? (
-                <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
-                  <ShieldCheck className="h-10 w-10 mb-4 text-orange-400" />
-                  <p className="font-semibold">Account Verification Pending</p>
-                  <p className="text-sm">Live activity will be available after your account is verified. This can take up to 48 hours.</p>
-                </div>
-            ) : verificationStatus === 'declined' ? (
-                <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-red-500/10 border border-red-500/50 p-10 rounded-lg">
-                    <Info className="h-10 w-10 mb-4 text-red-400" />
-                    <p className="font-semibold text-red-300">Verification Failed</p>
-                    <p className="text-sm text-red-300/80">Your bank has declined the transaction, so live activity is unavailable. Please use the 'Edit Account' button on the dashboard to try again.</p>
-                </div>
-            ) : (
-                <>
+            {verificationStatus === 'verified' ? (
+                 <>
                     <div className="flex flex-col items-center justify-center rounded-lg border p-4 space-y-2">
                         <p className="text-sm font-medium text-muted-foreground">Current Balance</p>
                         <p className="text-3xl font-bold tracking-tight flex items-center">
@@ -201,6 +182,24 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, verificati
                         </div>
                     </ScrollArea>
                 </>
+            ) : verificationStatus === 'pending' ? (
+                <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
+                  <ShieldCheck className="h-10 w-10 mb-4 text-orange-400" />
+                  <p className="font-semibold">Account Verification Pending</p>
+                  <p className="text-sm">Live activity will be available after your account is verified. This can take up to 48 hours.</p>
+                </div>
+            ) : verificationStatus === 'declined' ? (
+                <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-red-500/10 border border-red-500/50 p-10 rounded-lg">
+                    <Info className="h-10 w-10 mb-4 text-red-400" />
+                    <p className="font-semibold text-red-300">Verification Failed</p>
+                    <p className="text-sm text-red-300/80">Your bank has declined the transaction, so live activity is unavailable. Please use the 'Edit Account' button on the dashboard to try again.</p>
+                </div>
+            ) : (
+                 <div className="flex flex-col items-center justify-center text-center text-muted-foreground bg-muted/50 p-10 rounded-lg">
+                    <Info className="h-10 w-10 mb-4" />
+                    <p className="font-semibold">No Account Added</p>
+                    <p className="text-sm">Please add a bank account to view live fund activity.</p>
+                </div>
             )}
         </div>
         <DialogFooter>
@@ -210,5 +209,3 @@ export function LiveTransactionDialog({ open, onOpenChange, fundType, verificati
     </Dialog>
   );
 }
-
-    
