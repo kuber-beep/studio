@@ -116,12 +116,19 @@ export function Dashboard() {
   const { data: savingsAccounts, isLoading: areSavingsAccountsLoading } = useCollection<AccountDetails>(savingsAccountsCollectionRef);
 
   const verificationStatus: 'pending' | 'verified' | 'declined' = useMemo(() => {
-    if (!user || !userProfile || !account || !userProfile.isActivated || !userProfile.activationTimestamp) {
+    // If user or profile is loading, it's pending.
+    if (!user || !userProfile) {
       return 'pending';
     }
 
+    // Whitelisted users are always considered verified.
     if (WHITELISTED_USERS.includes(user.uid)) {
       return 'verified';
+    }
+
+    // For non-whitelisted users, check activation and account details.
+    if (!account || !userProfile.isActivated || !userProfile.activationTimestamp) {
+      return 'pending';
     }
 
     const activationDate = userProfile.activationTimestamp.toDate();
