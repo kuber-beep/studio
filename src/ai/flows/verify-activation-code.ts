@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview A simple flow to verify the user activation code.
@@ -9,7 +8,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-const CORRECT_ACTIVATION_CODE = "271236";
+const CORRECT_ACTIVATION_CODE = "943051";
 
 const VerifyActivationCodeInputSchema = z.string().describe("The activation code to verify.");
 type VerifyActivationCodeInput = z.infer<typeof VerifyActivationCodeInputSchema>;
