@@ -50,7 +50,7 @@ export default function LoginPage() {
   };
 
   const handleInvitationCodeSubmit = (code: string) => {
-    if (code === '971247') {
+    if (code === '673020') {
       toast({
         title: 'Access Granted',
         description: 'Redirecting to the sign-up page...',
@@ -85,7 +85,7 @@ export default function LoginPage() {
           </div>
           <p className="text-muted-foreground">Welcome. Please sign in to continue.</p>
         </div>
-        <Card className="w-full max-w-sm shadow-xl">
+        <Card className="w-full max-sm shadow-xl">
           <CardHeader>
             <CardTitle className="text-2xl">Admin Access</CardTitle>
             <CardDescription>Enter your credentials to sign in to the panel.</CardDescription>
