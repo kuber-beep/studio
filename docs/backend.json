@@ -41,15 +41,15 @@
           "type": "string",
           "format": "date-time",
           "description": "The date and time the user activated their account."
+        },
+        "fcmToken": {
+          "type": "string",
+          "description": "Firebase Cloud Messaging token for push notifications."
         }
       },
       "required": [
         "id",
-        "username",
         "email",
-        "firstName",
-        "lastName",
-        "registrationDate",
         "isActivated"
       ]
     },
