@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
     title: 'KUBER PANEL',
   },
   formatDetection: {
@@ -41,6 +41,8 @@ export default function RootLayout({
     <html lang="en" className={`dark ${inter.variable}`}>
       <head>
         <link rel="apple-touch-icon" href="https://picsum.photos/seed/kuber/192/192" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
