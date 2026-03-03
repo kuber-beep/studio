@@ -46,9 +46,12 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
   }, [selectedFund]);
 
   const qrUrl = useMemo(() => {
-    const encodedUri = encodeURIComponent(UPI_URIS[qrIndex]);
+    const baseUri = UPI_URIS[qrIndex];
+    // Append amount (am) and currency (cu) to the UPI URI
+    const fullUri = `${baseUri}&am=${currentPrice}&cu=INR`;
+    const encodedUri = encodeURIComponent(fullUri);
     return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodedUri}`;
-  }, [qrIndex]);
+  }, [qrIndex, currentPrice]);
 
   useEffect(() => {
     if (!open) return;
