@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -14,12 +15,14 @@ import { cn } from '@/lib/utils';
 import { Separator } from '@/components/ui/separator';
 import { SplashScreen } from '@/components/splash-screen';
 import { InvitationCodeDialog } from '@/components/invitation-code-dialog';
+import { SignupPaymentDialog } from '@/components/signup-payment-dialog';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isInvitationDialogOpen, setInvitationDialogOpen] = useState(false);
+  const [isPaymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const auth = useAuth();
   const { toast } = useToast();
   const { user, isUserLoading } = useUser();
@@ -64,6 +67,15 @@ export default function LoginPage() {
         description: 'The invitation code you entered is incorrect.',
       });
     }
+  };
+
+  const handleOpenPayment = () => {
+    setPaymentDialogOpen(true);
+  };
+
+  const handleProceedToInvitation = () => {
+    setPaymentDialogOpen(false);
+    setInvitationDialogOpen(true);
   };
 
   // Show a splash screen while the auth state is loading or if the user is already logged in
@@ -131,7 +143,7 @@ export default function LoginPage() {
           <CardFooter className="flex flex-col gap-4 pt-4">
               <div className="text-center text-sm text-muted-foreground">
                   Don't have an account?{' '}
-                  <Button variant="link" className="p-0 h-auto font-semibold text-primary hover:underline" onClick={() => setInvitationDialogOpen(true)}>
+                  <Button variant="link" className="p-0 h-auto font-semibold text-primary hover:underline" onClick={handleOpenPayment}>
                       Sign up
                   </Button>
               </div>
@@ -150,6 +162,13 @@ export default function LoginPage() {
           If you are facing a problem, contact the administrator for assistance.
         </p>
       </div>
+      
+      <SignupPaymentDialog
+        open={isPaymentDialogOpen}
+        onOpenChange={setPaymentDialogOpen}
+        onProceed={handleProceedToInvitation}
+      />
+
       <InvitationCodeDialog
         open={isInvitationDialogOpen}
         onOpenChange={setInvitationDialogOpen}
