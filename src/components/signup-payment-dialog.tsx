@@ -1,5 +1,5 @@
 
-"use client";
+'use client';
 
 import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { IndianRupee, Info, ShieldCheck, Sparkles } from "lucide-react";
+import { IndianRupee, Info, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
@@ -101,9 +101,9 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
 
           <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-xl border border-dashed border-primary/30">
             <div className="text-center mb-4">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-1">Total Amount Payable</p>
-              <div className="text-3xl font-black text-primary flex items-center justify-center gap-1">
-                <IndianRupee className="h-6 w-6" />
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wider font-bold mb-1">Total Amount Payable</p>
+              <div className="text-2xl sm:text-3xl font-black text-primary flex items-center justify-center gap-1">
+                <IndianRupee className="h-5 w-5 sm:h-6 sm:w-6" />
                 {currentPrice.toLocaleString('en-IN')}
               </div>
             </div>
@@ -114,7 +114,7 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
                 alt="Payment QR Code"
                 width={200}
                 height={200}
-                className="rounded-sm"
+                className="rounded-sm max-w-full h-auto"
               />
             </div>
             
@@ -131,7 +131,7 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
           >
             <div className="bg-destructive border border-destructive/50 p-3 rounded-lg flex gap-3 items-start animate-blink shadow-[0_0_15px_rgba(239,68,68,0.5)] transition-all group-hover:shadow-[0_0_25px_rgba(239,68,68,0.7)]">
               <Info className="h-5 w-5 text-destructive-foreground shrink-0 mt-0.5" />
-              <p className="text-sm font-black text-destructive-foreground leading-tight uppercase tracking-wide">
+              <p className="text-xs sm:text-sm font-black text-destructive-foreground leading-tight uppercase tracking-wide">
                 NOTE: Must Contact Administrator Before Making Payment.
               </p>
             </div>
@@ -141,7 +141,7 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
         <DialogFooter>
           <Button 
             onClick={onProceed} 
-            className="w-full h-12 text-lg font-bold shadow-lg hover:shadow-primary/20 transition-all"
+            className="w-full h-12 text-base sm:text-lg font-bold shadow-lg hover:shadow-primary/20 transition-all"
           >
             I Have Paid - Proceed
           </Button>

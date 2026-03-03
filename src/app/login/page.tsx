@@ -91,15 +91,15 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <div className="flex justify-center items-center gap-3 mb-2">
             <Wallet className="h-8 w-8 text-primary" />
-            <h1 className={cn("text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary")}>
+            <h1 className={cn("text-3xl sm:text-4xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary")}>
               KUBER PANEL
             </h1>
           </div>
-          <p className="text-muted-foreground">Welcome. Please sign in to continue.</p>
+          <p className="text-muted-foreground text-sm sm:text-base">Welcome. Please sign in to continue.</p>
         </div>
-        <Card className="w-full max-sm shadow-xl">
+        <Card className="w-full max-w-sm shadow-xl">
           <CardHeader>
-            <CardTitle className="text-2xl">Admin Access</CardTitle>
+            <CardTitle className="text-xl sm:text-2xl">Admin Access</CardTitle>
             <CardDescription>Enter your credentials to sign in to the panel.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -158,7 +158,7 @@ export default function LoginPage() {
               </Button>
           </CardFooter>
         </Card>
-        <p className="mt-8 text-center text-sm font-semibold text-golden-glow">
+        <p className="mt-8 text-center text-xs sm:text-sm font-semibold text-golden-glow px-4">
           If you are facing a problem, contact the administrator for assistance.
         </p>
       </div>
