@@ -1,8 +1,5 @@
 
-const CACHE_NAME = 'kuber-panel-cache-v1';
-const OFFLINE_URL = '/offline';
-
-// Basic assets to cache for offline view
+const CACHE_NAME = 'kuber-panel-v1';
 const ASSETS_TO_CACHE = [
   '/',
   '/login',
@@ -17,7 +14,6 @@ self.addEventListener('install', (event) => {
       return cache.addAll(ASSETS_TO_CACHE);
     })
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -35,18 +31,11 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request).catch(() => {
-        return caches.match(event.request) || caches.match('/');
-      })
-    );
-    return;
-  }
-
   event.respondWith(
     caches.match(event.request).then((response) => {
-      return response || fetch(event.request);
+      return response || fetch(event.request).catch(() => {
+        // Optional: Return a fallback offline page if both cache and network fail
+      });
     })
   );
 });

@@ -57,10 +57,16 @@ export default function RootLayout({
           {`
             if ('serviceWorker' in navigator) {
               window.addEventListener('load', function() {
+                // Register the main service worker for caching/PWA
                 navigator.serviceWorker.register('/sw.js').then(function(registration) {
                   console.log('ServiceWorker registration successful with scope: ', registration.scope);
                 }, function(err) {
                   console.log('ServiceWorker registration failed: ', err);
+                });
+                
+                // Register the Firebase messaging service worker
+                navigator.serviceWorker.register('/firebase-messaging-sw.js').then(function(registration) {
+                  console.log('Firebase Messaging ServiceWorker registration successful');
                 });
               });
             }
