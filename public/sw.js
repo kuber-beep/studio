@@ -1,11 +1,9 @@
-
-const CACHE_NAME = 'kuber-panel-v1';
+const CACHE_NAME = 'kuber-panel-cache-v1';
 const ASSETS_TO_CACHE = [
   '/',
-  '/login',
-  '/signup',
   '/manifest.json',
-  'https://picsum.photos/seed/kuber/192/192'
+  'https://picsum.photos/seed/kuber/192/192',
+  'https://picsum.photos/seed/kuber/512/512'
 ];
 
 self.addEventListener('install', (event) => {
@@ -14,27 +12,31 @@ self.addEventListener('install', (event) => {
       return cache.addAll(ASSETS_TO_CACHE);
     })
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
-        cacheNames.map((cacheName) => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
+        cacheNames.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))
       );
     })
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
+  // Only handle GET requests for internal resources or specific external assets
+  if (event.request.method !== 'GET') return;
+
   event.respondWith(
-    caches.match(event.request).then((response) => {
-      return response || fetch(event.request).catch(() => {
-        // Optional: Return a fallback offline page if both cache and network fail
+    caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+      return fetch(event.request).catch(() => {
+        // Optional: Return a custom offline page if fetch fails
       });
     })
   );
