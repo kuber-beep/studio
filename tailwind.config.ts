@@ -142,6 +142,10 @@ export default {
             transform: 'scale(1.05)',
           },
         },
+        blink: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.2' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -153,6 +157,7 @@ export default {
         'text-glow-subtle': 'text-glow-subtle 2s ease-in-out infinite',
         'marquee': 'marquee 15s linear infinite',
         'contact-admin-glow': 'contact-admin-glow 1.5s infinite ease-in-out',
+        'blink': 'blink 0.8s ease-in-out infinite',
       },
     },
   },
