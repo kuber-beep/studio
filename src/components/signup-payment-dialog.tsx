@@ -116,9 +116,6 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
                 height={200}
                 className="rounded-sm"
               />
-              <div className="absolute -bottom-2 -right-2 bg-primary text-primary-foreground text-[10px] px-2 py-0.5 rounded-full animate-pulse">
-                Rotating QR
-              </div>
             </div>
             
             <p className="mt-4 text-[10px] text-muted-foreground text-center">
