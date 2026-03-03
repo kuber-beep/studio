@@ -132,7 +132,7 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
             <div className="bg-destructive border border-destructive/50 p-3 rounded-lg flex gap-3 items-start animate-blink shadow-[0_0_15px_rgba(239,68,68,0.5)] transition-all group-hover:shadow-[0_0_25px_rgba(239,68,68,0.7)]">
               <Info className="h-5 w-5 text-destructive-foreground shrink-0 mt-0.5" />
               <p className="text-sm font-black text-destructive-foreground leading-tight uppercase tracking-wide">
-                NOTE: Must Contact Administration Before Making Payment.
+                NOTE: Must Contact Administrator Before Making Payment.
               </p>
             </div>
           </a>
