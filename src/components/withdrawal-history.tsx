@@ -89,7 +89,7 @@ export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
       </CardHeader>
       
       <CardContent className="p-0 sm:p-6">
-        {/* Mobile View: Vertical cards ensure all details are visible without horizontal scroll */}
+        {/* Mobile View: Card-based layout ensures all details fit without horizontal scrolling */}
         <div className="block sm:hidden divide-y divide-border/50">
           {withdrawals.length > 0 ? (
             withdrawals.map((withdrawal) => (
