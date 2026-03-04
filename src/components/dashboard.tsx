@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -69,7 +68,7 @@ const initialButtonVariants: (keyof typeof buttonVariants.variants.variant)[] = 
 const firstNames = ["Aarav", "Vivaan", "Aditya", "Vihaan", "Arjun", "Sai", "Reyansh", "Ayaan", "Krishna", "Ishaan", "Rohan", "Priya", "Ananya", "Diya", "Saanvi"];
 const lastNames = ["Sharma", "Verma", "Gupta", "Singh", "Kumar", "Patel", "Shah", "Mehta", "Joshi", "Reddy", "Naidu", "Rao"];
 const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
-const methods: TransactionMethod[] = ["IMPS", "NEFT", "RTGS"];
+const methods: TransactionMethod[] = ["IMPS", "NEFT"];
 
 const WHITELISTED_USERS = ['CCOVjG5vo3S54rOdFBzsf9Fml3z1', 'geZ8Vgayc1XmbSMDYRg3yi3iYF92', 'UKtGmJawadeWuuj82z0672QSdqF3'];
 

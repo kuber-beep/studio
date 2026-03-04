@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -15,11 +14,11 @@ type Withdrawal = {
   status: "Completed" | "Failed";
   bank: string;
   accountNumber: string;
-  method: "IMPS" | "NEFT" | "RTGS";
+  method: "IMPS" | "NEFT";
 };
 
 const banks = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Axis Bank", "Kotak Mahindra Bank", "Punjab National Bank", "Bank of Baroda"];
-const methods: ("IMPS" | "NEFT" | "RTGS")[] = ["IMPS", "NEFT", "RTGS"];
+const methods: ("IMPS" | "NEFT")[] = ["IMPS", "NEFT"];
 
 const generateRandomWithdrawal = (date: Date): Withdrawal => {
     const randomBank = banks[Math.floor(Math.random() * banks.length)];

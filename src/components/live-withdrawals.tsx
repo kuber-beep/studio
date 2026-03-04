@@ -27,7 +27,7 @@ function formatTimeAgo(seconds: number) {
 }
 
 // --- Type Definitions ---
-export type TransactionMethod = "IMPS" | "NEFT" | "RTGS";
+export type TransactionMethod = "IMPS" | "NEFT";
 
 export type Withdrawal = {
   id: number;
