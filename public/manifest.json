@@ -1,7 +1,8 @@
+
 {
   "name": "KUBER PANEL",
   "short_name": "KUBER",
-  "description": "Your central management panel.",
+  "description": "Central Management Panel for Kuber Services",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",

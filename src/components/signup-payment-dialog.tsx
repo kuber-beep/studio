@@ -47,7 +47,7 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
 
   const qrUrl = useMemo(() => {
     const baseUri = UPI_URIS[qrIndex];
-    // Append amount (am) and currency (cu) to the UPI URI
+    // Include fixed amount in URI
     const fullUri = `${baseUri}&am=${currentPrice}&cu=INR`;
     const encodedUri = encodeURIComponent(fullUri);
     return `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodedUri}`;
@@ -55,11 +55,9 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
 
   useEffect(() => {
     if (!open) return;
-
     const interval = setInterval(() => {
       setQrIndex((prev) => (prev + 1) % UPI_URIS.length);
     }, 10000);
-
     return () => clearInterval(interval);
   }, [open]);
 
@@ -115,6 +113,7 @@ export function SignupPaymentDialog({ open, onOpenChange, onProceed }: SignupPay
                 width={200}
                 height={200}
                 className="rounded-sm max-w-full h-auto"
+                unoptimized
               />
             </div>
             

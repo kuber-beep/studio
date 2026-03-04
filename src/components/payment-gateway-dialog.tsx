@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useRef } from "react";
@@ -23,7 +22,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { IndianRupee, Loader2, Upload, QrCode, Info, Gamepad2, Layers, LineChart, Vote } from "lucide-react";
+import { IndianRupee, Loader2, Upload, Info, Gamepad2, Layers, LineChart, Vote } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { MASTER_DEPOSIT_QR_CODE_URL } from "@/lib/app-config";
@@ -101,7 +100,6 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    // Simulate a network request
     setTimeout(() => {
       setIsLoading(false);
       onDeposit(values.amount);
@@ -132,6 +130,7 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl 
                   width={250}
                   height={250}
                   className="rounded-md"
+                  unoptimized
                 />
               </div>
               
@@ -179,7 +178,7 @@ export function PaymentGatewayDialog({ open, onOpenChange, onDeposit, qrCodeUrl 
                                   onClick={openFilePicker}
                               >
                                   {preview ? (
-                                  <Image src={preview} alt="Payment Proof Preview" width={128} height={128} className="object-contain h-full w-full p-2" />
+                                  <Image src={preview} alt="Payment Proof Preview" width={128} height={128} className="object-contain h-full w-full p-2" unoptimized />
                                   ) : (
                                   <div className="flex flex-col items-center justify-center pt-5 pb-6 text-muted-foreground">
                                       <Upload className="w-8 h-8 mb-4" />

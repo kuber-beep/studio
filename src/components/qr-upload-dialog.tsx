@@ -92,7 +92,14 @@ export function QrUploadDialog({ open, onOpenChange, onUpload }: QrUploadDialogP
             onClick={openFilePicker}
           >
             {preview ? (
-              <Image src={preview} alt="QR Code Preview" width={128} height={128} className="object-contain h-full w-full p-2" />
+              <Image 
+                src={preview} 
+                alt="QR Code Preview" 
+                width={128} 
+                height={128} 
+                className="object-contain h-full w-full p-2"
+                unoptimized
+              />
             ) : (
               <div className="flex flex-col items-center justify-center pt-5 pb-6 text-muted-foreground">
                 <ImageIcon className="w-8 h-8 mb-4" />
@@ -123,5 +130,3 @@ export function QrUploadDialog({ open, onOpenChange, onUpload }: QrUploadDialogP
     </Dialog>
   );
 }
-
-    

@@ -15,7 +15,14 @@ export function NotificationManager() {
   const { toast } = useToast();
 
   useEffect(() => {
+    // Check for browser support before attempting registration
     if (!user || typeof window === 'undefined') return;
+    
+    const isSupported = 'serviceWorker' in navigator && 'Notification' in window;
+    if (!isSupported) {
+      console.warn('Notifications are not supported in this browser.');
+      return;
+    }
 
     const setupNotifications = async () => {
       try {
