@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Landmark, IndianRupee, User, Hash, Calendar, ArrowUpRight, XCircle, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Landmark, IndianRupee, User, Calendar, XCircle, CheckCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +83,7 @@ export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
       </CardHeader>
       
       <CardContent className="p-0 sm:p-6">
-        {/* Mobile-First View: Detail cards ensure no horizontal scrolling */}
+        {/* Mobile View: Vertical Detail cards ensure all data is visible without horizontal scrolling */}
         <div className="block sm:hidden space-y-4 p-4 bg-muted/10">
           {withdrawals.length > 0 ? (
             withdrawals.map((withdrawal) => (
@@ -111,7 +111,7 @@ export function WithdrawalHistory({ onBack }: WithdrawalHistoryProps) {
                 <div className="grid grid-cols-2 gap-4 pt-3 border-t">
                   <div className="space-y-1">
                     <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Transaction ID</p>
-                    <p className="text-xs font-mono font-bold">{withdrawal.id}</p>
+                    <p className="text-xs font-mono font-bold text-primary">{withdrawal.id}</p>
                   </div>
                   <div className="space-y-1 text-right">
                     <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Amount</p>

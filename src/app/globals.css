@@ -115,7 +115,7 @@ body {
         animation: golden-glow 1.5s ease-in-out infinite alternate;
     }
     .text-marquee {
-        color: #FFD700; /* Golden color without glow */
+        color: #FFD700;
         white-space: nowrap;
         overflow: hidden;
         display: inline-block;
@@ -124,76 +124,44 @@ body {
 }
 
 @keyframes background-pan {
-  0% {
-    background-position: 0% center;
-  }
-  100% {
-    background-position: -400% center;
-  }
+  0% { background-position: 0% center; }
+  100% { background-position: -400% center; }
 }
 
 @keyframes button-glow {
-  0% {
-    box-shadow: 0 0 2px hsl(var(--primary) / 0.4);
-  }
-  50% {
-    box-shadow: 0 0 5px hsl(var(--primary) / 0.6);
-  }
-  100% {
-    box-shadow: 0 0 2px hsl(var(--primary) / 0.4);
-  }
+  0% { box-shadow: 0 0 2px hsl(var(--primary) / 0.4); }
+  50% { box-shadow: 0 0 5px hsl(var(--primary) / 0.6); }
+  100% { box-shadow: 0 0 2px hsl(var(--primary) / 0.4); }
 }
 
 @keyframes text-glow {
-    0%, 100% {
-        text-shadow: 0 0 2px hsl(var(--primary-foreground)), 0 0 5px hsl(var(--primary) / 0.5);
-    }
-    50% {
-        text-shadow: 0 0 5px hsl(var(--primary-foreground)), 0 0 10px hsl(var(--primary) / 0.5);
-    }
+    0%, 100% { text-shadow: 0 0 2px hsl(var(--primary-foreground)), 0 0 5px hsl(var(--primary) / 0.5); }
+    50% { text-shadow: 0 0 5px hsl(var(--primary-foreground)), 0 0 10px hsl(var(--primary) / 0.5); }
 }
     
 @keyframes golden-glow {
-  from {
-    text-shadow: 0 0 5px #FFD700, 0 0 10px #FFD700, 0 0 15px #FFB700;
-  }
-  to {
-    text-shadow: 0 0 10px #FFD700, 0 0 20px #FFD700, 0 0 30px #FFB700;
-  }
+  from { text-shadow: 0 0 5px #FFD700, 0 0 10px #FFD700, 0 0 15px #FFB700; }
+  to { text-shadow: 0 0 10px #FFD700, 0 0 20px #FFD700, 0 0 30px #FFB700; }
 }
 
 @keyframes ripple-effect {
-  0% {
-    transform: scale(0.8);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2.4);
-    opacity: 0;
-  }
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
 }
 
 @keyframes text-glow-subtle {
-    0%, 100% {
-        opacity: 0.7;
-    }
-    50% {
-        opacity: 1;
-    }
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
 }
     
 @keyframes marquee {
-  0% {
-    transform: translateX(100%);
-  }
-  100% {
-    transform: translateX(-100%);
-  }
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
 }
-    
 
-
-
-
-
-    
+/* Hide Next.js Dev/Preview Watermark permanently */
+[data-nextjs-toast-errors-parent],
+[data-nextjs-preview-indicator],
+.nextjs-static-indicator {
+  display: none !important;
+}
